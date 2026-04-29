@@ -1,0 +1,125 @@
+{
+  "name": "Reply Handler - Email Classification",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "id": "cron-trigger",
+      "name": "Every 30 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://exilence.vercel.app/api/email/replyHandler",
+        "authentication": "none",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}"
+      },
+      "id": "reply-handler-api",
+      "name": "Check for Replies",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "has-replies",
+              "leftValue": "={{ $json.processed }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "check-replies",
+      "name": "Has New Replies?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Process each reply\nconst results = $json.results || [];\n\nfor (const result of results) {\n  if (result.classification === 'interested') {\n    console.log('Send meeting link to:', result.sender);\n    // TODO: Send Calendly link\n  } else if (result.classification === 'not_now') {\n    console.log('Schedule follow-up for:', result.sender);\n    // TODO: Schedule follow-up\n  } else if (result.classification === 'not_interested') {\n    console.log('Stop sequence for:', result.sender);\n    // TODO: Update CRM status\n  }\n}\n\nreturn {\n  json: {\n    processed: results.length,\n    message: 'Replies processed successfully'\n  }\n};"
+      },
+      "id": "process-actions",
+      "name": "Process Actions",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 200]
+    },
+    {
+      "parameters": {
+        "jsCode": "// No new replies\nreturn {\n  json: {\n    message: 'No new replies to process'\n  }\n};"
+      },
+      "id": "no-replies",
+      "name": "No Replies",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 400]
+    }
+  ],
+  "connections": {
+    "Every 30 Minutes": {
+      "main": [
+        [
+          {
+            "node": "Check for Replies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check for Replies": {
+      "main": [
+        [
+          {
+            "node": "Process Actions",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Replies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 1,
+  "updatedAt": "2024-01-01T00:00:00.000Z",
+  "versionId": "1"
+}

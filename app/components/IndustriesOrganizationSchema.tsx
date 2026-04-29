@@ -1,0 +1,63 @@
+export default function IndustriesOrganizationSchema() {
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Exilence",
+    "url": "https://exilence.com",
+    "logo": "https://exilence.com/logo.png",
+    "description": "Exilence designs and deploys AI-powered solutions tailored for ecommerce, SaaS, startups, agencies, and enterprises globally.",
+    "sameAs": [
+      "https://twitter.com/exilence",
+      "https://linkedin.com/company/exilence"
+    ],
+    "areaServed": [
+      {
+        "@type": "Country",
+        "name": "United States"
+      },
+      {
+        "@type": "Country",
+        "name": "United Kingdom"
+      },
+      {
+        "@type": "Country",
+        "name": "Canada"
+      },
+      {
+        "@type": "Country",
+        "name": "United Arab Emirates"
+      },
+      {
+        "@type": "Country",
+        "name": "India"
+      }
+    ],
+    "serviceArea": {
+      "@type": "GeoCircle",
+      "geoMidpoint": {
+        "@type": "GeoCoordinates",
+        "latitude": "40.7128",
+        "longitude": "-74.0060"
+      },
+      "geoRadius": "10000"
+    },
+    "knowsAbout": [
+      "AI solutions for ecommerce",
+      "AI for SaaS companies",
+      "AI for startups",
+      "AI for agencies",
+      "AI for enterprises",
+      "Industry-specific AI automation",
+      "Churn prediction systems",
+      "Revenue optimization",
+      "Workflow automation"
+    ]
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+    />
+  );
+}

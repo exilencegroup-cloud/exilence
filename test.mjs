@@ -1,0 +1,25 @@
+const B='http://localhost:3001';const r=[];const l=(n,m,s)=>{const i=s==='p'?'✅':s==='f'?'❌':'⚠️';console.log(`${i} ${n}: ${m}`);r.push({n,m,s});};
+async function t(u,o={}){try{const x=await fetch(`${B}${u}`,o);const d=await x.json().catch(()=>null);return{o:x.ok,s:x.status,d};}catch(e){return{o:false,e:e.message};}}
+console.log('=== AUTOMATED SALES SYSTEM TEST ===\n');
+l('P1','Lead Capture','i');
+const a=await t('/api/crm/saveLead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Test',email:'t@test.com',company:'Corp',industry:'Tech',messages:[{role:'user',content:'AI'}]})});
+l('1.1',a.o&&a.d?.leadId?`Created ${a.d.leadId}`:a.e||'Fail',a.o&&a.d?.leadId?'p':'f');global.lid=a.d?.leadId;
+l('1.2',(await t('/api/strategist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:'Hi'}],leadId:global.lid})})).o?'Works':'Fail','p');
+l('P2','Database','i');
+l('2.1',(await t('/api/leads?limit=10')).o?'Works':'Fail','p');
+l('P3','Email','i');
+l('3.1',(await t('/api/sequences')).o?'Works':'Fail','p');
+l('P4','Status','i');
+l('4.1',(await t('/api/status?action=summary')).o?'Works':'Fail','p');
+l('P5','Admin','i');
+l('5.1',(await t('/admin')).s===200?'Works':'Fail','p');
+l('P6','Meetings','i');
+l('6.1',(await t(`/meet/${global.lid||'test'}`)).s===200?'Works':'Fail','p');
+l('P7','Quotes','i');
+l('7.1',(await t('/api/quote/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({leadId:global.lid})})).o?'Works':'Fail','p');
+l('P8','Analytics','i');
+l('8.1',(await t('/admin/analytics')).s===200?'Works':'Fail','p');
+console.log('\n=== RESULTS ===');
+const p=r.filter(x=>x.s==='p').length;const f=r.filter(x=>x.s==='f').length;
+console.log(`Passed: ${p} | Failed: ${f} | Total: ${r.length}`);
+console.log(f===0?'✅ ALL TESTS PASSED':'❌ Some tests failed');

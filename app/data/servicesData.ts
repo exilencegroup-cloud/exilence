@@ -1,0 +1,290 @@
+export const servicesHeroData = {
+  h1: "AI Development Services for Automation, Growth & Intelligent Systems",
+  headline: "AI Systems That Run and Scale Your Business",
+  subtext:
+    "Explore Exilence's AI-powered services including AI product development, automation systems, AI agents, marketing automation, and intelligent analytics designed to increase revenue, reduce operational costs, and scale modern businesses globally.",
+  primaryCta: "Explore Services",
+  secondaryCta: "Build Your AI System",
+};
+
+export const servicesPositioningData = {
+  headline: "We Don't Offer Services. We Build Systems.",
+  subheadline: "Traditional agencies deliver projects.",
+  highlight: "We build AI systems composed of multiple layers:",
+  layers: [
+    { name: "Intelligence", color: "purple" },
+    { name: "Automation", color: "blue" },
+    { name: "Growth", color: "orange" },
+    { name: "Revenue", color: "green" },
+    { name: "Product", color: "pink" },
+  ],
+};
+
+export const servicesGridData = {
+  title: "Core AI Services",
+  services: [
+    {
+      id: "ai-product-architecture",
+      name: "AI Product Architecture",
+      description:
+        "Build scalable AI-powered products and SaaS platforms tailored to your business.",
+      outcome: "Launch faster, scale smarter",
+      cta: "Explore →",
+      icon: "box",
+      color: "purple",
+    },
+    {
+      id: "intelligence-decision-systems",
+      name: "Intelligence & Decision Systems",
+      description:
+        "Turn your business data into predictive insights and real-time decision systems.",
+      outcome: "Better decisions, higher ROI",
+      cta: "Explore →",
+      icon: "brain",
+      color: "cyan",
+    },
+    {
+      id: "revenue-acceleration",
+      name: "Revenue Acceleration Systems",
+      description:
+        "AI-driven systems that optimize acquisition, conversion, and customer lifetime value.",
+      outcome: "Increased revenue, lower CAC",
+      cta: "Explore →",
+      icon: "trending",
+      color: "green",
+    },
+    {
+      id: "autonomous-agent-systems",
+      name: "Autonomous Agent Systems",
+      description:
+        "Deploy AI agents that automate workflows, customer support, and business operations.",
+      outcome: "Reduced manual work, 24/7 execution",
+      cta: "Explore →",
+      icon: "bot",
+      color: "blue",
+    },
+    {
+      id: "autonomous-growth-systems",
+      name: "Autonomous Growth Systems",
+      description:
+        "AI-powered marketing automation that runs and optimizes campaigns automatically.",
+      outcome: "Scalable growth, better performance",
+      cta: "Explore →",
+      icon: "rocket",
+      color: "orange",
+    },
+    {
+      id: "ai-brand-digital-experience",
+      name: "AI-Powered Brand & Digital Experience Systems",
+      description:
+        "Build premium brands and high-converting websites powered by AI insights.",
+      outcome: "Higher conversions, stronger positioning",
+      cta: "Explore →",
+      icon: "palette",
+      color: "pink",
+    },
+  ],
+};
+
+export const servicesSystemConnectData = {
+  title: "The AI Business System",
+  subtitle: "How Everything Connects",
+  description: "All services work together as one system:",
+  layers: [
+    {
+      name: "Intelligence Layer",
+      description: "Understand data",
+      icon: "brain",
+      color: "purple",
+    },
+    {
+      name: "Revenue Systems",
+      description: "Drive growth",
+      icon: "trending",
+      color: "green",
+    },
+    {
+      name: "Agent Systems",
+      description: "Execute tasks",
+      icon: "bot",
+      color: "blue",
+    },
+    {
+      name: "Growth Systems",
+      description: "Scale marketing",
+      icon: "rocket",
+      color: "orange",
+    },
+    {
+      name: "Product Systems",
+      description: "Build platforms",
+      icon: "box",
+      color: "pink",
+    },
+    {
+      name: "Experience Layer",
+      description: "Convert users",
+      icon: "sparkles",
+      color: "cyan",
+    },
+  ],
+};
+
+export const servicesResultsData = {
+  title: "What Our AI Systems Deliver",
+  results: [
+    {
+      value: "30–50%",
+      label: "Increase in revenue",
+      icon: "chart",
+    },
+    {
+      value: "60–80%",
+      label: "Reduction in manual work",
+      icon: "zap",
+    },
+    {
+      value: "2x–3x",
+      label: "Faster execution",
+      icon: "clock",
+    },
+    {
+      value: "ROI",
+      label: "Higher across marketing and operations",
+      icon: "trending",
+    },
+  ],
+};
+
+export const servicesIndustriesData = {
+  title: "Who We Work With",
+  subtitle: "Industries We Serve",
+  industries: [
+    { name: "Ecommerce brands", icon: "shopping" },
+    { name: "SaaS companies", icon: "cloud" },
+    { name: "Startups", icon: "rocket" },
+    { name: "Agencies", icon: "users" },
+    { name: "Enterprises", icon: "building" },
+  ],
+  geoTitle: "Serving clients globally across:",
+  locations: ["USA", "UK", "Canada", "UAE", "India"],
+};
+
+export const servicesTechStackData = {
+  title: "Technology Stack",
+  subtitle: "We leverage cutting-edge AI and development technologies",
+  stacks: [
+    {
+      category: "AI Models",
+      items: ["OpenAI", "Claude", "Gemini"],
+    },
+    {
+      category: "Automation",
+      items: ["n8n", "Zapier", "Make"],
+    },
+    {
+      category: "AI Frameworks",
+      items: ["LangChain", "Vector DBs"],
+    },
+    {
+      category: "Development",
+      items: ["React", "Next.js", "Webflow"],
+    },
+    {
+      category: "Data & Analytics",
+      items: ["BigQuery", "Snowflake"],
+    },
+  ],
+};
+
+export const servicesFaqData = {
+  title: "Frequently Asked Questions",
+  faqs: [
+    {
+      question: "What AI services do you offer?",
+      answer:
+        "We offer AI product development, automation systems, AI agents, marketing automation, and data intelligence systems designed to increase revenue and scale businesses globally.",
+    },
+    {
+      question: "Which AI service should I start with?",
+      answer:
+        "Most clients start with revenue systems to immediately impact their bottom line, or automation systems to reduce manual work. We recommend a strategy call to identify your best starting point based on your specific business goals and current infrastructure.",
+    },
+    {
+      question: "How much do AI services cost?",
+      answer:
+        "AI service costs typically range from $5,000 to $50,000 depending on complexity, scope, and requirements. We provide custom quotes after our initial strategy call to understand your specific needs and expected ROI.",
+    },
+    {
+      question: "How long does it take to implement AI services?",
+      answer:
+        "Implementation timelines vary based on complexity, but most projects range from 5-15 weeks. We provide detailed project roadmaps during the discovery phase and ensure minimal disruption to your operations.",
+    },
+    {
+      question: "Do you build custom AI solutions?",
+      answer:
+        "Yes, all our AI systems are fully customized based on your business needs, industry requirements, and growth objectives. We don't use templates—every solution is designed from scratch for your specific use case.",
+    },
+    {
+      question: "Do you work globally?",
+      answer:
+        "Yes, we serve clients across the USA, UK, UAE, Canada, India, and other regions. Our team works across time zones to ensure seamless communication and project delivery regardless of your location.",
+    },
+    {
+      question: "What ROI can I expect from AI services?",
+      answer:
+        "Our clients typically see 30-50% average revenue growth, 60-80% reduction in manual work, and 2x-3x faster execution. Actual results vary based on your specific implementation, industry, and how quickly you adopt the system.",
+    },
+    {
+      question: "What industries do you serve?",
+      answer:
+        "We work with ecommerce brands, SaaS companies, startups, agencies, and enterprises across various industries. Our AI systems are adaptable to any business that wants to leverage data and automation for growth.",
+    },
+    {
+      question: "Do you offer AI consulting?",
+      answer:
+        "Yes, we offer AI consulting services to help you identify opportunities, create AI roadmaps, and develop implementation strategies. Our consulting can be a standalone engagement or part of a full implementation project.",
+    },
+    {
+      question: "What technology stack do you use?",
+      answer:
+        "We leverage cutting-edge AI models (OpenAI, Claude, Gemini), automation platforms (n8n, Zapier, Make), AI frameworks (LangChain, Vector DBs), and modern development tools (React, Next.js, Webflow) to build robust and scalable AI systems.",
+    },
+    {
+      question: "Do you provide ongoing support after implementation?",
+      answer:
+        "Yes, we provide ongoing support, maintenance, and optimization services to ensure your AI systems continue to perform at their best. We offer different support packages based on your needs and can also train your team to manage the systems.",
+    },
+    {
+      question: "How do AI agents work?",
+      answer:
+        "AI agents are autonomous software programs that perform specific tasks independently without human intervention. They can handle customer support, data processing, workflow automation, and other tasks 24/7 with human-level competence and continuous learning.",
+    },
+    {
+      question: "Can AI services work for small businesses?",
+      answer:
+        "Yes, our AI systems are customized for each business model and size. From startups to enterprises, we design solutions that scale with your business needs and budget. Many small businesses see the fastest ROI due to their agility in adopting new systems.",
+    },
+    {
+      question: "What is the difference between AI automation and traditional automation?",
+      answer:
+        "Traditional automation follows fixed rules and scripts, while AI automation uses machine learning to make intelligent decisions, adapt to changing conditions, and continuously improve. AI automation can handle complex scenarios that traditional automation cannot.",
+    },
+    {
+      question: "How do I get started with AI services?",
+      answer:
+        "Getting started is simple—book a free strategy call with our team. We'll discuss your business goals, current challenges, and identify the best AI services for your needs. From there, we create a custom roadmap and begin implementation at a pace that works for you.",
+    },
+  ],
+};
+
+export const servicesFinalCtaData = {
+  headline: "You don't need more tools. You need a system.",
+  primaryCta: "Build Your AI System",
+  secondaryCta: "Book Strategy Call",
+  trustIndicators: [
+    "Free consultation",
+    "Custom AI roadmap",
+    "ROI-focused approach",
+  ],
+};
