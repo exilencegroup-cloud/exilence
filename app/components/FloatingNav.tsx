@@ -21,36 +21,54 @@ export default function FloatingNav() {
   const magneticPosition = useRef({ x: 0, y: 0 });
   const { disableScrolling, enableScrolling } = useLenis();
 
-  // Lock body scroll and disable Lenis when mobile menu is open
+  // Enhanced body scroll locking when mobile menu is open
   useEffect(() => {
+    const htmlElement = document.documentElement;
+    const bodyElement = document.body;
+    
     if (mobileOpen) {
       // Disable Lenis smooth scrolling
       disableScrolling();
       
       // Save current scroll position
       const scrollY = window.scrollY;
-      document.body.style.overflow = 'hidden';
-      document.body.style.position = 'fixed';
-      document.body.style.top = `-${scrollY}px`;
-      document.body.style.width = '100%';
+      const scrollX = window.scrollX;
+      
+      // Apply scroll lock to both html and body
+      htmlElement.style.overflow = 'hidden';
+      htmlElement.style.position = 'fixed';
+      htmlElement.style.top = `-${scrollY}px`;
+      htmlElement.style.left = `-${scrollX}px`;
+      htmlElement.style.width = '100vw';
+      htmlElement.style.height = '100vh';
+      
+      bodyElement.style.overflow = 'hidden';
+      bodyElement.style.position = 'fixed';
+      bodyElement.style.touchAction = 'none';
+      bodyElement.style.userSelect = 'none';
+      bodyElement.style.webkitUserSelect = 'none';
       
       return () => {
         // Restore scroll position
-        const scrollY = document.body.style.top;
-        document.body.style.overflow = '';
-        document.body.style.position = '';
-        document.body.style.top = '';
-        document.body.style.width = '';
-        window.scrollTo(0, parseInt(scrollY || '0') * -1);
+        htmlElement.style.overflow = '';
+        htmlElement.style.position = '';
+        htmlElement.style.top = '';
+        htmlElement.style.left = '';
+        htmlElement.style.width = '';
+        htmlElement.style.height = '';
+        
+        bodyElement.style.overflow = '';
+        bodyElement.style.position = '';
+        bodyElement.style.touchAction = '';
+        bodyElement.style.userSelect = '';
+        bodyElement.style.webkitUserSelect = '';
+        
+        // Restore scroll position
+        window.scrollTo(scrollX, scrollY);
         
         // Re-enable Lenis smooth scrolling
         enableScrolling();
       };
-    } else {
-      document.body.style.overflow = '';
-      document.body.style.position = '';
-      document.body.style.top = '';
-      document.body.style.width = '';
     }
   }, [mobileOpen, disableScrolling, enableScrolling]);
 
@@ -232,14 +250,26 @@ export default function FloatingNav() {
         </div>
       </div>
 
-      {/* Mobile Overlay - Outside button container for proper positioning */}
+      {/* Mobile Overlay - Enhanced for touch responsiveness */}
       <div
-        className={`fixed top-0 left-0 right-0 bottom-0 bg-[#0B0B0C]/95 backdrop-blur-sm flex flex-col items-center justify-center gap-8 transition-all duration-300 z-[9999] ${mobileOpen ? "opacity-100 visible" : "opacity-0 invisible"}`}
+        data-allow-touch="true"
+        className={`fixed top-0 left-0 right-0 bottom-0 bg-[#0B0B0C]/95 backdrop-blur-sm flex flex-col items-center justify-center gap-8 transition-opacity duration-300 z-[999] ${mobileOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
+        style={{
+          touchAction: mobileOpen ? 'pan-y' : 'none',
+          WebkitTapHighlightColor: 'transparent',
+          WebkitTouchCallout: 'none',
+          WebkitUserSelect: 'none',
+          userSelect: 'none',
+        }}
       >
         <button
           onClick={() => setMobileOpen(false)}
-          className="absolute top-5 right-4 sm:right-6 text-[#D4D4D8] hover:text-white transition-colors"
+          className="absolute top-5 right-4 sm:right-6 text-[#D4D4D8] hover:text-white transition-colors p-2 -m-2 cursor-pointer touch-manipulation"
           aria-label="Close menu"
+          style={{
+            touchAction: 'manipulation',
+            WebkitTapHighlightColor: 'transparent',
+          }}
         >
           <X className="w-6 h-6" />
         </button>
@@ -249,14 +279,22 @@ export default function FloatingNav() {
             key={link.label}
             href={link.href}
             onClick={async (e) => {
+              e.preventDefault();
               await trackLinkClick(link.label, link.href, 'mobile-menu');
               handleNavClick(e, link.href, link.isPage);
             }}
-            className="text-2xl font-medium text-[#D4D4D8] hover:text-white transition-all duration-300 cursor-pointer"
+            onTouchStart={() => {}} // Ensure touch events are handled
+            className="text-2xl font-medium text-[#D4D4D8] hover:text-white transition-all duration-300 cursor-pointer touch-manipulation p-4 -m-4 block text-center"
             style={{
               transitionDelay: mobileOpen ? `${i * 50}ms` : "0ms",
               transform: mobileOpen ? "translateY(0)" : "translateY(16px)",
               opacity: mobileOpen ? 1 : 0,
+              touchAction: 'manipulation',
+              WebkitTapHighlightColor: 'transparent',
+              WebkitTouchCallout: 'none',
+              WebkitUserSelect: 'none',
+              userSelect: 'none',
+              pointerEvents: mobileOpen ? 'auto' : 'none',
             }}
           >
             {link.label}
@@ -266,10 +304,20 @@ export default function FloatingNav() {
         <a
           href="/contact"
           onClick={async (e) => {
+            e.preventDefault();
             await trackButtonClick('Get in Touch (Mobile Overlay)', 'mobile-menu');
             handleNavClick(e, "/contact", true);
           }}
-          className="mt-4 flex items-center gap-2 px-6 py-3 rounded-full text-sm font-medium text-white bg-gradient-to-br from-[#7C3AED] via-[#4F46E5] to-[#2563EB] cursor-pointer"
+          onTouchStart={() => {}} // Ensure touch events are handled
+          className="mt-4 flex items-center gap-2 px-6 py-3 rounded-full text-sm font-medium text-white bg-gradient-to-br from-[#7C3AED] via-[#4F46E5] to-[#2563EB] cursor-pointer touch-manipulation"
+          style={{
+            touchAction: 'manipulation',
+            WebkitTapHighlightColor: 'transparent',
+            WebkitTouchCallout: 'none',
+            WebkitUserSelect: 'none',
+            userSelect: 'none',
+            pointerEvents: mobileOpen ? 'auto' : 'none',
+          }}
         >
           Get in Touch
           <ArrowUpRight className="w-4 h-4" />

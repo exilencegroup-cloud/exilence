@@ -16,22 +16,49 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
 
   const disableScrolling = () => {
     setIsScrollingEnabled(false);
-    // Disable all Lenis instances
+    // Aggressively disable all Lenis instances
     lenisInstancesRef.current.forEach(lenis => {
       if (lenis) {
         lenis.stop();
+        // Also destroy touch event handling
+        if (lenis.destroy) {
+          lenis.destroy();
+        }
       }
     });
+    
+    // Add global touch event prevention
+    document.addEventListener('touchmove', preventTouchMove, { passive: false });
+    document.addEventListener('touchstart', preventTouchStart, { passive: false });
   };
 
   const enableScrolling = () => {
     setIsScrollingEnabled(true);
-    // Enable all Lenis instances
+    // Re-enable all Lenis instances (they'll be re-created by pages)
     lenisInstancesRef.current.forEach(lenis => {
-      if (lenis) {
+      if (lenis && lenis.start) {
         lenis.start();
       }
     });
+    
+    // Remove global touch event prevention
+    document.removeEventListener('touchmove', preventTouchMove);
+    document.removeEventListener('touchstart', preventTouchStart);
+  };
+  
+  const preventTouchMove = (e: TouchEvent) => {
+    e.preventDefault();
+    return false;
+  };
+  
+  const preventTouchStart = (e: TouchEvent) => {
+    // Allow touch events on menu elements
+    const target = e.target as HTMLElement;
+    if (target.closest('[data-allow-touch]') || target.closest('a') || target.closest('button')) {
+      return;
+    }
+    e.preventDefault();
+    return false;
   };
 
   const registerLenis = (lenis: any) => {
