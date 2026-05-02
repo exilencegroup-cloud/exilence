@@ -187,6 +187,13 @@ export default function AdminDashboard() {
           <h3 className="text-white font-medium mb-2">Analytics</h3>
           <p className="text-white/60 text-sm">View detailed performance metrics</p>
         </a>
+        <a
+          href="/admin/ai-growth"
+          className="bg-[#40e0d0]/10 hover:bg-[#40e0d0]/20 border border-[#40e0d0]/30 rounded-xl p-6 transition-colors"
+        >
+          <h3 className="text-white font-medium mb-2">AI Growth Engine</h3>
+          <p className="text-white/60 text-sm">Autonomous content generation & SEO</p>
+        </a>
       </div>
     </div>
   );

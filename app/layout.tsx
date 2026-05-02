@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import { AIConsultantProvider } from "./context/AIConsultantContext";
-import { Analytics } from "@vercel/analytics/react";
-import { SpeedInsights } from "@vercel/speed-insights/next";
-import ClientLayout from "./components/ClientLayout";
+import { LenisProvider } from "./context/LenisContext";
 
 const inter = Inter({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-inter",
 });
+
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://exilence.tech'),
@@ -276,13 +278,9 @@ export default function RootLayout({
         />
       </head>
       <body className={`${inter.className} antialiased`} suppressHydrationWarning>
-        <AIConsultantProvider>
-          <ClientLayout>
-            {children}
-          </ClientLayout>
-          <Analytics />
-          <SpeedInsights />
-        </AIConsultantProvider>
+        <LenisProvider>
+          {children}
+        </LenisProvider>
       </body>
     </html>
   );

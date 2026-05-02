@@ -1,12 +1,11 @@
 import { track } from '@vercel/analytics';
-import { db } from './database';
 
 export interface AnalyticsEvent {
   event: string;
   data?: Record<string, string | number | boolean>;
 }
 
-// Track custom events (both Vercel Analytics and local database)
+// Track custom events (Vercel Analytics + server API)
 export async function trackEvent(eventName: string, data?: Record<string, string | number | boolean>) {
   try {
     // Filter out undefined values
@@ -17,15 +16,25 @@ export async function trackEvent(eventName: string, data?: Record<string, string
     // Track with Vercel Analytics
     track(eventName, cleanData);
 
-    // Note: Supabase analytics_events tracking disabled on client-side
-    // to avoid 401/403 auth errors. Events are tracked via Vercel Analytics instead.
-    // Server-side tracking can be added later if needed.
+    // Send to API route for database storage (handles auth server-side)
+    // Fire and forget - don't block or throw
+    fetch('/api/analytics/track', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        event_type: getEventType(eventName),
+        event_name: eventName,
+        data: cleanData,
+        page: typeof cleanData?.page === 'string' ? cleanData.page : window.location.pathname,
+        session_id: getSessionId(),
+        user_agent: navigator.userAgent,
+        referrer: document.referrer || undefined,
+      }),
+    }).catch(() => {
+      // Silently fail - analytics shouldn't break UX
+    });
   } catch (error) {
     // Silently fail - analytics should not break the user experience
-    // Only log in development
-    if (process.env.NODE_ENV === 'development') {
-      console.warn('[Analytics] Tracking failed:', error instanceof Error ? error.message : 'Unknown error');
-    }
   }
 }
 

@@ -1,0 +1,219 @@
+{
+  "name": "AI Growth - Content Generation",
+  "nodes": [
+    {
+      "id": "trigger",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [250, 300],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24,
+              "triggerAtHour": 9,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "get-topic",
+      "name": "Get Highest Scored Topic",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [450, 300],
+      "parameters": {
+        "method": "GET",
+        "url": "https://exilence.vercel.app/api/ai-growth/topics",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "status",
+              "value": "pending"
+            },
+            {
+              "name": "limit",
+              "value": "1"
+            }
+          ]
+        },
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $env.INTERNAL_API_KEY }}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "check-topic",
+      "name": "Topic Available?",
+      "type": "n8n-nodes-base.if",
+      "position": [650, 300],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "has-topic",
+              "leftValue": "={{ $json.data && $json.data.length > 0 }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "generate-content",
+      "name": "Generate Case Study",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [850, 250],
+      "parameters": {
+        "method": "POST",
+        "url": "https://exilence.vercel.app/api/ai-growth/generate",
+        "sendBody": true,
+        "contentType": "json",
+        "body": {
+          "topic": "={{ $('Get Highest Scored Topic').item.json.data[0].topic }}",
+          "intent": "={{ $('Get Highest Scored Topic').item.json.data[0].intent }}",
+          "targetAudience": "Business owners looking for AI solutions",
+          "geoTarget": ["USA", "UK", "Canada"],
+          "difficulty": "={{ $('Get Highest Scored Topic').item.json.data[0].difficulty }}"
+        },
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $env.INTERNAL_API_KEY }}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "log-generation",
+      "name": "Log Workflow Event",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [1050, 250],
+      "parameters": {
+        "method": "POST",
+        "url": "https://exilence.vercel.app/api/ai-growth/log",
+        "sendBody": true,
+        "contentType": "json",
+        "body": {
+          "workflowName": "content-generation",
+          "status": "success",
+          "caseStudyId": "={{ $json.data.id }}",
+          "details": {
+            "topic": "={{ $('Get Highest Scored Topic').item.json.data[0].topic }}",
+            "slug": "={{ $json.data.slug }}"
+          }
+        },
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $env.INTERNAL_API_KEY }}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "no-topic",
+      "name": "Log No Topic Available",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [850, 400],
+      "parameters": {
+        "method": "POST",
+        "url": "https://exilence.vercel.app/api/ai-growth/log",
+        "sendBody": true,
+        "contentType": "json",
+        "body": {
+          "workflowName": "content-generation",
+          "status": "failed",
+          "errorMessage": "No pending topics available"
+        },
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $env.INTERNAL_API_KEY }}"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Highest Scored Topic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Highest Scored Topic": {
+      "main": [
+        [
+          {
+            "node": "Topic Available?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Topic Available?": {
+      "main": [
+        [
+          {
+            "node": "Generate Case Study",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log No Topic Available",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Case Study": {
+      "main": [
+        [
+          {
+            "node": "Log Workflow Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": []
+}

@@ -11,9 +11,10 @@ const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 interface CaseStudyFAQProps {
   data: any;
+  designHints?: any;
 }
 
-export default function CaseStudyFAQ({ data }: CaseStudyFAQProps) {
+export default function CaseStudyFAQ({ data, designHints }: CaseStudyFAQProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 

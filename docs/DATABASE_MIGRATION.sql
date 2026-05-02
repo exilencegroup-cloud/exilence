@@ -2,6 +2,190 @@
 -- Run this in your Supabase SQL Editor
 
 -- ============================================
+-- AI GROWTH ENGINE TABLES
+-- ============================================
+
+-- AI Generated Topics Queue
+CREATE TABLE IF NOT EXISTS ai_topics (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  topic TEXT NOT NULL,
+  intent TEXT NOT NULL CHECK (intent IN ('transactional', 'informational', 'commercial', 'navigational')),
+  difficulty TEXT NOT NULL CHECK (difficulty IN ('low', 'medium', 'high')),
+  opportunity_score DECIMAL(3,1) CHECK (opportunity_score >= 0 AND opportunity_score <= 10),
+  keywords TEXT[],
+  questions TEXT[],
+  competitors TEXT[],
+  status TEXT DEFAULT 'pending' CHECK (status IN ('pending', 'selected', 'rejected', 'completed')),
+  selected_at TIMESTAMP,
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW()
+);
+
+-- Enable RLS on ai_topics
+ALTER TABLE ai_topics ENABLE ROW LEVEL SECURITY;
+
+-- Policy: Service role can manage topics
+CREATE POLICY "Service role can manage topics" ON ai_topics
+  FOR ALL TO service_role USING (true) WITH CHECK (true);
+
+-- AI Generated Case Studies
+CREATE TABLE IF NOT EXISTS ai_case_studies (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  slug TEXT UNIQUE NOT NULL,
+  status TEXT DEFAULT 'draft' CHECK (status IN ('draft', 'published', 'archived')),
+  
+  -- SEO Meta
+  seo_meta JSONB NOT NULL,
+  
+  -- AI Signals
+  ai_signals JSONB NOT NULL,
+  
+  -- Content (validated against strict schema)
+  content JSONB NOT NULL,
+  
+  -- Internal linking strategy
+  internal_links JSONB DEFAULT '[]',
+  
+  -- Visual data
+  charts JSONB DEFAULT '[]',
+  before_after JSONB,
+  
+  -- Topic reference
+  topic_id UUID REFERENCES ai_topics(id),
+  
+  -- Validation & metadata
+  validation_passed BOOLEAN DEFAULT FALSE,
+  validation_errors JSONB DEFAULT '[]',
+  generated_by TEXT DEFAULT 'ai',
+  
+  -- Timestamps
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW(),
+  published_at TIMESTAMP,
+  
+  -- Performance tracking
+  performance JSONB DEFAULT '{"clicks": 0, "impressions": 0, "ctr": 0, "position": 0, "conversions": 0}'
+);
+
+-- Indexes for fast lookups
+CREATE INDEX IF NOT EXISTS idx_ai_case_studies_slug ON ai_case_studies(slug);
+CREATE INDEX IF NOT EXISTS idx_ai_case_studies_status ON ai_case_studies(status);
+CREATE INDEX IF NOT EXISTS idx_ai_case_studies_created ON ai_case_studies(created_at DESC);
+
+-- Enable RLS on ai_case_studies
+ALTER TABLE ai_case_studies ENABLE ROW LEVEL SECURITY;
+
+-- Policy: Public can read published case studies
+CREATE POLICY "Public can read published case studies" ON ai_case_studies
+  FOR SELECT TO public USING (status = 'published');
+
+-- Policy: Admin can manage all case studies
+CREATE POLICY "Admin can manage case studies" ON ai_case_studies
+  FOR ALL TO authenticated 
+  USING (auth.uid() IN (SELECT id FROM profiles WHERE role = 'admin'))
+  WITH CHECK (auth.uid() IN (SELECT id FROM profiles WHERE role = 'admin'));
+
+-- Policy: Service role can manage all
+CREATE POLICY "Service role can manage case studies" ON ai_case_studies
+  FOR ALL TO service_role USING (true) WITH CHECK (true);
+
+-- AI Learning Data (Self-improvement engine)
+CREATE TABLE IF NOT EXISTS ai_learnings (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  analysis_period TEXT NOT NULL, -- e.g., "2024-W01"
+  analysis_date DATE NOT NULL,
+  
+  -- Performance analysis
+  top_performers JSONB,
+  underperformers JSONB,
+  
+  -- Insights
+  insights JSONB NOT NULL,
+  
+  -- Actionable recommendations
+  recommendations JSONB NOT NULL,
+  
+  -- Prompt improvements applied
+  prompt_updates JSONB,
+  applied BOOLEAN DEFAULT FALSE,
+  applied_at TIMESTAMP,
+  
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+-- Enable RLS on ai_learnings
+ALTER TABLE ai_learnings ENABLE ROW LEVEL SECURITY;
+
+-- Policy: Admin can manage learnings
+CREATE POLICY "Admin can manage learnings" ON ai_learnings
+  FOR ALL TO authenticated 
+  USING (auth.uid() IN (SELECT id FROM profiles WHERE role = 'admin'))
+  WITH CHECK (auth.uid() IN (SELECT id FROM profiles WHERE role = 'admin'));
+
+-- Policy: Service role can manage
+CREATE POLICY "Service role can manage learnings" ON ai_learnings
+  FOR ALL TO service_role USING (true) WITH CHECK (true);
+
+-- Workflow Execution Logs (for n8n tracking)
+CREATE TABLE IF NOT EXISTS ai_workflow_logs (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  workflow_name TEXT NOT NULL,
+  execution_id TEXT,
+  status TEXT NOT NULL CHECK (status IN ('running', 'success', 'failed', 'retry')),
+  
+  -- Input/Output data
+  input_data JSONB,
+  output_data JSONB,
+  
+  -- Error tracking
+  error_message TEXT,
+  error_stack TEXT,
+  
+  -- Performance metrics
+  started_at TIMESTAMP NOT NULL,
+  completed_at TIMESTAMP,
+  duration_ms INTEGER,
+  
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+-- Index for querying recent logs
+CREATE INDEX IF NOT EXISTS idx_ai_workflow_logs_created ON ai_workflow_logs(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_ai_workflow_logs_status ON ai_workflow_logs(status);
+
+-- Enable RLS on ai_workflow_logs
+ALTER TABLE ai_workflow_logs ENABLE ROW LEVEL SECURITY;
+
+-- Policy: Service role can manage logs
+CREATE POLICY "Service role can manage workflow logs" ON ai_workflow_logs
+  FOR ALL TO service_role USING (true) WITH CHECK (true);
+
+-- Policy: Admin can view logs
+CREATE POLICY "Admin can view workflow logs" ON ai_workflow_logs
+  FOR SELECT TO authenticated 
+  USING (auth.uid() IN (SELECT id FROM profiles WHERE role = 'admin'));
+
+-- Function to auto-update updated_at timestamp
+CREATE OR REPLACE FUNCTION update_updated_at_column()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = NOW();
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Apply updated_at trigger to all AI tables
+DROP TRIGGER IF EXISTS update_ai_topics_updated_at ON ai_topics;
+CREATE TRIGGER update_ai_topics_updated_at
+  BEFORE UPDATE ON ai_topics
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+DROP TRIGGER IF EXISTS update_ai_case_studies_updated_at ON ai_case_studies;
+CREATE TRIGGER update_ai_case_studies_updated_at
+  BEFORE UPDATE ON ai_case_studies
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- ============================================
 -- PROFILES TABLE (REQUIRED FOR AUTH)
 -- ============================================
 

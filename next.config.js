@@ -71,7 +71,7 @@ const nextConfig = {
         },
         {
           key: 'Content-Security-Policy',
-          value: "default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' https://images.unsplash.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://images.unsplash.com https://assets.calendly.com; font-src 'self' data:; connect-src 'self' https://images.unsplash.com https://*.supabase.co https://assets.calendly.com;",
+          value: "default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' https://images.unsplash.com https://va.vercel-scripts.com https://vitals.vercel-analytics.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://images.unsplash.com https://assets.calendly.com; font-src 'self' data:; connect-src 'self' https://images.unsplash.com https://*.supabase.co https://assets.calendly.com https://vitals.vercel-analytics.com;",
         },
       ],
     },

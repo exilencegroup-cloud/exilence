@@ -1,0 +1,349 @@
+{
+  "name": "AI Growth - Error Recovery",
+  "nodes": [
+    {
+      "id": "trigger",
+      "name": "Failure Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "position": [250, 300],
+      "webhookId": "ai-growth-failure",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ai-growth-failure",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "classify-error",
+      "name": "Classify Error Type",
+      "type": "n8n-nodes-base.set",
+      "position": [450, 300],
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "errorType",
+              "value": "={{ $json.errorType || 'unknown' }}"
+            },
+            {
+              "name": "retryable",
+              "value": "={{ ['network', 'timeout', 'rate_limit', 'server_error'].includes($json.errorType) }}"
+            },
+            {
+              "name": "retryCount",
+              "value": "={{ $json.retryCount || 0 }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "can-retry",
+      "name": "Can Retry?",
+      "type": "n8n-nodes-base.if",
+      "position": [650, 300],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "is-retryable",
+              "leftValue": "={{ $json.retryable && $json.retryCount < 3 }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "wait",
+      "name": "Wait Before Retry",
+      "type": "n8n-nodes-base.wait",
+      "position": [850, 250],
+      "parameters": {
+        "resume": "afterTimeInterval",
+        "amount": 5,
+        "unit": "minutes"
+      }
+    },
+    {
+      "id": "call-failure-webhook",
+      "name": "Call Failure Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [850, 350],
+      "parameters": {
+        "method": "POST",
+        "url": "https://exilence.vercel.app/api/ai-growth/webhook/failure",
+        "sendBody": true,
+        "contentType": "json",
+        "body": {
+          "workflowName": "={{ $json.workflowName }}",
+          "executionId": "={{ $json.executionId }}",
+          "errorMessage": "={{ $json.errorMessage }}",
+          "errorType": "={{ $json.errorType }}",
+          "retryCount": "={{ $json.retryCount }}",
+          "maxRetries": 3,
+          "shouldRetry": "={{ $json.retryable && $json.retryCount < 3 }}",
+          "retryDelayMs": 300000
+        },
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $env.INTERNAL_API_KEY }}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "retry-workflow",
+      "name": "Retry Original Workflow",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [1050, 250],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.retryUrl || 'https://exilence.vercel.app/api/ai-growth/generate' }}",
+        "sendBody": true,
+        "contentType": "json",
+        "body": "={{ $json.originalPayload }}",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $env.INTERNAL_API_KEY }}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "log-retry",
+      "name": "Log Retry Success",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [1250, 250],
+      "parameters": {
+        "method": "POST",
+        "url": "https://exilence.vercel.app/api/ai-growth/log",
+        "sendBody": true,
+        "contentType": "json",
+        "body": {
+          "workflowName": "error-recovery",
+          "status": "success",
+          "details": {
+            "recoveredWorkflow": "={{ $json.workflowName }}",
+            "retryCount": "={{ $json.retryCount }}",
+            "originalError": "={{ $json.errorMessage }}"
+          }
+        },
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $env.INTERNAL_API_KEY }}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "send-alert",
+      "name": "Send Slack Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [850, 450],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "contentType": "json",
+        "body": {
+          "blocks": [
+            {
+              "type": "header",
+              "text": {
+                "type": "plain_text",
+                "text": "AI Growth Engine - Workflow Failed",
+                "emoji": true
+              }
+            },
+            {
+              "type": "section",
+              "fields": [
+                {
+                  "type": "mrkdwn",
+                  "text": "*Workflow:*\n{{ $json.workflowName }}"
+                },
+                {
+                  "type": "mrkdwn",
+                  "text": "*Error Type:*\n{{ $json.errorType }}"
+                },
+                {
+                  "type": "mrkdwn",
+                  "text": "*Retry Count:*\n{{ $json.retryCount }}/3"
+                },
+                {
+                  "type": "mrkdwn",
+                  "text": "*Status:*\n{{ $json.retryable && $json.retryCount < 3 ? 'Will Retry' : 'Max Retries Reached' }}"
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "*Error Message:*\n```{{ $json.errorMessage }}```"
+              }
+            },
+            {
+              "type": "actions",
+              "elements": [
+                {
+                  "type": "button",
+                  "text": {
+                    "type": "plain_text",
+                    "text": "View Admin Dashboard",
+                    "emoji": true
+                  },
+                  "url": "https://exilence.vercel.app/admin/ai-growth",
+                  "style": "primary"
+                },
+                {
+                  "type": "button",
+                  "text": {
+                    "type": "plain_text",
+                    "text": "View Logs",
+                    "emoji": true
+                  },
+                  "url": "https://exilence.vercel.app/admin/ai-growth/logs"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "response",
+      "name": "Webhook Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "position": [1450, 300],
+      "parameters": {
+        "options": {},
+        "statusCode": 200,
+        "responseBody": "{{ JSON.stringify({ success: true, message: 'Error handled', retry: $json.retryable && $json.retryCount < 3 }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Failure Webhook": {
+      "main": [
+        [
+          {
+            "node": "Classify Error Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Error Type": {
+      "main": [
+        [
+          {
+            "node": "Can Retry?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Can Retry?": {
+      "main": [
+        [
+          {
+            "node": "Wait Before Retry",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Call Failure Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Before Retry": {
+      "main": [
+        [
+          {
+            "node": "Retry Original Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retry Original Workflow": {
+      "main": [
+        [
+          {
+            "node": "Log Retry Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Failure Webhook": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Slack Alert": {
+      "main": [
+        [
+          {
+            "node": "Webhook Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Retry Success": {
+      "main": [
+        [
+          {
+            "node": "Webhook Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": []
+}

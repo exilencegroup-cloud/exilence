@@ -11,9 +11,10 @@ const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 interface CaseStudyProblemProps {
   data: any;
+  designHints?: any;
 }
 
-export default function CaseStudyProblem({ data }: CaseStudyProblemProps) {
+export default function CaseStudyProblem({ data, designHints }: CaseStudyProblemProps) {
   const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {

@@ -3,9 +3,12 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import gsap from "gsap";
 import { Menu, X, ArrowUpRight } from "lucide-react";
+import { trackLinkClick, trackButtonClick } from "@/app/lib/analytics";
+import { useLenis } from "@/app/context/LenisContext";
 
 const navLinks = [
   { label: "Work", href: "/work", isPage: true },
+  { label: "Case Studies", href: "/case-studies", isPage: true },
   { label: "Services", href: "/services", isPage: true },
   { label: "Industries", href: "/industries", isPage: true },
   { label: "About", href: "/about", isPage: true },
@@ -16,24 +19,40 @@ export default function FloatingNav() {
   const buttonRef = useRef<HTMLAnchorElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const magneticPosition = useRef({ x: 0, y: 0 });
+  const { disableScrolling, enableScrolling } = useLenis();
 
-  // Lock body scroll when mobile menu is open
+  // Lock body scroll and disable Lenis when mobile menu is open
   useEffect(() => {
     if (mobileOpen) {
+      // Disable Lenis smooth scrolling
+      disableScrolling();
+      
+      // Save current scroll position
+      const scrollY = window.scrollY;
       document.body.style.overflow = 'hidden';
       document.body.style.position = 'fixed';
+      document.body.style.top = `-${scrollY}px`;
       document.body.style.width = '100%';
+      
+      return () => {
+        // Restore scroll position
+        const scrollY = document.body.style.top;
+        document.body.style.overflow = '';
+        document.body.style.position = '';
+        document.body.style.top = '';
+        document.body.style.width = '';
+        window.scrollTo(0, parseInt(scrollY || '0') * -1);
+        
+        // Re-enable Lenis smooth scrolling
+        enableScrolling();
+      };
     } else {
       document.body.style.overflow = '';
       document.body.style.position = '';
+      document.body.style.top = '';
       document.body.style.width = '';
     }
-    return () => {
-      document.body.style.overflow = '';
-      document.body.style.position = '';
-      document.body.style.width = '';
-    };
-  }, [mobileOpen]);
+  }, [mobileOpen, disableScrolling, enableScrolling]);
 
   // Entrance animation
   useEffect(() => {
@@ -102,8 +121,12 @@ export default function FloatingNav() {
     };
   }, []);
 
-  const handleNavClick = useCallback((e: React.MouseEvent<HTMLAnchorElement>, href: string, isPage?: boolean) => {
+  const handleNavClick = useCallback(async (e: React.MouseEvent<HTMLAnchorElement>, href: string, isPage?: boolean) => {
     e.preventDefault();
+    
+    // Track the click
+    const linkText = e.currentTarget.textContent || href;
+    await trackLinkClick(linkText, href, 'navigation');
     
     // Handle page navigation (for /work, /, etc.)
     if (isPage || href.startsWith("/")) {
@@ -172,7 +195,10 @@ export default function FloatingNav() {
           <a
             ref={buttonRef}
             href="/contact"
-            onClick={(e) => handleNavClick(e, "/contact", true)}
+            onClick={async (e) => {
+              await trackButtonClick('Get in Touch', 'navigation');
+              handleNavClick(e, "/contact", true);
+            }}
             className="relative flex items-center gap-1.5 px-4 py-2 rounded-lg text-[12.5px] font-medium text-[#D4D4D8] border border-white/[0.2] bg-transparent transition-all duration-300 hover:text-white hover:border-white/40 button-neon"
           >
             <span className="relative z-10">Get in Touch</span>
@@ -195,7 +221,10 @@ export default function FloatingNav() {
           </button>
           <a
             href="/contact"
-            onClick={(e) => handleNavClick(e, "/contact", true)}
+            onClick={async (e) => {
+              await trackButtonClick('Get in Touch (Mobile)', 'navigation');
+              handleNavClick(e, "/contact", true);
+            }}
             className="flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-medium text-[#D4D4D8] border border-white/[0.2] bg-transparent"
           >
             Get in Touch
@@ -205,7 +234,7 @@ export default function FloatingNav() {
 
       {/* Mobile Overlay - Outside button container for proper positioning */}
       <div
-        className={`fixed top-0 left-0 right-0 bottom-0 bg-[#0B0B0C]/95 backdrop-blur-sm flex flex-col items-center justify-center gap-8 transition-all duration-500 z-[99999] ${mobileOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
+        className={`fixed top-0 left-0 right-0 bottom-0 bg-[#0B0B0C]/95 backdrop-blur-sm flex flex-col items-center justify-center gap-8 transition-all duration-300 z-[9999] ${mobileOpen ? "opacity-100 visible" : "opacity-0 invisible"}`}
       >
         <button
           onClick={() => setMobileOpen(false)}
@@ -219,8 +248,11 @@ export default function FloatingNav() {
           <a
             key={link.label}
             href={link.href}
-            onClick={(e) => handleNavClick(e, link.href, link.isPage)}
-            className="text-2xl font-medium text-[#D4D4D8] hover:text-white transition-all duration-300"
+            onClick={async (e) => {
+              await trackLinkClick(link.label, link.href, 'mobile-menu');
+              handleNavClick(e, link.href, link.isPage);
+            }}
+            className="text-2xl font-medium text-[#D4D4D8] hover:text-white transition-all duration-300 cursor-pointer"
             style={{
               transitionDelay: mobileOpen ? `${i * 50}ms` : "0ms",
               transform: mobileOpen ? "translateY(0)" : "translateY(16px)",
@@ -233,8 +265,11 @@ export default function FloatingNav() {
 
         <a
           href="/contact"
-          onClick={(e) => handleNavClick(e, "/contact", true)}
-          className="mt-4 flex items-center gap-2 px-6 py-3 rounded-full text-sm font-medium text-white bg-gradient-to-br from-[#7C3AED] via-[#4F46E5] to-[#2563EB]"
+          onClick={async (e) => {
+            await trackButtonClick('Get in Touch (Mobile Overlay)', 'mobile-menu');
+            handleNavClick(e, "/contact", true);
+          }}
+          className="mt-4 flex items-center gap-2 px-6 py-3 rounded-full text-sm font-medium text-white bg-gradient-to-br from-[#7C3AED] via-[#4F46E5] to-[#2563EB] cursor-pointer"
         >
           Get in Touch
           <ArrowUpRight className="w-4 h-4" />

@@ -1,0 +1,269 @@
+{
+  "name": "AI Growth - Performance Tracking",
+  "nodes": [
+    {
+      "id": "trigger",
+      "name": "Weekly Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [250, 300],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "get-published",
+      "name": "Get Published Case Studies",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [450, 300],
+      "parameters": {
+        "method": "GET",
+        "url": "https://exilence.vercel.app/api/ai-growth/analytics",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "status",
+              "value": "published"
+            },
+            {
+              "name": "limit",
+              "value": "100"
+            }
+          ]
+        },
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $env.INTERNAL_API_KEY }}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "loop-studies",
+      "name": "Loop Each Case Study",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [650, 300],
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      }
+    },
+    {
+      "id": "fetch-analytics",
+      "name": "Fetch Google Analytics",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [850, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "https://analyticsdata.googleapis.com/v1beta/properties/GA_PROPERTY_ID:runReport",
+        "sendBody": true,
+        "contentType": "json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "googleOAuth2Api",
+        "body": {
+          "dateRanges": [
+            {
+              "startDate": "7daysAgo",
+              "endDate": "today"
+            }
+          ],
+          "metrics": [
+            {
+              "name": "sessions"
+            },
+            {
+              "name": "engagementRate"
+            },
+            {
+              "name": "averageSessionDuration"
+            },
+            {
+              "name": "conversions"
+            }
+          ],
+          "dimensionFilter": {
+            "filter": {
+              "fieldName": "pagePath",
+              "stringFilter": {
+                "matchType": "CONTAINS",
+                "value": "={{ 'case-study/' + $json.slug }}"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "update-metrics",
+      "name": "Update Performance Metrics",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [1050, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "https://exilence.vercel.app/api/ai-growth/performance",
+        "sendBody": true,
+        "contentType": "json",
+        "body": {
+          "caseStudyId": "={{ $json.id }}",
+          "metrics": {
+            "views": "={{ $json.rows?.[0]?.metricValues?.[0]?.value || 0 }}",
+            "engagementRate": "={{ $json.rows?.[0]?.metricValues?.[1]?.value || 0 }}",
+            "avgTimeOnPage": "={{ $json.rows?.[0]?.metricValues?.[2]?.value || 0 }}",
+            "conversions": "={{ $json.rows?.[0]?.metricValues?.[3]?.value || 0 }}"
+          }
+        },
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $env.INTERNAL_API_KEY }}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "extract-insights",
+      "name": "Extract Learning Insights",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [1250, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "https://exilence.vercel.app/api/ai-growth/learnings",
+        "sendBody": true,
+        "contentType": "json",
+        "body": {
+          "caseStudyId": "={{ $json.id }}",
+          "type": "performance_insight",
+          "title": "={{ 'Weekly Performance Update: ' + $json.slug }}",
+          "content": "={{ 'Views: ' + ($json.rows?.[0]?.metricValues?.[0]?.value || 0) + ', Engagement: ' + ($json.rows?.[0]?.metricValues?.[1]?.value || 0) + '%' }}",
+          "score": "={{ $json.ai_signals?.opportunity_score }}",
+          "effectiveness": "={{ $json.rows?.[0]?.metricValues?.[1]?.value > 0.5 ? 'high' : 'medium' }}"
+        },
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $env.INTERNAL_API_KEY }}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "log-tracking",
+      "name": "Log Tracking Complete",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [1450, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "https://exilence.vercel.app/api/ai-growth/log",
+        "sendBody": true,
+        "contentType": "json",
+        "body": {
+          "workflowName": "performance-tracking",
+          "status": "success",
+          "details": {
+            "caseStudiesProcessed": "={{ $('Loop Each Case Study').context['no_items_left'] }}",
+            "completedAt": "={{ new Date().toISOString() }}"
+          }
+        },
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $env.INTERNAL_API_KEY }}"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Weekly Schedule": {
+      "main": [
+        [
+          {
+            "node": "Get Published Case Studies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Published Case Studies": {
+      "main": [
+        [
+          {
+            "node": "Loop Each Case Study",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Each Case Study": {
+      "main": [
+        [
+          {
+            "node": "Fetch Google Analytics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Google Analytics": {
+      "main": [
+        [
+          {
+            "node": "Update Performance Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Performance Metrics": {
+      "main": [
+        [
+          {
+            "node": "Extract Learning Insights",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Learning Insights": {
+      "main": [
+        [
+          {
+            "node": "Log Tracking Complete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": []
+}

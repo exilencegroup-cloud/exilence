@@ -19,9 +19,10 @@ const iconMap: Record<string, React.ElementType> = {
 
 interface CaseStudyResultsProps {
   data: any;
+  designHints?: any;
 }
 
-export default function CaseStudyResults({ data }: CaseStudyResultsProps) {
+export default function CaseStudyResults({ data, designHints }: CaseStudyResultsProps) {
   const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {

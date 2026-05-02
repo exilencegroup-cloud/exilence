@@ -12,9 +12,10 @@ const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 interface CaseStudyHeroProps {
   data: any;
+  designHints?: any;
 }
 
-export default function CaseStudyHero({ data }: CaseStudyHeroProps) {
+export default function CaseStudyHero({ data, designHints }: CaseStudyHeroProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
   const subtextRef = useRef<HTMLParagraphElement>(null);
