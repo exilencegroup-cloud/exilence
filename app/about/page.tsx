@@ -61,7 +61,11 @@ export default function AboutPage() {
     const lenis = new Lenis({
       duration: 1.2,
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      touchMultiplier: 2,
+      orientation: "vertical",
+      gestureOrientation: "vertical",
+      smoothWheel: true,
+      wheelMultiplier: 1,
+      touchMultiplier: 0.5,
     });
 
     lenis.on("scroll", ScrollTrigger.update);
@@ -88,7 +92,7 @@ export default function AboutPage() {
           { name: "About", item: "https://exilence.com/about" }
         ]}
       />
-      <main className="bg-[#0B0B0C]">
+      <main className="bg-[#0B0B0C] mobile-container">
         <AboutHero />
         <AboutStory />
         <Suspense fallback={<div className="h-96" />}>

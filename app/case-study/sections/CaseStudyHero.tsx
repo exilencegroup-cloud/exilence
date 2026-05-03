@@ -63,7 +63,7 @@ export default function CaseStudyHero({ data, designHints }: CaseStudyHeroProps)
     >
       {/* Background Image */}
       <div className="absolute inset-0 lg:left-[40%] overflow-hidden">
-        <div ref={imageRef} className="absolute inset-0">
+        <div ref={imageRef} className="absolute inset-0 w-full h-full">
           <Image
             src="https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=1200&h=1600&fit=crop&q=80"
             alt="AI automation system visualization"
@@ -85,8 +85,8 @@ export default function CaseStudyHero({ data, designHints }: CaseStudyHeroProps)
       </div>
 
       {/* Content */}
-      <div className="relative z-20 w-full max-w-[1440px] mx-auto px-6 lg:px-20 py-32">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+      <div className="relative z-20 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-20 py-16 lg:py-32">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center min-h-[60vh] lg:min-h-screen">
           {/* Left: Text Content */}
           <div className="space-y-8">
             <h1 className="sr-only">{data.h1}</h1>

@@ -73,7 +73,7 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
 
   return (
     <>
-      <main className="bg-[#0B0B0C]">
+      <main className="bg-[#0B0B0C] mobile-container">
         <CaseStudyHero data={caseStudy.heroData} designHints={heroHints} />
         <CaseStudyOverview data={caseStudy.overviewData} designHints={overviewHints} />
         <CaseStudyProblem data={caseStudy.problemData} designHints={problemHints} />

@@ -73,7 +73,7 @@ export default function IndustriesPage() {
       gestureOrientation: "vertical",
       smoothWheel: true,
       wheelMultiplier: 1,
-      touchMultiplier: 2,
+      touchMultiplier: 0.5, // Reduced for mobile
     });
 
     lenis.on("scroll", ScrollTrigger.update);
@@ -105,7 +105,7 @@ export default function IndustriesPage() {
       <IndustriesOrganizationSchema />
       <IndustriesHowToSchema />
       <IndustriesArticleSchema />
-      <main className="bg-[#0B0B0C]">
+      <main className="bg-[#0B0B0C] mobile-container">
         <IndustriesHero />
         <IndustriesOverview />
         <Suspense fallback={<div className="h-96" />}>
