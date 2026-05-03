@@ -116,11 +116,11 @@ export default function FloatingNav() {
 
   return (
     <>
-      {/* Mobile Logo - Centered */}
+      {/* Mobile Logo - Right corner */}
       <a
         href="/"
         onClick={(e) => handleNavClick(e, "/")}
-        className="lg:hidden fixed top-5 left-1/2 -translate-x-1/2 z-[50] cursor-pointer h-[52px] flex items-center justify-center"
+        className="lg:hidden fixed top-5 right-4 sm:right-6 z-[50] cursor-pointer h-[52px] flex items-center justify-center"
       >
         <img
           src="/Exilence Mobile.png"
