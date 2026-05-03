@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import Lenis from "@studio-freight/lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useRegisterLenis } from "./context/LenisContext";
 
 import NoiseOverlay from "./components/NoiseOverlay";
 import Hero from "./sections/Hero";
@@ -19,8 +18,6 @@ import Footer from "./sections/Footer";
 gsap.registerPlugin(ScrollTrigger);
 
 export default function Home() {
-  const lenisRef = useRef<any>(null);
-  
   useEffect(() => {
     // Initialize Lenis smooth scroll
     const lenis = new Lenis({
@@ -30,10 +27,8 @@ export default function Home() {
       gestureOrientation: "vertical",
       smoothWheel: true,
       wheelMultiplier: 1,
-      touchMultiplier: 2,
+      touchMultiplier: 0.5, // Reduced touch multiplier for mobile
     });
-
-    lenisRef.current = lenis;
 
     // Connect Lenis to GSAP ScrollTrigger
     lenis.on("scroll", ScrollTrigger.update);
@@ -51,9 +46,6 @@ export default function Home() {
       });
     };
   }, []);
-
-  // Register Lenis instance with context
-  useRegisterLenis(lenisRef.current);
 
   return (
     <main className="relative">

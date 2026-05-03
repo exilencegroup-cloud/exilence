@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import gsap from "gsap";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import { trackLinkClick, trackButtonClick } from "@/app/lib/analytics";
-import { useLenis } from "@/app/context/LenisContext";
 
 const navLinks = [
   { label: "Work", href: "/work", isPage: true },
@@ -19,58 +18,22 @@ export default function FloatingNav() {
   const buttonRef = useRef<HTMLAnchorElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const magneticPosition = useRef({ x: 0, y: 0 });
-  const { disableScrolling, enableScrolling } = useLenis();
 
-  // Enhanced body scroll locking when mobile menu is open
+  // Simple body scroll lock
   useEffect(() => {
-    const htmlElement = document.documentElement;
-    const bodyElement = document.body;
-    
     if (mobileOpen) {
-      // Disable Lenis smooth scrolling
-      disableScrolling();
-      
-      // Save current scroll position
-      const scrollY = window.scrollY;
-      const scrollX = window.scrollX;
-      
-      // Apply scroll lock to both html and body
-      htmlElement.style.overflow = 'hidden';
-      htmlElement.style.position = 'fixed';
-      htmlElement.style.top = `-${scrollY}px`;
-      htmlElement.style.left = `-${scrollX}px`;
-      htmlElement.style.width = '100vw';
-      htmlElement.style.height = '100vh';
-      
-      bodyElement.style.overflow = 'hidden';
-      bodyElement.style.position = 'fixed';
-      bodyElement.style.touchAction = 'none';
-      bodyElement.style.userSelect = 'none';
-      bodyElement.style.webkitUserSelect = 'none';
+      // Simple scroll lock
+      document.body.style.overflow = 'hidden';
+      document.body.style.position = 'fixed';
+      document.body.style.width = '100%';
       
       return () => {
-        // Restore scroll position
-        htmlElement.style.overflow = '';
-        htmlElement.style.position = '';
-        htmlElement.style.top = '';
-        htmlElement.style.left = '';
-        htmlElement.style.width = '';
-        htmlElement.style.height = '';
-        
-        bodyElement.style.overflow = '';
-        bodyElement.style.position = '';
-        bodyElement.style.touchAction = '';
-        bodyElement.style.userSelect = '';
-        bodyElement.style.webkitUserSelect = '';
-        
-        // Restore scroll position
-        window.scrollTo(scrollX, scrollY);
-        
-        // Re-enable Lenis smooth scrolling
-        enableScrolling();
+        document.body.style.overflow = '';
+        document.body.style.position = '';
+        document.body.style.width = '';
       };
     }
-  }, [mobileOpen, disableScrolling, enableScrolling]);
+  }, [mobileOpen]);
 
   // Entrance animation
   useEffect(() => {
@@ -141,23 +104,16 @@ export default function FloatingNav() {
 
   const handleNavClick = useCallback(async (e: React.MouseEvent<HTMLAnchorElement>, href: string, isPage?: boolean) => {
     e.preventDefault();
+    setMobileOpen(false);
     
     // Track the click
     const linkText = e.currentTarget.textContent || href;
     await trackLinkClick(linkText, href, 'navigation');
     
-    // Handle page navigation (for /work, /, etc.)
-    if (isPage || href.startsWith("/")) {
+    // Simple navigation
+    setTimeout(() => {
       window.location.href = href;
-      return;
-    }
-    
-    // Handle internal anchor links
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
-    setMobileOpen(false);
+    }, 100);
   }, []);
 
   return (
@@ -250,79 +206,59 @@ export default function FloatingNav() {
         </div>
       </div>
 
-      {/* Mobile Overlay - Enhanced for touch responsiveness */}
-      <div
-        data-allow-touch="true"
-        className={`fixed top-0 left-0 right-0 bottom-0 bg-[#0B0B0C]/95 backdrop-blur-sm flex flex-col items-center justify-center gap-8 transition-opacity duration-300 z-[999] ${mobileOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
-        style={{
-          touchAction: mobileOpen ? 'pan-y' : 'none',
-          WebkitTapHighlightColor: 'transparent',
-          WebkitTouchCallout: 'none',
-          WebkitUserSelect: 'none',
-          userSelect: 'none',
-        }}
-      >
-        <button
+      {/* Simple Mobile Overlay */}
+      {mobileOpen && (
+        <div 
+          className="fixed inset-0 bg-[#0B0B0C]/95 backdrop-blur-sm flex flex-col items-center justify-center gap-8 z-[9999]"
           onClick={() => setMobileOpen(false)}
-          className="absolute top-5 right-4 sm:right-6 text-[#D4D4D8] hover:text-white transition-colors p-2 -m-2 cursor-pointer touch-manipulation"
-          aria-label="Close menu"
-          style={{
-            touchAction: 'manipulation',
-            WebkitTapHighlightColor: 'transparent',
-          }}
         >
-          <X className="w-6 h-6" />
-        </button>
-
-        {navLinks.map((link, i) => (
-          <a
-            key={link.label}
-            href={link.href}
-            onClick={async (e) => {
-              e.preventDefault();
-              await trackLinkClick(link.label, link.href, 'mobile-menu');
-              handleNavClick(e, link.href, link.isPage);
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              setMobileOpen(false);
             }}
-            onTouchStart={() => {}} // Ensure touch events are handled
-            className="text-2xl font-medium text-[#D4D4D8] hover:text-white transition-all duration-300 cursor-pointer touch-manipulation p-4 -m-4 block text-center"
-            style={{
-              transitionDelay: mobileOpen ? `${i * 50}ms` : "0ms",
-              transform: mobileOpen ? "translateY(0)" : "translateY(16px)",
-              opacity: mobileOpen ? 1 : 0,
-              touchAction: 'manipulation',
-              WebkitTapHighlightColor: 'transparent',
-              WebkitTouchCallout: 'none',
-              WebkitUserSelect: 'none',
-              userSelect: 'none',
-              pointerEvents: mobileOpen ? 'auto' : 'none',
-            }}
+            className="absolute top-5 right-4 sm:right-6 text-[#D4D4D8] hover:text-white transition-colors"
+            aria-label="Close menu"
           >
-            {link.label}
-          </a>
-        ))}
+            <X className="w-6 h-6" />
+          </button>
 
-        <a
-          href="/contact"
-          onClick={async (e) => {
-            e.preventDefault();
-            await trackButtonClick('Get in Touch (Mobile Overlay)', 'mobile-menu');
-            handleNavClick(e, "/contact", true);
-          }}
-          onTouchStart={() => {}} // Ensure touch events are handled
-          className="mt-4 flex items-center gap-2 px-6 py-3 rounded-full text-sm font-medium text-white bg-gradient-to-br from-[#7C3AED] via-[#4F46E5] to-[#2563EB] cursor-pointer touch-manipulation"
-          style={{
-            touchAction: 'manipulation',
-            WebkitTapHighlightColor: 'transparent',
-            WebkitTouchCallout: 'none',
-            WebkitUserSelect: 'none',
-            userSelect: 'none',
-            pointerEvents: mobileOpen ? 'auto' : 'none',
-          }}
-        >
-          Get in Touch
-          <ArrowUpRight className="w-4 h-4" />
-        </a>
-      </div>
+          <div 
+            className="flex flex-col items-center gap-8"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {navLinks.map((link, i) => (
+              <a
+                key={link.label}
+                href={link.href}
+                onClick={async (e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  await trackLinkClick(link.label, link.href, 'mobile-menu');
+                  handleNavClick(e, link.href, link.isPage);
+                }}
+                className="text-2xl font-medium text-[#D4D4D8] hover:text-white transition-colors cursor-pointer block text-center py-2"
+              >
+                {link.label}
+              </a>
+            ))}
+
+            <a
+              href="/contact"
+              onClick={async (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                await trackButtonClick('Get in Touch (Mobile Overlay)', 'mobile-menu');
+                handleNavClick(e, "/contact", true);
+              }}
+              className="mt-4 flex items-center gap-2 px-6 py-3 rounded-full text-sm font-medium text-white bg-gradient-to-br from-[#7C3AED] via-[#4F46E5] to-[#2563EB] cursor-pointer"
+            >
+              Get in Touch
+              <ArrowUpRight className="w-4 h-4" />
+            </a>
+          </div>
+        </div>
+      )}
     </>
   );
 }
