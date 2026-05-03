@@ -3,6 +3,8 @@ const nextConfig = {
   reactStrictMode: false,
   output: 'standalone',
   compress: true,
+  swcMinify: true,
+  poweredByHeader: false,
   images: {
     remotePatterns: [
       {
@@ -20,6 +22,26 @@ const nextConfig = {
   experimental: {
     optimizeCss: true,
     scrollRestoration: true,
+    optimizePackageImports: ['gsap', 'lucide-react'],
+  },
+  webpack: (config, { isServer }) => {
+    // Optimize bundle size
+    if (!isServer) {
+      config.resolve.fallback = {
+        ...config.resolve.fallback,
+        fs: false,
+        net: false,
+        tls: false,
+      };
+      
+      // Tree shaking for production
+      if (config.mode === 'production') {
+        config.optimization.usedExports = true;
+        config.optimization.sideEffects = false;
+      }
+    }
+    
+    return config;
   },
   headers: async () => [
     {
