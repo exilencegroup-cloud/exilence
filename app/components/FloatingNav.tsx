@@ -102,18 +102,16 @@ export default function FloatingNav() {
     };
   }, []);
 
-  const handleNavClick = useCallback(async (e: React.MouseEvent<HTMLAnchorElement>, href: string, isPage?: boolean) => {
+  const handleNavClick = useCallback((e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault();
     setMobileOpen(false);
     
-    // Track the click
+    // Track the click (non-blocking)
     const linkText = e.currentTarget.textContent || href;
-    await trackLinkClick(linkText, href, 'navigation');
+    trackLinkClick(linkText, href, 'navigation').catch(() => {}); // Don't wait for tracking
     
-    // Simple navigation
-    setTimeout(() => {
-      window.location.href = href;
-    }, 100);
+    // Immediate navigation
+    window.location.href = href;
   }, []);
 
   return (
@@ -121,7 +119,7 @@ export default function FloatingNav() {
       {/* Mobile Logo - Centered */}
       <a
         href="/"
-        onClick={(e) => handleNavClick(e, "/", true)}
+        onClick={(e) => handleNavClick(e, "/")}
         className="lg:hidden fixed top-5 left-1/2 -translate-x-1/2 z-[50] cursor-pointer h-[52px] flex items-center justify-center"
       >
         <img
@@ -134,7 +132,7 @@ export default function FloatingNav() {
       {/* Desktop Logo - Right corner with main logo */}
       <a
         href="/"
-        onClick={(e) => handleNavClick(e, "/", true)}
+        onClick={(e) => handleNavClick(e, "/")}
         className="hidden lg:flex fixed top-6 right-6 xl:right-[100px] z-[50] cursor-pointer h-[52px] items-center"
       >
         <img
@@ -157,7 +155,7 @@ export default function FloatingNav() {
               <a
                 key={link.label}
                 href={link.href}
-                onClick={(e) => handleNavClick(e, link.href, link.isPage)}
+                onClick={(e) => handleNavClick(e, link.href)}
                 className="nav-link nav-text-light text-[12.5px] uppercase tracking-[0.08em] font-medium transition-colors duration-300"
               >
                 {link.label}
@@ -169,9 +167,9 @@ export default function FloatingNav() {
           <a
             ref={buttonRef}
             href="/contact"
-            onClick={async (e) => {
-              await trackButtonClick('Get in Touch', 'navigation');
-              handleNavClick(e, "/contact", true);
+            onClick={(e) => {
+              trackButtonClick('Get in Touch', 'navigation');
+              handleNavClick(e, "/contact");
             }}
             className="relative flex items-center gap-1.5 px-4 py-2 rounded-lg text-[12.5px] font-medium text-[#D4D4D8] border border-white/[0.2] bg-transparent transition-all duration-300 hover:text-white hover:border-white/40 button-neon"
           >
@@ -195,9 +193,9 @@ export default function FloatingNav() {
           </button>
           <a
             href="/contact"
-            onClick={async (e) => {
-              await trackButtonClick('Get in Touch (Mobile)', 'navigation');
-              handleNavClick(e, "/contact", true);
+            onClick={(e) => {
+              trackButtonClick('Get in Touch (Mobile)', 'navigation').catch(() => {});
+              handleNavClick(e, "/contact");
             }}
             className="flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-medium text-[#D4D4D8] border border-white/[0.2] bg-transparent"
           >
@@ -231,11 +229,11 @@ export default function FloatingNav() {
               <a
                 key={link.label}
                 href={link.href}
-                onClick={async (e) => {
+                onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  await trackLinkClick(link.label, link.href, 'mobile-menu');
-                  handleNavClick(e, link.href, link.isPage);
+                  trackLinkClick(link.label, link.href, 'mobile-menu').catch(() => {});
+                  handleNavClick(e, link.href);
                 }}
                 className="text-2xl font-medium text-[#D4D4D8] hover:text-white transition-colors cursor-pointer block text-center py-2"
               >
@@ -245,11 +243,11 @@ export default function FloatingNav() {
 
             <a
               href="/contact"
-              onClick={async (e) => {
+              onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                await trackButtonClick('Get in Touch (Mobile Overlay)', 'mobile-menu');
-                handleNavClick(e, "/contact", true);
+                trackButtonClick('Get in Touch (Mobile Overlay)', 'mobile-menu').catch(() => {});
+                handleNavClick(e, "/contact");
               }}
               className="mt-4 flex items-center gap-2 px-6 py-3 rounded-full text-sm font-medium text-white bg-gradient-to-br from-[#7C3AED] via-[#4F46E5] to-[#2563EB] cursor-pointer"
             >
