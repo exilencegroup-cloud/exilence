@@ -3,7 +3,6 @@ const nextConfig = {
   reactStrictMode: false,
   output: 'standalone',
   compress: true,
-  swcMinify: true,
   poweredByHeader: false,
   images: {
     remotePatterns: [

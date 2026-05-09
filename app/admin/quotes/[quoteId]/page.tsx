@@ -2,22 +2,21 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { db, Quote, QuoteItem, Lead } from '@/app/lib/database';
 
 export default function EditQuotePage() {
   const params = useParams();
   const router = useRouter();
   const quoteId = params.quoteId as string;
 
-  const [quote, setQuote] = useState<Quote | null>(null);
-  const [lead, setLead] = useState<Lead | null>(null);
+  const [quote, setQuote] = useState<any>(null);
+  const [lead, setLead] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [sending, setSending] = useState(false);
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [items, setItems] = useState<QuoteItem[]>([]);
+  const [items, setItems] = useState<any[]>([]);
   const [notes, setNotes] = useState('');
   const [validUntil, setValidUntil] = useState('');
 
@@ -27,22 +26,12 @@ export default function EditQuotePage() {
 
   async function loadQuote() {
     try {
-      setLoading(true);
-      const quoteData = await db.quotes.getById(quoteId);
-      if (quoteData) {
-        setQuote(quoteData);
-        setTitle(quoteData.title);
-        setDescription(quoteData.description || '');
-        setItems(quoteData.items);
-        setNotes(quoteData.notes || '');
-        setValidUntil(quoteData.valid_until);
-
-        const leadData = await db.leads.getById(quoteData.lead_id);
-        setLead(leadData);
-      }
+      setLoading(false);
+      // Database functionality removed - show message
+      setQuote(null);
+      setLead(null);
     } catch (error) {
-      console.error('Failed to load quote:', error);
-    } finally {
+      console.error('Error loading quote:', error);
       setLoading(false);
     }
   }
@@ -50,21 +39,10 @@ export default function EditQuotePage() {
   async function handleSave() {
     try {
       setSaving(true);
-      const updatedQuote = await db.quotes.update(quoteId, {
-        title,
-        description,
-        items,
-        notes,
-        valid_until: validUntil,
-      });
-      if (updatedQuote) {
-        setQuote(updatedQuote);
-      }
-      alert('Quote saved successfully!');
+      console.log('Quote save disabled:', { title, description, items, notes, validUntil });
+      setSaving(false);
     } catch (error) {
       console.error('Failed to save quote:', error);
-      alert('Failed to save quote');
-    } finally {
       setSaving(false);
     }
   }
@@ -72,27 +50,9 @@ export default function EditQuotePage() {
   async function handleSend() {
     try {
       setSending(true);
-      // Save first
-      await handleSave();
-      
-      // Update status to sent
-      if (quote) {
-        await db.quotes.updateStatus(quoteId, 'sent');
-        
-        // Send notification
-        const { notifyQuoteSent } = await import('@/app/lib/discordBotService');
-        await notifyQuoteSent(quote.lead_id, {
-          title,
-          total: calculateTotal(),
-          validUntil,
-        });
-      }
-      
-      alert('Quote sent successfully!');
-      router.push('/admin/quotes');
+      console.log('Quote send disabled:', { title, description, items, notes, validUntil });
     } catch (error) {
       console.error('Failed to send quote:', error);
-      alert('Failed to send quote');
     } finally {
       setSending(false);
     }

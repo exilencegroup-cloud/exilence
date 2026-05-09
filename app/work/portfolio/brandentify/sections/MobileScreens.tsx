@@ -156,10 +156,8 @@ export default function MobileScreens({ screenType, screenContent }: MobileScree
   };
 
   return (
-    <div className="relative w-72 h-[580px] bg-black rounded-[3rem] p-3 shadow-2xl">
-      <div className="relative w-full h-full bg-gradient-to-br from-[#1A1A2E] to-[#16213E] rounded-[2.5rem] overflow-hidden">
-        {renderScreen()}
-      </div>
+    <div className="h-full overflow-y-auto overflow-x-hidden" style={{ scrollbarWidth: 'thin', scrollbarColor: '#4a5568 #1a202c' }}>
+      {renderScreen()}
     </div>
   );
 }
@@ -261,35 +259,35 @@ function StaticProfileScreen() {
       </div>
 
       <div className="pt-10 px-4">
-        <div className="flex items-center gap-4 mb-6 opacity-50">
+        <div className="flex items-center gap-4 mb-6">
           <div className="w-16 h-16 rounded-full overflow-hidden">
             <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face" alt="John Doe" className="w-full h-full object-cover grayscale" />
           </div>
           <div>
-            <div className="text-white/40 font-semibold text-lg">John Doe</div>
-            <div className="text-white/30 text-sm">Product Designer</div>
+            <div className="text-white/60 font-semibold text-lg">John Doe</div>
+            <div className="text-white/50 text-sm">Product Designer</div>
           </div>
         </div>
 
-        <div className="bg-white/5 rounded-xl p-4 mb-4 opacity-50">
-          <div className="text-white/30 text-xs mb-2">Bio</div>
-          <div className="text-white/30 text-sm leading-relaxed">
+        <div className="bg-white/5 rounded-xl p-4 mb-4">
+          <div className="text-white/60 text-xs mb-2">Bio</div>
+          <div className="text-white/50 text-sm leading-relaxed">
             [No bio added]
           </div>
         </div>
 
         <div className="grid grid-cols-3 gap-3 mb-4">
-          <div className="bg-white/5 rounded-lg p-3 text-center opacity-50">
-            <div className="text-white/40 font-bold text-lg">245</div>
-            <div className="text-white/30 text-[10px]">Views</div>
+          <div className="bg-white/5 rounded-lg p-3 text-center">
+            <div className="text-white/60 font-bold text-lg">245</div>
+            <div className="text-white/50 text-[10px]">Views</div>
           </div>
-          <div className="bg-white/5 rounded-lg p-3 text-center opacity-50">
-            <div className="text-white/40 font-bold text-lg">12</div>
-            <div className="text-white/30 text-[10px]">Connections</div>
+          <div className="bg-white/5 rounded-lg p-3 text-center">
+            <div className="text-white/60 font-bold text-lg">12</div>
+            <div className="text-white/50 text-[10px]">Connections</div>
           </div>
-          <div className="bg-white/5 rounded-lg p-3 text-center opacity-50">
-            <div className="text-white/40 font-bold text-lg">0</div>
-            <div className="text-white/30 text-[10px]">Posts</div>
+          <div className="bg-white/5 rounded-lg p-3 text-center">
+            <div className="text-white/60 font-bold text-lg">0</div>
+            <div className="text-white/50 text-[10px]">Posts</div>
           </div>
         </div>
 
@@ -298,7 +296,7 @@ function StaticProfileScreen() {
         </div>
       </div>
 
-      <div className="absolute bottom-0 left-0 right-0 h-16 bg-[#0B0B0C]/90 backdrop-blur border-t border-white/10 flex items-center justify-around px-4 opacity-50">
+      <div className="absolute bottom-0 left-0 right-0 h-16 bg-[#0B0B0C]/90 backdrop-blur border-t border-white/10 flex items-center justify-around px-4">
         <div className="flex flex-col items-center gap-1 text-white/60 cursor-pointer hover:text-white hover:scale-110 transition-all duration-200">
           <Icons.Home />
         </div>

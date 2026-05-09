@@ -16,7 +16,6 @@ import {
 
 const navigation = [
   { name: 'Dashboard', href: '/admin/ai-growth', icon: LayoutDashboard },
-  { name: 'Case Studies', href: '/admin/ai-growth/case-studies', icon: Folder },
   { name: 'Topics', href: '/admin/ai-growth/topics', icon: Lightbulb },
   { name: 'Analytics', href: '/admin/ai-growth/analytics', icon: BarChart3 },
   { name: 'Settings', href: '/admin/ai-growth/settings', icon: Settings },

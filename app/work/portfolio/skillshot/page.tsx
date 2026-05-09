@@ -6,7 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import dynamic from "next/dynamic";
 import PortfolioPoster from "./sections/PortfolioPoster";
-import MobileScreens from "./sections/MobileScreens";
+import PortfolioScrollSection from "./sections/PortfolioScrollSection";
 import PortfolioCTA from "./sections/PortfolioCTA";
 import Footer from "../../../sections/Footer";
 
@@ -225,15 +225,10 @@ export default function SkillShotPortfolioPage() {
   }, []);
 
   return (
-    <>
-      <main className="bg-[#0B0B0C]">
-        <PortfolioPoster />
-        <div className="w-full flex justify-center py-16 px-4">
-          <MobileScreens activeScreen={0} screenType="problem" />
-        </div>
-        <PortfolioCTA />
-        <Footer />
-      </main>
-    </>
+    <main className="bg-[#0B0B0C] min-h-screen">
+      <PortfolioPoster />
+      <PortfolioScrollSection sections={portfolioSections.slice(1)} />
+      <PortfolioCTA />
+    </main>
   );
 }

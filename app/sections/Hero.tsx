@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight, Server, Users, Zap, Building2, Rocket } from "lucide-react";
 import { useIsDesktop } from "../hooks/useMediaQuery";
+import { useAIConsultant } from "../context/AIConsultantContext";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -22,10 +23,11 @@ export default function Hero() {
   const contentRef = useRef<HTMLDivElement>(null);
   const cardsRef = useRef<(HTMLDivElement | null)[]>([]);
   const tlRef = useRef<gsap.core.Tween | null>(null);
-  const buttonRef = useRef<HTMLAnchorElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const magneticPosition = useRef({ x: 0, y: 0 });
   const isDesktop = useIsDesktop();
   const isInitialMount = useRef(true);
+  const { openChat } = useAIConsultant();
 
   useEffect(() => {
     // Skip animation on first load to prevent FOUC
@@ -238,14 +240,14 @@ export default function Hero() {
               <p className="animate-in mt-4 lg:mt-6 text-base sm:text-lg lg:text-xl text-[#D4D4D8] leading-relaxed">
                 AI-driven web and app experiences for brands that want to dominate.
               </p>
-              <a
+              <button
                 ref={buttonRef}
-                href="#final-cta"
+                onClick={openChat}
                 className="mt-6 lg:mt-8 inline-flex items-center gap-2 px-6 py-3 md:px-8 md:py-4 rounded-lg bg-white text-[#0B0B0C] font-semibold hover:bg-[#A1A1AA] transition-all duration-500 hover:scale-105 pointer-events-auto relative z-30"
               >
                 <span className="relative z-10">Start a Project</span>
                 <ArrowRight className="w-5 h-5 relative z-10 group-hover:translate-x-1 transition-transform" />
-              </a>
+              </button>
             </div>
           </div>
           

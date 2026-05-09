@@ -1,7 +1,14 @@
 export function registerServiceWorker() {
   if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js')
+      // Only register if sw.js exists
+      fetch('/sw.js')
+        .then(response => {
+          if (response.ok) {
+            return navigator.serviceWorker.register('/sw.js');
+          }
+          throw new Error('Service worker file not found');
+        })
         .then((registration) => {
           console.log('SW registered: ', registration);
           
@@ -11,7 +18,7 @@ export function registerServiceWorker() {
           }, 60 * 60 * 1000); // Check every hour
         })
         .catch((registrationError) => {
-          console.log('SW registration failed: ', registrationError);
+          console.log('SW registration skipped: ', registrationError.message);
         });
     });
   }
@@ -19,9 +26,11 @@ export function registerServiceWorker() {
 
 export function unregisterServiceWorker() {
   if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-    navigator.serviceWorker.ready
+    navigator.serviceWorker.getRegistration()
       .then((registration) => {
-        registration.unregister();
+        if (registration) {
+          registration.unregister();
+        }
       })
       .catch((error) => {
         console.error(error.message);

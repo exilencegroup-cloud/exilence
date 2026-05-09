@@ -4,13 +4,14 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Globe } from "lucide-react";
+import { GlobalData } from "../../types/contracts";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 interface CaseStudyGlobalProps {
-  data: any;
+  data: GlobalData;
 }
 
 export default function CaseStudyGlobal({ data }: CaseStudyGlobalProps) {
@@ -47,26 +48,22 @@ export default function CaseStudyGlobal({ data }: CaseStudyGlobalProps) {
         <div className="global-header text-center mb-16">
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-full mb-6">
             <Globe className="w-4 h-4 text-white/70" />
-            <span className="text-sm text-white/70">{data.label}</span>
+            <span className="text-sm text-white/70">Global Impact</span>
           </div>
           <h2 className="text-[clamp(2rem,4vw,3rem)] font-bold text-white mb-4">{data.title}</h2>
           <p className="text-[#D4D4D8] max-w-2xl mx-auto">{data.description}</p>
         </div>
 
         <div className="flex flex-wrap justify-center gap-4 lg:gap-6 mb-12">
-          {data.locations.map((location: any, i: number) => (
+          {(data.regions || []).map((region: string, i: number) => (
             <div 
               key={i}
               className="location-card group flex items-center gap-3 px-6 py-4 bg-white/[0.03] border border-white/10 rounded-xl hover:border-white/20 hover:bg-white/[0.05] transition-all duration-500"
             >
-              <span className="text-2xl">{location.flag}</span>
-              <span className="text-white font-medium">{location.name}</span>
-              {location.label && <span className="text-sm text-white/50">{location.label}</span>}
+              <span className="text-white font-medium">{region}</span>
             </div>
           ))}
         </div>
-
-        <p className="text-center text-white/50 text-sm">{data.note}</p>
       </div>
     </section>
   );

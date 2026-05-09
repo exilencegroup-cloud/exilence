@@ -3,11 +3,16 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import LenisProvider from "./providers/LenisProvider";
 import ServiceWorkerRegister from "./components/ServiceWorkerRegister";
+import { requireValidEnvironment } from "./lib/config/validation";
+
+// Validate environment at startup
+requireValidEnvironment();
 
 const inter = Inter({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-inter",
+  adjustFontFallback: false,
 });
 
 export const viewport = {

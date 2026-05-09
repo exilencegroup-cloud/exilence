@@ -7,7 +7,6 @@ import { trackLinkClick, trackButtonClick } from "@/app/lib/analytics";
 
 const navLinks = [
   { label: "Work", href: "/work", isPage: true },
-  { label: "Case Studies", href: "/case-studies", isPage: true },
   { label: "Services", href: "/services", isPage: true },
   { label: "Industries", href: "/industries", isPage: true },
   { label: "About", href: "/about", isPage: true },

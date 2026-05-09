@@ -5,10 +5,10 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import NoiseOverlay from "./components/NoiseOverlay";
 import Hero from "./sections/Hero";
-import HomeCaseList from "./sections/HomeCaseList";
+import InteractivePrototype from "./sections/InteractivePrototype";
 import FinalCTA from "./sections/FinalCTA";
 import Footer from "./sections/Footer";
-import { LazyStatement, LazyProjects, LazyHorizontalScroll, LazyStickyStory } from "./components/LazySection";
+import { LazyProjects, LazyHorizontalScroll, LazyStickyStory } from "./components/LazySection";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -18,9 +18,8 @@ export default function Home() {
     <main className="relative">
       <NoiseOverlay />
       <Hero />
-      <LazyStatement />
+      <InteractivePrototype />
       <LazyProjects />
-      <HomeCaseList />
       <LazyStickyStory />
       <LazyHorizontalScroll />
       <FinalCTA />

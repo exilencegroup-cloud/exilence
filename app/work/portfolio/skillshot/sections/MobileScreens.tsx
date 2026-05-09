@@ -1,6 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface MobileScreensProps {
   activeScreen: number;
@@ -472,7 +476,8 @@ export default function MobileScreens({ activeScreen, screenType }: MobileScreen
   const [showShareSheet, setShowShareSheet] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
   const [messagesTab, setMessagesTab] = useState("requests");
-
+  const screenRef = useRef<HTMLDivElement>(null);
+  
   // Sync activeScreen from parent Try It buttons to control mobile screen content
   useEffect(() => {
     const screenMap: Record<number, string> = {
@@ -510,26 +515,23 @@ export default function MobileScreens({ activeScreen, screenType }: MobileScreen
   };
 
   return (
-    <div className="relative w-64 md:w-72 h-[500px] md:h-[580px] bg-gray-200 rounded-[3rem] p-3 shadow-2xl shadow-gray-400/50 border border-gray-300">
-      <div className="relative w-full h-full bg-[#F4F7FA] rounded-[2.5rem] overflow-hidden flex flex-col">
-        <div className="relative flex-1 overflow-y-auto overflow-x-hidden" style={{ scrollbarWidth: 'thin', scrollbarColor: '#d1d5db #F4F7FA' }}>
-          <style jsx>{`
-            .::-webkit-scrollbar {
-              width: 6px;
-            }
-            .::-webkit-scrollbar-track {
-              background: #F4F7FA;
-            }
-            .::-webkit-scrollbar-thumb {
-              background: #d1d5db;
-              border-radius: 3px;
-            }
-          `}</style>
-          {renderScreen()}
-        </div>
-        <BottomNavigation currentTab={currentTab} onTabChange={setCurrentTab} />
-        <div className="absolute top-3 left-1/2 -translate-x-1/2 w-20 h-5 bg-gray-800 rounded-b-xl z-50" />
+    <div className="relative flex flex-col h-full">
+      <div className="flex-1 overflow-y-auto overflow-x-hidden" style={{ scrollbarWidth: 'thin', scrollbarColor: '#d1d5db #F4F7FA' }}>
+        <style jsx>{`
+          .::-webkit-scrollbar {
+            width: 6px;
+          }
+          .::-webkit-scrollbar-track {
+            background: #F4F7FA;
+          }
+          .::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 3px;
+          }
+        `}</style>
+        {renderScreen()}
       </div>
+      <BottomNavigation currentTab={currentTab} onTabChange={setCurrentTab} />
     </div>
   );
 }

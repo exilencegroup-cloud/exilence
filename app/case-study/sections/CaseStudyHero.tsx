@@ -5,14 +5,15 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image from "next/image";
 import { ArrowRight, Building2, Globe, Briefcase } from "lucide-react";
+import { HeroData } from "../../types/contracts";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 interface CaseStudyHeroProps {
-  data: any;
-  designHints?: any;
+  data: HeroData;
+  designHints?: Record<string, any>;
 }
 
 export default function CaseStudyHero({ data, designHints }: CaseStudyHeroProps) {

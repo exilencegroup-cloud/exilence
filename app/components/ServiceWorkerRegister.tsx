@@ -1,12 +1,20 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { registerServiceWorker } from "../utils/serviceWorker";
 
 export default function ServiceWorkerRegister() {
+  const [isClient, setIsClient] = useState(false);
+
   useEffect(() => {
-    registerServiceWorker();
+    setIsClient(true);
   }, []);
+
+  useEffect(() => {
+    if (isClient) {
+      registerServiceWorker();
+    }
+  }, [isClient]);
 
   return null;
 }

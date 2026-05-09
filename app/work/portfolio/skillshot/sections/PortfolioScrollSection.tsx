@@ -132,7 +132,23 @@ export default function PortfolioScrollSection({ sections }: PortfolioScrollSect
           {/* Right: Mobile Screen */}
           <div className="w-full lg:w-1/2 flex items-center justify-center relative">
             <div ref={mobileRef} className="relative">
-              <MobileScreens activeScreen={mobileScreen} screenType={sections[activeScreen]?.screenType} />
+              <div className="relative w-[260px] md:w-[300px] h-[520px] md:h-[600px] bg-[#111111] rounded-[3rem] border-4 border-[#1a1a1a] shadow-2xl"
+                   style={{
+                     boxShadow: `
+                       0 0 0 2px rgba(255, 255, 255, 0.1),
+                       0 25px 50px -12px rgba(0, 0, 0, 0.5),
+                       0 0 100px rgba(255, 255, 255, 0.05)
+                     `,
+                   }}
+              >
+                {/* Notch */}
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-7 bg-[#1a1a1a] rounded-b-2xl" />
+
+                {/* Screen Content */}
+                <div className="absolute inset-4 top-10 rounded-3xl overflow-hidden bg-[#F4F7FA] flex flex-col">
+                  <MobileScreens activeScreen={mobileScreen} screenType={sections[activeScreen]?.screenType} />
+                </div>
+              </div>
             </div>
 
             {/* Floating Toolkit */}

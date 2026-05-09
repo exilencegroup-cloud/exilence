@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Bot, Workflow, MessageSquare, Network, Check } from "lucide-react";
+import { SolutionData } from "../../types/contracts";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -17,7 +18,7 @@ const iconMap: Record<string, React.ElementType> = {
 };
 
 interface CaseStudySolutionProps {
-  data: any;
+  data: SolutionData;
   designHints?: any;
 }
 
@@ -25,6 +26,9 @@ export default function CaseStudySolution({ data, designHints }: CaseStudySoluti
   const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    // Only run GSAP animations on client side
+    if (typeof window === 'undefined') return;
+    
     const ctx = gsap.context(() => {
       gsap.fromTo(".solution-header", 
         { y: 40, opacity: 0 }, 
@@ -51,15 +55,15 @@ export default function CaseStudySolution({ data, designHints }: CaseStudySoluti
       <div className="relative z-10 max-w-[1440px] mx-auto px-6 lg:px-20">
         {/* Header */}
         <div className="solution-header text-center mb-16">
-          <span className="text-sm tracking-widest uppercase text-green-400">{data.label}</span>
-          <h2 className="mt-4 text-[clamp(2rem,4vw,3rem)] font-bold text-white">{data.title}</h2>
-          <p className="mt-4 text-lg text-[#D4D4D8] max-w-3xl mx-auto">{data.description}</p>
+          <span className="text-sm tracking-widest uppercase text-green-400">Solution</span>
+          <h2 className="mt-4 text-[clamp(2rem,4vw,3rem)] font-bold text-white">{data?.title}</h2>
+          <p className="mt-4 text-lg text-[#D4D4D8] max-w-3xl mx-auto">{data?.description}</p>
         </div>
 
         {/* Solution Components Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {data.components.map((component: any, i: number) => {
-            const Icon = iconMap[component.icon] || Bot;
+          {(data?.components || []).map((component: any, i: number) => {
+            const Icon = iconMap[component?.icon] || Bot;
             return (
               <div 
                 key={i}
@@ -70,8 +74,8 @@ export default function CaseStudySolution({ data, designHints }: CaseStudySoluti
                     <Icon className="w-7 h-7 text-green-400" />
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold text-white mb-2">{component.title}</h3>
-                    <p className="text-[#D4D4D8]">{component.description}</p>
+                    <h3 className="text-xl font-bold text-white mb-2">{component?.title}</h3>
+                    <p className="text-[#D4D4D8]">{component?.description}</p>
                   </div>
                 </div>
               </div>
@@ -81,7 +85,7 @@ export default function CaseStudySolution({ data, designHints }: CaseStudySoluti
 
         {/* SEO Keywords */}
         <div className="mt-16 flex flex-wrap justify-center gap-3">
-          {data.keywords.map((keyword: string, i: number) => (
+          {(data?.keywords || []).map((keyword: string, i: number) => (
             <span key={i} className="px-4 py-2 bg-white/5 border border-white/10 rounded-full text-sm text-white/80">
               {keyword}
             </span>

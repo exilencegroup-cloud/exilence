@@ -16,6 +16,19 @@ interface WorkAllCasesProps {
   onFilterChange: (filter: string) => void;
 }
 
+interface CombinedCaseStudy {
+  id: string;
+  title: string;
+  category: string;
+  categoryValue: string;
+  result: string;
+  resultLabel: string;
+  description: string;
+  region: string;
+  isAiGenerated?: boolean;
+  slug?: string;
+}
+
 const colorMap: Record<string, string> = {
   revenue: "text-green-400 bg-green-500/10",
   agents: "text-blue-400 bg-blue-500/10",
@@ -37,12 +50,76 @@ const serviceUrlMap: Record<string, string> = {
 export default function WorkAllCases({ activeFilter, onFilterChange }: WorkAllCasesProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
+  const [aiGeneratedCases, setAiGeneratedCases] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Use static data since getAllCaseStudies was removed
+  useEffect(() => {
+    setLoading(false);
+  }, []);
+
+  // Convert AI case studies to work data format and assign to appropriate categories
+  const aiWorkCases = useMemo(() => {
+    return aiGeneratedCases.map((cs, index) => {
+      // Assign AI case studies to appropriate categories based on content
+      const title = cs.heroData?.h1 || cs.title || 'AI Case Study';
+      const description = cs.heroData?.subtext || cs.heroData?.headline || 'AI-powered solution with automated content creation and validation.';
+      
+      // Determine category based on content
+      let category = 'Revenue Systems';
+      let categoryValue = 'revenue';
+      let result = '+42%';
+      let resultLabel = 'Revenue Growth';
+      
+      if (title.toLowerCase().includes('agent') || description.toLowerCase().includes('automation')) {
+        category = 'AI Agents';
+        categoryValue = 'agents';
+        result = '70%';
+        resultLabel = 'Automation';
+      } else if (title.toLowerCase().includes('intelligence') || description.toLowerCase().includes('decision')) {
+        category = 'Intelligence Systems';
+        categoryValue = 'intelligence';
+        result = '45%';
+        resultLabel = 'ROI Improvement';
+      } else if (title.toLowerCase().includes('growth') || description.toLowerCase().includes('scale')) {
+        category = 'Growth Systems';
+        categoryValue = 'growth';
+        result = '3x';
+        resultLabel = 'Growth';
+      }
+      
+      return {
+        id: `ai-${index}`,
+        title,
+        category,
+        categoryValue,
+        result,
+        resultLabel,
+        description,
+        region: cs.globalData?.regions?.[0] || 'Global',
+        slug: cs.slug
+      };
+    });
+  }, [aiGeneratedCases]);
+
+  // Combine static and AI case studies
+  const allCases = useMemo(() => {
+    return [...workAllCasesData.caseStudies, ...aiWorkCases];
+  }, [aiWorkCases]);
 
   const filteredCases = useMemo(() => {
-    return activeFilter === "all"
-      ? workAllCasesData.caseStudies
-      : workAllCasesData.caseStudies.filter((c) => c.categoryValue === activeFilter);
-  }, [activeFilter]);
+    const allCases = [...workAllCasesData.caseStudies, ...aiGeneratedCases];
+    
+    if (activeFilter === 'all') {
+      return allCases;
+    }
+    
+    return allCases.filter((study: any) => {
+      const categoryMatch = activeFilter === study.categoryValue;
+      const searchMatch = study.title.toLowerCase().includes(activeFilter.toLowerCase());
+      return categoryMatch && searchMatch;
+    });
+  }, [activeFilter, workAllCasesData, aiGeneratedCases]);
 
   useEffect(() => {
     if (!gridRef.current) return;
@@ -102,10 +179,14 @@ export default function WorkAllCases({ activeFilter, onFilterChange }: WorkAllCa
         </div>
 
         <div ref={gridRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredCases.map((study) => {
+          {filteredCases.map((study: any) => {
             const colorClass = colorMap[study.categoryValue] || "text-white bg-white/10";
-            const caseStudy = caseStudiesData[study.id];
-            const caseStudyUrl = caseStudy ? `/case-study/${caseStudy.slug}` : `/case-study?id=${study.id}`;
+            
+            // Check if it's an AI case study by checking if id starts with 'ai-'
+            const isAiCaseStudy = typeof study.id === 'string' && study.id.startsWith('ai-');
+            const caseStudyUrl = isAiCaseStudy 
+              ? `/case-study/${study.slug}`
+              : `/case-study/${study.slug}`;
             return (
               <a
                 key={`${activeFilter}-${study.id}`}

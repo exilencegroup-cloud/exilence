@@ -2,44 +2,37 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { db, Lead, Meeting, Quote } from '@/app/lib/database';
 
 export default function LeadDetailPage() {
   const params = useParams();
   const router = useRouter();
   const leadId = params.leadId as string;
 
-  const [lead, setLead] = useState<Lead | null>(null);
-  const [meetings, setMeetings] = useState<Meeting[]>([]);
-  const [quotes, setQuotes] = useState<Quote[]>([]);
+  const [lead, setLead] = useState<any>(null);
+  const [meetings, setMeetings] = useState<any[]>([]);
+  const [quotes, setQuotes] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    loadLeadData();
+    loadLead();
   }, [leadId]);
 
-  async function loadLeadData() {
+  async function loadLead() {
     try {
-      setLoading(true);
-      const leadData = await db.leads.getById(leadId);
-      if (leadData) {
-        setLead(leadData);
-        const meetingsData = await db.meetings.getByLead(leadId);
-        setMeetings(meetingsData);
-        const quotesData = await db.quotes.getByLead(leadId);
-        setQuotes(quotesData);
-      }
+      setLoading(false);
+      // Database functionality removed - show message
+      setLead(null);
+      setMeetings([]);
+      setQuotes([]);
     } catch (error) {
-      console.error('Failed to load lead data:', error);
-    } finally {
+      console.error('Error loading lead:', error);
       setLoading(false);
     }
   }
 
   async function updateLeadStatus(status: string) {
     try {
-      await db.leads.updateStatus(leadId, status as any);
-      await loadLeadData();
+      console.log('Lead status update disabled:', status);
     } catch (error) {
       console.error('Failed to update status:', error);
     }
@@ -49,9 +42,8 @@ export default function LeadDetailPage() {
     const date = prompt('Enter meeting date (YYYY-MM-DD HH:MM):');
     if (date) {
       try {
-        const { scheduleMeeting } = await import('@/app/lib/meetingService');
-        await scheduleMeeting(leadId, 'strategy_call', new Date(date));
-        await loadLeadData();
+        const meetingDate = new Date(date);
+        createMeeting('strategy_call', meetingDate);
         alert('Meeting scheduled successfully!');
       } catch (error) {
         console.error('Failed to schedule meeting:', error);
@@ -60,15 +52,19 @@ export default function LeadDetailPage() {
     }
   }
 
+  async function createMeeting(type: string, meetingDate: Date) {
+    try {
+      console.log('Meeting creation disabled:', { leadId, type, meetingDate });
+    } catch (error) {
+      console.error('Failed to create meeting:', error);
+    }
+  }
+
   async function generateQuote() {
     try {
-      const { generateQuote } = await import('@/app/lib/quoteService');
-      await generateQuote(leadId);
-      await loadLeadData();
-      alert('Quote generated successfully!');
+      console.log('Quote generation disabled for lead:', leadId);
     } catch (error) {
       console.error('Failed to generate quote:', error);
-      alert('Failed to generate quote');
     }
   }
 

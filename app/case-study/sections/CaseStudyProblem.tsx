@@ -4,13 +4,14 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AlertTriangle, XCircle, Clock, Users, DollarSign } from "lucide-react";
+import { ProblemData } from "../../types/contracts";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 interface CaseStudyProblemProps {
-  data: any;
+  data: ProblemData;
   designHints?: any;
 }
 
@@ -53,21 +54,21 @@ export default function CaseStudyProblem({ data, designHints }: CaseStudyProblem
           {/* Left Content */}
           <div>
             <div className="problem-header mb-12">
-              <span className="text-sm tracking-widest uppercase text-red-400">{data.label}</span>
+              <span className="text-sm tracking-widest uppercase text-red-400">Challenges</span>
               <h2 className="mt-4 text-[clamp(2rem,4vw,3rem)] font-bold text-white">{data.title}</h2>
               <p className="mt-4 text-lg text-[#D4D4D8]">{data.description}</p>
             </div>
 
-            {/* Issues List */}
+            {/* Challenges List */}
             <ul className="space-y-4">
-              {data.issues.map((issue: string, i: number) => {
+              {(data.challenges || []).map((challenge: string, i: number) => {
                 const Icon = issueIcons[i] || XCircle;
                 return (
                   <li key={i} className="problem-item flex items-start gap-4 p-4 bg-white/[0.03] border border-white/10 rounded-xl">
                     <div className="flex-shrink-0 w-10 h-10 flex items-center justify-center bg-red-500/10 rounded-lg">
                       <Icon className="w-5 h-5 text-red-400" />
                     </div>
-                    <span className="text-white">{issue}</span>
+                    <span className="text-white">{challenge}</span>
                   </li>
                 );
               })}
@@ -83,12 +84,12 @@ export default function CaseStudyProblem({ data, designHints }: CaseStudyProblem
               </div>
 
               <div className="space-y-6">
-                {data.painPoints.map((point: any, i: number) => (
+                {(data.challenges || []).slice(0, 3).map((challenge: string, i: number) => (
                   <div key={i} className="pain-card">
                     <div className="flex items-center gap-3 mb-2">
-                      <span className="text-2xl font-bold text-red-400">{point.label}</span>
+                      <span className="text-2xl font-bold text-red-400">{i + 1}</span>
                     </div>
-                    <p className="text-[#D4D4D8]">{point.description}</p>
+                    <p className="text-[#D4D4D8]">{challenge}</p>
                   </div>
                 ))}
               </div>

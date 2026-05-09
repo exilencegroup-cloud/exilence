@@ -5,13 +5,14 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight, Calendar } from "lucide-react";
 import { useAIConsultant } from "../../context/AIConsultantContext";
+import { FinalCTAData } from "../../types/contracts";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 interface CaseStudyFinalCTAProps {
-  data: any;
+  data: FinalCTAData;
 }
 
 export default function CaseStudyFinalCTA({ data }: CaseStudyFinalCTAProps) {
@@ -39,12 +40,16 @@ export default function CaseStudyFinalCTA({ data }: CaseStudyFinalCTAProps) {
       <div className="relative z-10 max-w-[1440px] mx-auto px-6 lg:px-20">
         <div className="final-cta-content max-w-4xl mx-auto text-center">
           <h2 className="text-[clamp(2rem,5vw,3.5rem)] font-bold text-white mb-8 leading-tight">
-            &ldquo;{data.headline}&rdquo;
+            {data.title}
           </h2>
+
+          <p className="text-xl text-white/80 mb-8 max-w-3xl mx-auto">
+            {data.subtitle}
+          </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
             <button onClick={openChat} className="group w-full sm:w-auto flex items-center justify-center gap-2 px-10 py-5 bg-white text-[#0B0B0C] font-semibold rounded-xl hover:bg-[#A1A1AA] transition-all duration-500 hover:scale-105">
-              {data.primaryCta}
+              {data.cta}
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </button>
 
@@ -55,11 +60,11 @@ export default function CaseStudyFinalCTA({ data }: CaseStudyFinalCTAProps) {
               className="group w-full sm:w-auto flex items-center justify-center gap-2 px-10 py-5 border border-white/20 text-white font-semibold rounded-xl hover:bg-white/10 hover:border-white/30 transition-all duration-500"
             >
               <Calendar className="w-5 h-5" />
-              {data.secondaryCta}
+              Schedule Consultation
             </a>
           </div>
 
-          <p className="text-white/50 text-sm">{data.note}</p>
+          <p className="text-white/50 text-sm">{data.description}</p>
 
           <div className="mt-16 pt-16 border-t border-white/10">
             <div className="flex flex-wrap items-center justify-center gap-8 text-sm text-white/50">

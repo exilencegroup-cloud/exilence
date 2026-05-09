@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, Suspense } from "react";
+import { useEffect } from "react";
 import Lenis from "@studio-freight/lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import dynamic from "next/dynamic";
 import PortfolioPoster from "./sections/PortfolioPoster";
-import MobileScreens from "./sections/MobileScreens";
+import PortfolioScrollSection from "./sections/PortfolioScrollSection";
 import PortfolioCTA from "./sections/PortfolioCTA";
 import Footer from "../../../sections/Footer";
 
@@ -201,19 +200,14 @@ export default function BrandentifyPortfolioPage() {
 
     return () => {
       lenis.destroy();
-      gsap.ticker.remove((time) => {
-        lenis.raf(time * 1000);
-      });
     };
   }, []);
 
   return (
-    <>
-      <main className="bg-[#0B0B0C]">
-        <PortfolioPoster />
-        <PortfolioCTA />
-        <Footer />
-      </main>
-    </>
+    <main className="bg-[#0B0B0C] min-h-screen">
+      <PortfolioPoster />
+      <PortfolioScrollSection sections={portfolioSections.slice(1)} />
+      <PortfolioCTA />
+    </main>
   );
 }

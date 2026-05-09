@@ -12,7 +12,6 @@ import {
   CheckCircle,
   AlertCircle,
   ArrowRight,
-  Plus,
   Play,
   Settings
 } from 'lucide-react';
@@ -52,40 +51,18 @@ export default function AIGrowthDashboard() {
 
   const fetchDashboardData = async () => {
     try {
-      // Fetch analytics
-      const analyticsRes = await fetch('/api/ai-growth/analytics');
-      const analyticsData = await analyticsRes.json();
+      // Set default stats since automation APIs are removed
+      setStats({
+        totalCaseStudies: 0,
+        published: 0,
+        drafts: 0,
+        pendingTopics: 0,
+        highScoreTopics: 0,
+        weeklyViews: 0,
+      });
 
-      // Fetch topics
-      const topicsRes = await fetch('/api/ai-growth/topics?status=pending');
-      const topicsData = await topicsRes.json();
-
-      // Fetch recent logs
-      const logsRes = await fetch('/api/ai-growth/log?limit=5');
-      const logsData = await logsRes.json();
-
-      if (analyticsData.success) {
-        setStats({
-          totalCaseStudies: analyticsData.data?.totalCaseStudies || 0,
-          published: analyticsData.data?.published || 0,
-          drafts: analyticsData.data?.drafts || 0,
-          pendingTopics: topicsData.data?.length || 0,
-          highScoreTopics: topicsData.data?.filter((t: any) => t.opportunity_score >= 8).length || 0,
-          weeklyViews: analyticsData.data?.weeklyViews || 0,
-        });
-      }
-
-      if (logsData.success) {
-        setRecentActivity(logsData.data?.map((log: any) => ({
-          id: log.id,
-          type: log.status === 'failed' ? 'failed' : 
-                log.workflowName?.includes('generate') ? 'generated' :
-                log.workflowName?.includes('publish') ? 'published' : 'distributed',
-          title: log.workflowName?.replace(/-/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase()) || 'Workflow Event',
-          timestamp: log.created_at,
-          details: log.errorMessage || `Case Study: ${log.case_study_id || 'N/A'}`,
-        })) || []);
-      }
+      // Set empty activity since automation logs are removed
+      setRecentActivity([]);
     } catch (error) {
       console.error('Failed to fetch dashboard data:', error);
     } finally {
@@ -94,7 +71,6 @@ export default function AIGrowthDashboard() {
   };
 
   const quickActions = [
-    { name: 'Generate Case Study', icon: Plus, href: '/admin/ai-growth/case-studies/new', color: 'bg-[#40e0d0]' },
     { name: 'Review Topics', icon: Lightbulb, href: '/admin/ai-growth/topics', color: 'bg-yellow-500' },
     { name: 'Run Workflow', icon: Play, href: '#', color: 'bg-green-500', onClick: () => alert('Workflow runner coming soon') },
     { name: 'Settings', icon: Settings, href: '/admin/ai-growth/settings', color: 'bg-gray-600' },
@@ -144,35 +120,7 @@ export default function AIGrowthDashboard() {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-        {/* Case Studies */}
-        <div className="bg-[#1a1a1a] rounded-lg border border-[#2a2a2a] p-6">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center">
-                <Folder className="w-5 h-5 text-blue-500" />
-              </div>
-              <span className="text-gray-400">Case Studies</span>
-            </div>
-            <Link href="/admin/ai-growth/case-studies" className="text-[#40e0d0] hover:underline text-sm">
-              View All
-            </Link>
-          </div>
-          <div className="flex items-end gap-2">
-            <span className="text-3xl font-bold text-white">{stats.totalCaseStudies}</span>
-            <span className="text-gray-500 mb-1">total</span>
-          </div>
-          <div className="mt-4 flex gap-4 text-sm">
-            <div className="flex items-center gap-2">
-              <CheckCircle className="w-4 h-4 text-green-500" />
-              <span className="text-gray-400">{stats.published} published</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4 text-yellow-500" />
-              <span className="text-gray-400">{stats.drafts} drafts</span>
-            </div>
-          </div>
-        </div>
-
+        
         {/* Topics */}
         <div className="bg-[#1a1a1a] rounded-lg border border-[#2a2a2a] p-6">
           <div className="flex items-center justify-between mb-4">

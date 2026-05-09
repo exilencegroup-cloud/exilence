@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { db } from '@/app/lib/database';
 
 // POST - Track analytics event (client-side accessible)
 export async function POST(request: NextRequest) {
@@ -22,8 +21,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Save to database using server-side credentials (bypasses RLS)
-    await db.analyticsEvents.create({
+    // Log to console since database was removed
+    console.log('Analytics Event:', {
       event_type,
       event_name,
       data: data || {},
@@ -31,6 +30,7 @@ export async function POST(request: NextRequest) {
       session_id: session_id || 'anonymous',
       user_agent: user_agent || null,
       referrer: referrer || null,
+      timestamp: new Date().toISOString()
     });
 
     return NextResponse.json({
