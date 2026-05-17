@@ -1,0 +1,86 @@
+name: Hosted SEO Monitor
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 2 * * *"
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: hosted-seo-monitor
+  cancel-in-progress: false
+
+jobs:
+  seo:
+    runs-on: ubuntu-latest
+    env:
+      SEO_BASE_URL: https://exilence.tech
+      SEO_AUDIT_OUTPUT: .tmp-seo/audit.json
+      SEO_DECISION_OUTPUT: .tmp-seo/decision.json
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Create temp directory
+        run: mkdir -p .tmp-seo
+
+      - name: Validate hosted monitor contracts
+        run: |
+          node tests/seo-hosted-audit.contract.mjs
+          node tests/seo-agent-runner.contract.mjs
+
+      - name: Run public SEO audit
+        run: node scripts/seo-audit.mjs
+
+      - name: Build decision summary
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: node scripts/seo-agent-runner.mjs --mode monitor
+
+      - name: Read decision
+        id: decision
+        shell: bash
+        run: echo "action=$(jq -r '.action' .tmp-seo/decision.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Upload audit artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: hosted-seo-audit
+          path: .tmp-seo
+
+      - name: Ensure SEO automation label exists
+        if: ${{ steps.decision.outputs.action != 'no_op' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: gh label create seo-automation --color 1d76db --description "Automated SEO monitoring output" || true
+
+      - name: Create or update SEO issue
+        if: ${{ steps.decision.outputs.action == 'issue' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          TITLE="$(jq -r '.issue.title' .tmp-seo/decision.json)"
+          BODY_FILE=".tmp-seo/issue.md"
+          jq -r '.issue.body' .tmp-seo/decision.json > "$BODY_FILE"
+          EXISTING="$(gh issue list --label seo-automation --state open --search "$TITLE in:title" --json number --jq '.[0].number // empty')"
+          if [ -n "$EXISTING" ]; then
+            gh issue edit "$EXISTING" --body-file "$BODY_FILE"
+          else
+            gh issue create --title "$TITLE" --body-file "$BODY_FILE" --label seo-automation
+          fi

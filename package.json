@@ -7,6 +7,10 @@
     "dev:clean": "node dev-runner.js",
     "build": "next build",
     "start": "next start",
+    "test:seo": "node tests/seo-canonical.contract.mjs",
+    "test:seo:hosted": "node tests/seo-hosted-audit.contract.mjs && node tests/seo-agent-runner.contract.mjs",
+    "seo:audit": "node scripts/seo-audit.mjs",
+    "seo:agent": "node scripts/seo-agent-runner.mjs",
     "lint": "next lint"
   },
   "dependencies": {

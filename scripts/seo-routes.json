@@ -1,0 +1,17 @@
+{
+  "baseUrl": "https://exilence.tech",
+  "routes": [
+    { "path": "/", "canonical": "https://exilence.tech", "changeFrequency": "weekly", "priority": 1.0 },
+    { "path": "/about", "canonical": "https://exilence.tech/about", "changeFrequency": "monthly", "priority": 0.7 },
+    { "path": "/contact", "canonical": "https://exilence.tech/contact", "changeFrequency": "monthly", "priority": 0.7 },
+    { "path": "/services", "canonical": "https://exilence.tech/services", "changeFrequency": "weekly", "priority": 0.8 },
+    { "path": "/industries", "canonical": "https://exilence.tech/industries", "changeFrequency": "weekly", "priority": 0.8 },
+    { "path": "/work", "canonical": "https://exilence.tech/work", "changeFrequency": "weekly", "priority": 0.8 },
+    { "path": "/services/ai-automation-workflow-systems", "canonical": "https://exilence.tech/services/ai-automation-workflow-systems", "changeFrequency": "weekly", "priority": 0.75 },
+    { "path": "/services/ai-sales-support-operations-agents", "canonical": "https://exilence.tech/services/ai-sales-support-operations-agents", "changeFrequency": "weekly", "priority": 0.75 },
+    { "path": "/services/ai-analytics-decision-systems", "canonical": "https://exilence.tech/services/ai-analytics-decision-systems", "changeFrequency": "weekly", "priority": 0.75 },
+    { "path": "/services/ai-marketing-revenue-growth-systems", "canonical": "https://exilence.tech/services/ai-marketing-revenue-growth-systems", "changeFrequency": "weekly", "priority": 0.75 },
+    { "path": "/services/ai-product-website-app-development", "canonical": "https://exilence.tech/services/ai-product-website-app-development", "changeFrequency": "weekly", "priority": 0.75 },
+    { "path": "/services/ai-strategy-implementation-roadmap", "canonical": "https://exilence.tech/services/ai-strategy-implementation-roadmap", "changeFrequency": "weekly", "priority": 0.75 }
+  ]
+}
