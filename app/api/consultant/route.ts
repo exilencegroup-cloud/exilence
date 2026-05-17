@@ -1,6 +1,49 @@
 import { NextRequest } from "next/server";
 import { getRelevantCaseStudies, getDetailedCaseStudies, getIndustryInsights, getCompetitiveDifferentiation, getROIEstimates, getObjectionHandling, getTimelineAndAvailability } from "../../utils/caseStudies";
 
+type ConsultantChatMessage = {
+  role: "user" | "assistant";
+  content: string;
+};
+
+const OPENAI_CONSULTANT_MODEL = process.env.OPENAI_CONSULTANT_MODEL || "gpt-5.4-mini";
+const DEFAULT_CONSULTANT_MAX_OUTPUT_TOKENS = 1200;
+const MAX_CONSULTANT_OUTPUT_TOKENS = 2000;
+const MAX_CONSULTANT_HISTORY_MESSAGES = 8;
+const MAX_CONSULTANT_HISTORY_MESSAGE_CHARS = 2400;
+
+function getConsultantMaxOutputTokens() {
+  const configured = Number.parseInt(process.env.OPENAI_CONSULTANT_MAX_OUTPUT_TOKENS || "", 10);
+  if (!Number.isFinite(configured) || configured <= 0) {
+    return DEFAULT_CONSULTANT_MAX_OUTPUT_TOKENS;
+  }
+
+  return Math.min(configured, MAX_CONSULTANT_OUTPUT_TOKENS);
+}
+
+function trimConsultantHistory(history: unknown): ConsultantChatMessage[] {
+  if (!Array.isArray(history)) return [];
+
+  return history
+    .filter((message): message is ConsultantChatMessage => {
+      if (!message || typeof message !== "object") return false;
+      const candidate = message as Partial<ConsultantChatMessage>;
+      return (
+        (candidate.role === "user" || candidate.role === "assistant") &&
+        typeof candidate.content === "string" &&
+        candidate.content.trim().length > 0
+      );
+    })
+    .slice(-MAX_CONSULTANT_HISTORY_MESSAGES)
+    .map((message) => ({
+      role: message.role,
+      content:
+        message.content.length > MAX_CONSULTANT_HISTORY_MESSAGE_CHARS
+          ? `${message.content.slice(0, MAX_CONSULTANT_HISTORY_MESSAGE_CHARS)}\n[Message truncated for chat context budget]`
+          : message.content,
+    }));
+}
+
 export async function POST(request: NextRequest) {
   try {
     // Check if API key is configured
@@ -124,14 +167,14 @@ ${JSON.stringify(memory, null, 2)}`;
         "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`,
       },
       body: JSON.stringify({
-        model: "gpt-4",
+        model: OPENAI_CONSULTANT_MODEL,
         messages: [
           { role: "system", content: systemPrompt },
-          ...(history || []),
+          ...trimConsultantHistory(history),
           { role: "user", content: message },
         ],
         temperature: 0.7,
-        max_tokens: 6000,
+        max_completion_tokens: getConsultantMaxOutputTokens(),
         stream: true,
       }),
     });
