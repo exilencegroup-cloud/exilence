@@ -1,4 +1,5 @@
-import { db, EmailLog, Lead } from './database';
+import { db, type EmailLog, type Lead } from './database';
+import { buildBrandedEmail, escapeHtml } from './brandSystem';
 
 const EMAIL_FROM = process.env.EMAIL_FROM || 'exile@exilence.app';
 const EMAIL_FROM_NAME = process.env.EMAIL_FROM_NAME || 'Exile - AI Expert Agent';
@@ -23,12 +24,13 @@ export interface EmailTemplate {
 }
 
 export interface SendEmailParams {
-  to: string;
+  to: string | string[];
   subject: string;
   body: string;
   from?: string;
   fromName?: string;
   html?: boolean;
+  cc?: string[];
   metadata?: Record<string, any>;
 }
 
@@ -41,8 +43,10 @@ export interface EmailSendResult {
 // Send email via API
 export async function sendEmail(params: SendEmailParams): Promise<EmailSendResult> {
   try {
+    const recipients = Array.isArray(params.to) ? params.to : [params.to];
+
     if (!EMAIL_API_KEY) {
-      console.log('EMAIL FALLBACK:', params.to, params.subject);
+      console.log('EMAIL FALLBACK:', recipients.join(', '), params.subject);
       return { success: true, messageId: `fallback-${Date.now()}` };
     }
 
@@ -55,7 +59,8 @@ export async function sendEmail(params: SendEmailParams): Promise<EmailSendResul
         },
         body: JSON.stringify({
           from: `${params.fromName || EMAIL_FROM_NAME} <${params.from || EMAIL_FROM}>`,
-          to: [params.to],
+          to: recipients,
+          cc: params.cc,
           subject: params.subject,
           html: params.html ? params.body : undefined,
           text: !params.html ? params.body : undefined,
@@ -108,11 +113,6 @@ function substituteTemplateVariables(template: EmailTemplate, lead: Lead) {
     body = body.replaceAll(key, value);
   });
 
-  if (template.cta.type !== 'none') {
-    const ctaUrl = template.cta.link.replace('{{lead_id}}', lead.id);
-    body += `\n\n${template.cta.text}: ${ctaUrl}`;
-  }
-
   return { subject, body };
 }
 
@@ -125,11 +125,24 @@ export async function sendNurtureEmail(
 ): Promise<EmailLog | null> {
   try {
     const { subject, body } = await generateEmailContent(lead, template, stepNumber);
+    const ctaUrl = template.cta.type !== 'none'
+      ? template.cta.link.replace('{{lead_id}}', lead.id)
+      : undefined;
+    const brandedEmail = buildBrandedEmail({
+      subject,
+      title: subject,
+      eyebrow: 'Inbound nurture',
+      recipientName: lead.name,
+      bodyHtml: renderEmailBody(body),
+      cta: ctaUrl ? { label: template.cta.text, url: ctaUrl } : undefined,
+      footerNote: 'Sent by the Exilence inbound nurture workflow.',
+    });
 
     const result = await sendEmail({
       to: lead.email,
-      subject,
-      body,
+      subject: brandedEmail.subject,
+      body: brandedEmail.html,
+      html: true,
       metadata: { lead_id: lead.id, sequence_id: sequenceId, step_number: String(stepNumber) },
     });
 
@@ -137,8 +150,8 @@ export async function sendNurtureEmail(
       lead_id: lead.id,
       sequence_id: sequenceId,
       step_number: stepNumber,
-      subject,
-      body,
+      subject: brandedEmail.subject,
+      body: brandedEmail.html,
       status: result.success ? 'sent' : 'failed',
       sent_at: new Date().toISOString(),
     });
@@ -151,7 +164,7 @@ export async function sendNurtureEmail(
     await db.activityLog.logLeadEvent(lead.id, 'email_sent', {
       sequence_id: sequenceId,
       step_number: stepNumber,
-      subject,
+      subject: brandedEmail.subject,
     });
 
     return emailLog;
@@ -159,6 +172,13 @@ export async function sendNurtureEmail(
     console.error('Send nurture email error:', error);
     return null;
   }
+}
+
+function renderEmailBody(body: string) {
+  return escapeHtml(body)
+    .split(/\n{2,}/)
+    .map((paragraph) => `<p>${paragraph.replace(/\n/g, '<br />')}</p>`)
+    .join('');
 }
 
 // Check if should send next email

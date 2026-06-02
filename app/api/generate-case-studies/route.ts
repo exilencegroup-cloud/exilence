@@ -11,24 +11,16 @@ export async function POST() {
     console.log('API: Starting case study generation');
     
     // Generate all case studies
-    const result = await generateAllCaseStudies();
+    const caseStudies = await generateAllCaseStudies();
+    const count = caseStudies.length;
     
-    if (result.success) {
-      console.log(`API: Successfully generated ${result.count} case studies`);
-      return NextResponse.json({
-        success: true,
-        message: `Successfully generated ${result.count} case studies`,
-        count: result.count
-      });
-    } else {
-      console.log(`API: Generated ${result.count} case studies with errors`);
-      return NextResponse.json({
-        success: false,
-        message: `Generated ${result.count} case studies with errors`,
-        count: result.count,
-        error: result.error
-      }, { status: 500 });
-    }
+    console.log(`API: Successfully generated ${count} case studies`);
+    return NextResponse.json({
+      success: true,
+      message: `Successfully generated ${count} case studies`,
+      count,
+      caseStudies
+    });
     
   } catch (error) {
     console.error('API: Error generating case studies:', error);

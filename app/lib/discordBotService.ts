@@ -3,13 +3,55 @@
  * Two-way communication and all notifications
  */
 
-import { db, Lead, Meeting, Quote } from './database';
+import { db, type Contract, type Lead, type Meeting, type Quote } from './database';
+import {
+  buildDiscordApprovalButtons,
+  parseDiscordApprovalCustomId,
+} from './discordApprovalActions';
+import { AGENT_NAMES, runManagerAgentStep } from './agentOrchestrator';
+import {
+  approveQuoteForDelivery,
+  buildQuoteApprovalCommands,
+  buildQuoteReviewPreview,
+  createPendingQuoteForReview,
+  rejectPendingQuoteReview,
+  reviseQuoteForApproval,
+} from './quoteReview';
+import {
+  buildContractApprovalCommands,
+  buildContractReviewPreview,
+  reviseContractForApproval,
+} from './contractReview';
+import { approveContractForSigning, rejectContractReview } from './contractService';
+import {
+  approveKickoffPlanForDelivery,
+  buildKickoffApprovalCommands,
+  buildKickoffReviewPreview,
+  rejectKickoffPlanReview,
+  reviseKickoffPlanForApproval,
+} from './onboardingKickoffReview';
+import { appBaseUrl, brandDiscordApprovalContent, buildDiscordApprovalEmbed } from './brandSystem';
 
 // Pending actions storage (in-memory for simplicity)
 const pendingActions = new Map<string, {
   action: string;
   params: any[];
   description: string;
+  timestamp: number;
+}>();
+
+const pendingQuoteRevisions = new Map<string, {
+  quoteId: string;
+  timestamp: number;
+}>();
+
+const pendingContractRevisions = new Map<string, {
+  contractId: string;
+  timestamp: number;
+}>();
+
+const pendingKickoffRevisions = new Map<string, {
+  contractId: string;
   timestamp: number;
 }>();
 
@@ -31,6 +73,90 @@ interface NotificationEvent {
   leadId: string;
   leadName: string;
   data?: any;
+}
+
+interface DiscordActionResult {
+  success: boolean;
+  message: string;
+  handled?: boolean;
+}
+
+const ACTIVE_DRAFT_REVIEW_STATUSES = new Set(['pending', 'running', 'needs_review', 'approval_required']);
+
+async function hasActiveDraftReviewTask(input: {
+  agentName: string;
+  entityType: string;
+  entityId: string;
+}) {
+  const existingTasks = await db.agentTasks.list({
+    agentName: input.agentName,
+    entityType: input.entityType,
+    entityId: input.entityId,
+  });
+
+  return existingTasks.some((task) => ACTIVE_DRAFT_REVIEW_STATUSES.has(task.status));
+}
+
+async function ensureProposalDraftQualityReviewTask(leadId: string, quote: Quote) {
+  const alreadyQueued = await hasActiveDraftReviewTask({
+    agentName: AGENT_NAMES.proposal,
+    entityType: 'quote',
+    entityId: quote.id,
+  });
+  if (alreadyQueued) return;
+
+  await runManagerAgentStep({
+    agentName: AGENT_NAMES.proposal,
+    entityType: 'quote',
+    entityId: quote.id,
+    leadId,
+    input: {
+      source: 'discord_approval_notification',
+      approvalStatus: quote.approval_status,
+    },
+    output: {
+      quoteId: quote.id,
+      id: quote.id,
+      title: quote.title,
+      items: Array.isArray(quote.items) ? quote.items : [],
+      total: Number(quote.total || quote.amount || 0),
+      amount: Number(quote.amount || quote.total || 0),
+      approvalStatus: quote.approval_status,
+    },
+    confidence: 0.9,
+    requiresHumanApproval: true,
+  });
+}
+
+async function ensureContractDraftQualityReviewTask(leadId: string, contract: Contract) {
+  const alreadyQueued = await hasActiveDraftReviewTask({
+    agentName: AGENT_NAMES.contract,
+    entityType: 'contract',
+    entityId: contract.id,
+  });
+  if (alreadyQueued) return;
+
+  await runManagerAgentStep({
+    agentName: AGENT_NAMES.contract,
+    entityType: 'contract',
+    entityId: contract.id,
+    leadId,
+    input: {
+      source: 'discord_approval_notification',
+      quoteId: contract.quote_id,
+      approvalStatus: contract.approval_status,
+    },
+    output: {
+      contractId: contract.id,
+      id: contract.id,
+      quoteId: contract.quote_id,
+      documentUrl: contract.document_url,
+      signingUrl: contract.signing_url,
+      approvalStatus: contract.approval_status,
+    },
+    confidence: 0.9,
+    requiresHumanApproval: true,
+  });
 }
 
 /**
@@ -198,7 +324,8 @@ export async function processDiscordMessage(message: string, userId: string): Pr
     console.log('Processing Discord message:', message);
     
     // Parse the message to extract command and parameters
-    const lowerMessage = message.toLowerCase().trim();
+    const trimmedMessage = message.trim();
+    const lowerMessage = trimmedMessage.toLowerCase();
     
     // Test response
     if (lowerMessage === 'test' || lowerMessage === 'hello') {
@@ -207,7 +334,70 @@ export async function processDiscordMessage(message: string, userId: string): Pr
     
     // Check if it's a command
     if (lowerMessage.startsWith('/')) {
-      return await processCommand(lowerMessage);
+      return await processCommand(trimmedMessage, userId);
+    }
+
+    const pendingQuoteRevision = pendingQuoteRevisions.get(userId);
+    if (pendingQuoteRevision) {
+      if (Date.now() - pendingQuoteRevision.timestamp > 30 * 60 * 1000) {
+        pendingQuoteRevisions.delete(userId);
+        return 'That proposal revision request expired. Reject the proposal again or use `/revise-quote [quote_id] [changes]` to restart it.';
+      }
+
+      if (['cancel', 'stop', 'never mind'].includes(lowerMessage)) {
+        pendingQuoteRevisions.delete(userId);
+        return `Proposal revision cancelled for quote ${pendingQuoteRevision.quoteId}.`;
+      }
+
+      return (
+        await reviseQuoteFromDiscord(
+          pendingQuoteRevision.quoteId,
+          trimmedMessage,
+          userId
+        )
+      ).message;
+    }
+
+    const pendingContractRevision = pendingContractRevisions.get(userId);
+    if (pendingContractRevision) {
+      if (Date.now() - pendingContractRevision.timestamp > 30 * 60 * 1000) {
+        pendingContractRevisions.delete(userId);
+        return 'That contract revision request expired. Reject the contract again or use `/revise-contract [contract_id] [changes]` to restart it.';
+      }
+
+      if (['cancel', 'stop', 'never mind'].includes(lowerMessage)) {
+        pendingContractRevisions.delete(userId);
+        return `Contract revision cancelled for contract ${pendingContractRevision.contractId}.`;
+      }
+
+      return (
+        await reviseContractFromDiscord(
+          pendingContractRevision.contractId,
+          trimmedMessage,
+          userId
+        )
+      ).message;
+    }
+
+    const pendingKickoffRevision = pendingKickoffRevisions.get(userId);
+    if (pendingKickoffRevision) {
+      if (Date.now() - pendingKickoffRevision.timestamp > 30 * 60 * 1000) {
+        pendingKickoffRevisions.delete(userId);
+        return 'That kickoff revision request expired. Reject the kickoff again or use `/revise-kickoff [contract_id] [changes]` to restart it.';
+      }
+
+      if (['cancel', 'stop', 'never mind'].includes(lowerMessage)) {
+        pendingKickoffRevisions.delete(userId);
+        return `Kickoff revision cancelled for contract ${pendingKickoffRevision.contractId}.`;
+      }
+
+      return (
+        await reviseKickoffFromDiscord(
+          pendingKickoffRevision.contractId,
+          trimmedMessage,
+          userId
+        )
+      ).message;
     }
     
     // Check if it's a question about a lead
@@ -217,7 +407,7 @@ export async function processDiscordMessage(message: string, userId: string): Pr
     }
     
     // Check if it's a suggestion to take action
-    const actionMatch = lowerMessage.match(/(?:send|schedule|generate|create|update|delete|approve|reject)/);
+    const actionMatch = lowerMessage.match(/(?:send|schedule|generate|create|update|delete|approve|reject|revise|change)/);
     if (actionMatch) {
       return await processActionSuggestion(lowerMessage, userId);
     }
@@ -233,9 +423,9 @@ export async function processDiscordMessage(message: string, userId: string): Pr
 /**
  * Process Discord command
  */
-async function processCommand(command: string): Promise<string> {
+async function processCommand(command: string, userId: string): Promise<string> {
   const parts = command.split(' ');
-  const cmd = parts[0];
+  const cmd = parts[0].toLowerCase();
   const args = parts.slice(1);
 
   switch (cmd) {
@@ -253,9 +443,69 @@ async function processCommand(command: string): Promise<string> {
     
     case '/quote':
       if (args[0]) {
-        return await generateQuoteForLead(args[0]);
+        return await createQuoteDraftForLead(args[0]);
       }
       return 'Usage: /quote [lead_id]';
+
+    case '/approve-quote':
+      if (args[0]) {
+        return (await approveQuoteFromDiscord(args[0], userId, args.slice(1).join(' '))).message;
+      }
+      return 'Usage: /approve-quote [quote_id] [optional notes]';
+
+    case '/reject-quote':
+      if (args[0]) {
+        return (await rejectQuoteFromDiscord(args[0], userId, args.slice(1).join(' '))).message;
+      }
+      return 'Usage: /reject-quote [quote_id] [reason]';
+
+    case '/revise-quote':
+      if (args[0] && args.slice(1).join(' ').trim()) {
+        return (
+          await reviseQuoteFromDiscord(args[0], args.slice(1).join(' ').trim(), userId)
+        ).message;
+      }
+      return 'Usage: /revise-quote [quote_id] [changes]';
+
+    case '/approve-contract':
+      if (args[0]) {
+        return (await approveContractFromDiscord(args[0], userId, args.slice(1).join(' '))).message;
+      }
+      return 'Usage: /approve-contract [contract_id] [optional notes]';
+
+    case '/reject-contract':
+      if (args[0]) {
+        return (await rejectContractFromDiscord(args[0], userId, args.slice(1).join(' '))).message;
+      }
+      return 'Usage: /reject-contract [contract_id] [reason]';
+
+    case '/revise-contract':
+      if (args[0] && args.slice(1).join(' ').trim()) {
+        return (
+          await reviseContractFromDiscord(args[0], args.slice(1).join(' ').trim(), userId)
+        ).message;
+      }
+      return 'Usage: /revise-contract [contract_id] [changes]';
+
+    case '/approve-kickoff':
+      if (args[0]) {
+        return (await approveKickoffFromDiscord(args[0], userId, args.slice(1).join(' '))).message;
+      }
+      return 'Usage: /approve-kickoff [contract_id] [optional notes]';
+
+    case '/reject-kickoff':
+      if (args[0]) {
+        return (await rejectKickoffFromDiscord(args[0], userId, args.slice(1).join(' '))).message;
+      }
+      return 'Usage: /reject-kickoff [contract_id] [reason]';
+
+    case '/revise-kickoff':
+      if (args[0] && args.slice(1).join(' ').trim()) {
+        return (
+          await reviseKickoffFromDiscord(args[0], args.slice(1).join(' ').trim(), userId)
+        ).message;
+      }
+      return 'Usage: /revise-kickoff [contract_id] [changes]';
     
     case '/status':
       if (args[0]) {
@@ -363,6 +613,114 @@ async function processActionSuggestion(query: string, userId: string): Promise<s
       const leads = await db.leads.list({ limit: 1, orderBy: 'created_at', orderDirection: 'desc' });
       if (leads.length > 0) leadId = leads[0].id;
     }
+
+    const quoteIdMatch = query.match(/quote[_\s-]?id[:\s]?([a-z0-9_-]+)/i);
+    const quoteId = quoteIdMatch?.[1] || null;
+
+    if ((lowerQuery.includes('approve') || lowerQuery.includes('send')) && (lowerQuery.includes('quote') || lowerQuery.includes('proposal'))) {
+      if (!quoteId) {
+        return "Please specify the quote ID. Example: 'Approve quote quote_123'";
+      }
+
+      return (await approveQuoteFromDiscord(quoteId, userId)).message;
+    }
+
+    if (lowerQuery.includes('reject') && (lowerQuery.includes('quote') || lowerQuery.includes('proposal'))) {
+      if (!quoteId) {
+        return "Please specify the quote ID. Example: 'Reject quote quote_123 needs scope fixes'";
+      }
+
+      const reason = query.replace(/.*quote[_\s-]?id[:\s]?[a-z0-9_-]+/i, '').trim();
+      return (await rejectQuoteFromDiscord(quoteId, userId, reason)).message;
+    }
+
+    if ((lowerQuery.includes('revise') || lowerQuery.includes('change') || lowerQuery.includes('update')) && (lowerQuery.includes('quote') || lowerQuery.includes('proposal'))) {
+      if (!quoteId) {
+        return "Please specify the quote ID. Example: 'Revise quote quote_123 make it shorter and clearer'";
+      }
+
+      const instruction = query
+        .replace(/^(revise|change|update)\s+quote/i, '')
+        .replace(/quote[_\s-]?id[:\s]?[a-z0-9_-]+/i, '')
+        .trim();
+
+      if (!instruction) {
+        return 'Please include the changes you want. Example: `/revise-quote quote_123 make it shorter and add a workshop line item`';
+      }
+
+      return (await reviseQuoteFromDiscord(quoteId, instruction, userId)).message;
+    }
+
+    const contractIdMatch = query.match(/contract[_\s-]?id[:\s]?([a-z0-9_-]+)/i);
+    const contractId = contractIdMatch?.[1] || null;
+
+    if ((lowerQuery.includes('approve') || lowerQuery.includes('send')) && lowerQuery.includes('contract')) {
+      if (!contractId) {
+        return "Please specify the contract ID. Example: 'Approve contract contract_123'";
+      }
+
+      return (await approveContractFromDiscord(contractId, userId)).message;
+    }
+
+    if (lowerQuery.includes('reject') && lowerQuery.includes('contract')) {
+      if (!contractId) {
+        return "Please specify the contract ID. Example: 'Reject contract contract_123 needs terms fixes'";
+      }
+
+      const reason = query.replace(/.*contract[_\s-]?id[:\s]?[a-z0-9_-]+/i, '').trim();
+      return (await rejectContractFromDiscord(contractId, userId, reason)).message;
+    }
+
+    if ((lowerQuery.includes('revise') || lowerQuery.includes('change') || lowerQuery.includes('update')) && lowerQuery.includes('contract')) {
+      if (!contractId) {
+        return "Please specify the contract ID. Example: 'Revise contract contract_123 make the signing email shorter'";
+      }
+
+      const instruction = query
+        .replace(/^(revise|change|update)\s+contract/i, '')
+        .replace(/contract[_\s-]?id[:\s]?[a-z0-9_-]+/i, '')
+        .trim();
+
+      if (!instruction) {
+        return 'Please include the changes you want. Example: `/revise-contract contract_123 make the signing email shorter and clearer`';
+      }
+
+      return (await reviseContractFromDiscord(contractId, instruction, userId)).message;
+    }
+
+    if ((lowerQuery.includes('approve') || lowerQuery.includes('send')) && lowerQuery.includes('kickoff')) {
+      if (!contractId) {
+        return "Please specify the contract ID. Example: 'Approve kickoff contract_123'";
+      }
+
+      return (await approveKickoffFromDiscord(contractId, userId)).message;
+    }
+
+    if (lowerQuery.includes('reject') && lowerQuery.includes('kickoff')) {
+      if (!contractId) {
+        return "Please specify the contract ID. Example: 'Reject kickoff contract_123 needs changes'";
+      }
+
+      const reason = query.replace(/.*contract[_\s-]?id[:\s]?[a-z0-9_-]+/i, '').trim();
+      return (await rejectKickoffFromDiscord(contractId, userId, reason)).message;
+    }
+
+    if ((lowerQuery.includes('revise') || lowerQuery.includes('change') || lowerQuery.includes('update')) && lowerQuery.includes('kickoff')) {
+      if (!contractId) {
+        return "Please specify the contract ID. Example: 'Revise kickoff contract_123 make it shorter and add ops@example.com'";
+      }
+
+      const instruction = query
+        .replace(/^(revise|change|update)\s+kickoff/i, '')
+        .replace(/contract[_\s-]?id[:\s]?[a-z0-9_-]+/i, '')
+        .trim();
+
+      if (!instruction) {
+        return 'Please include the changes you want. Example: `/revise-kickoff contract_123 make it shorter and add ops@example.com`';
+      }
+
+      return (await reviseKickoffFromDiscord(contractId, instruction, userId)).message;
+    }
     
     // Send email action
     if (lowerQuery.includes('send') && lowerQuery.includes('email')) {
@@ -395,7 +753,7 @@ async function processActionSuggestion(query: string, userId: string): Promise<s
         return "Please specify which lead to generate quote for (by ID, email, or name). Example: 'Generate quote for lead [id]'";
       }
       
-      return await generateQuoteForLead(leadId);
+      return await createQuoteDraftForLead(leadId);
     }
     
     // Update status action
@@ -496,21 +854,22 @@ async function formatLeadInfo(lead: Lead): Promise<string> {
 async function scheduleMeetingForLead(leadId: string, time: string): Promise<string> {
   try {
     const { scheduleMeeting } = await import('./meetingService');
-    const meeting = await scheduleMeeting(leadId, 'strategy_call');
+    const result = await scheduleMeeting(leadId, 'strategy_call', time);
+    const meeting = result.meeting;
     
-    if (meeting) {
+    if (result.success && meeting) {
       await sendDiscordNotification({
         type: 'meeting_scheduled',
         leadId,
         leadName: (await db.leads.getById(leadId))?.name || 'Unknown',
         data: {
-          scheduledAt: meeting.scheduled_at,
-          duration: meeting.duration,
-          meetingLink: meeting.meeting_link,
+          scheduledAt: meeting.scheduledAt?.toISOString(),
+          duration: 30,
+          meetingLink: meeting.link,
         },
       });
       
-      return `✅ Meeting scheduled for ${time}\nMeeting Link: ${meeting.meeting_link}`;
+      return `Meeting scheduled for ${time}\nMeeting Link: ${meeting.link}`;
     }
     
     return 'Failed to schedule meeting';
@@ -640,6 +999,332 @@ async function generateQuoteForLead(leadId: string): Promise<string> {
   } catch (error) {
     console.error('Generate quote error:', error);
     return 'Failed to generate quote';
+  }
+}
+
+export async function processDiscordInteraction(customId: string, userId: string): Promise<DiscordActionResult> {
+  const action = parseDiscordApprovalCustomId(customId);
+  if (!action) {
+    return {
+      success: false,
+      handled: false,
+      message: 'Unsupported Discord action.',
+    };
+  }
+
+  if (action.entity === 'quote') {
+    return action.intent === 'approve'
+      ? approveQuoteFromDiscord(action.entityId, userId)
+      : rejectQuoteFromDiscord(action.entityId, userId);
+  }
+
+  if (action.entity === 'contract') {
+    return action.intent === 'approve'
+      ? approveContractFromDiscord(action.entityId, userId)
+      : rejectContractFromDiscord(action.entityId, userId);
+  }
+
+  return action.intent === 'approve'
+    ? approveKickoffFromDiscord(action.entityId, userId)
+    : rejectKickoffFromDiscord(action.entityId, userId);
+}
+
+async function createQuoteDraftForLead(leadId: string): Promise<string> {
+  try {
+    const result = await createPendingQuoteForReview({
+      leadId,
+      validityDays: 14,
+    });
+
+    if (result.quote && result.generatedQuote) {
+      await notifyNewProposalPending(leadId, {
+        quoteId: result.quote.id,
+        title: result.generatedQuote.title,
+        total: result.generatedQuote.total,
+        itemCount: result.generatedQuote.items.length,
+        validUntil: result.validUntil,
+        generatedBy: 'Discord',
+      });
+
+      const commands = buildQuoteApprovalCommands(result.quote.id);
+      return `Proposal draft created for review.\nQuote ID: ${result.quote.id}\nAmount: $${result.generatedQuote.total}\nApprove: ${commands.approve}\nReject: ${commands.reject}`;
+    }
+
+    return 'Failed to generate quote';
+  } catch (error) {
+    console.error('Generate quote draft error:', error);
+    return 'Failed to generate quote';
+  }
+}
+
+async function approveQuoteFromDiscord(quoteId: string, userId: string, adminNotes?: string): Promise<DiscordActionResult> {
+  try {
+    const { quote } = await approveQuoteForDelivery({
+      quoteId,
+      approvedBy: userId,
+      approverEmail: `discord:${userId}`,
+      adminNotes: adminNotes || undefined,
+    });
+
+    pendingQuoteRevisions.delete(userId);
+
+    await notifyQuoteSent(quote.lead_id, {
+      quoteId,
+      total: quote.total,
+      approvedBy: `discord:${userId}`,
+    });
+
+    return {
+      success: true,
+      handled: true,
+      message: `Quote approved and sent.\nQuote ID: ${quoteId}\nAmount: $${quote.total}`,
+    };
+  } catch (error) {
+    console.error('Approve quote error:', error);
+    return {
+      success: false,
+      handled: true,
+      message: error instanceof Error ? error.message : 'Failed to approve quote',
+    };
+  }
+}
+
+async function rejectQuoteFromDiscord(quoteId: string, userId: string, reason?: string): Promise<DiscordActionResult> {
+  try {
+    await rejectPendingQuoteReview({
+      quoteId,
+      rejectedBy: userId,
+      rejectorEmail: `discord:${userId}`,
+      reason: reason || 'Needs revisions',
+      adminNotes: reason || undefined,
+    });
+
+    pendingQuoteRevisions.set(userId, {
+      quoteId,
+      timestamp: Date.now(),
+    });
+
+    return {
+      success: true,
+      handled: true,
+      message:
+        `Quote review rejected.\nQuote ID: ${quoteId}\nReason: ${reason || 'Needs revisions'}` +
+        `\nReply with the changes you want, or use \`/revise-quote ${quoteId} [changes]\`.`,
+    };
+  } catch (error) {
+    console.error('Reject quote error:', error);
+    return {
+      success: false,
+      handled: true,
+      message: error instanceof Error ? error.message : 'Failed to reject quote',
+    };
+  }
+}
+
+async function reviseQuoteFromDiscord(quoteId: string, instruction: string, userId: string): Promise<DiscordActionResult> {
+  try {
+    const result = await reviseQuoteForApproval({
+      quoteId,
+      instruction,
+      requestedBy: userId,
+      requesterEmail: `discord:${userId}`,
+    });
+
+    pendingQuoteRevisions.delete(userId);
+
+    return {
+      success: true,
+      handled: true,
+      message:
+        `Proposal revised and queued for approval.\nQuote ID: ${quoteId}` +
+        `\nChanges: ${result.changeSummary}`,
+    };
+  } catch (error) {
+    console.error('Revise quote error:', error);
+    return {
+      success: false,
+      handled: true,
+      message: error instanceof Error ? error.message : 'Failed to revise proposal',
+    };
+  }
+}
+
+async function approveContractFromDiscord(contractId: string, userId: string, adminNotes?: string): Promise<DiscordActionResult> {
+  try {
+    const { contract, signingResult } = await approveContractForSigning({
+      contractId,
+      approvedBy: userId,
+      approverEmail: `discord:${userId}`,
+      adminNotes: adminNotes || undefined,
+    });
+
+    pendingContractRevisions.delete(userId);
+
+    const lead = contract.lead_id ? await db.leads.getById(contract.lead_id) : null;
+    if (lead && signingResult.success) {
+      const { scheduleContractSigningFollowUp } = await import('./salesFunnelAutomation');
+      await scheduleContractSigningFollowUp(lead, contract);
+    }
+
+    return {
+      success: Boolean(signingResult.success),
+      handled: true,
+      message: `Contract approved for signing.\nContract ID: ${contractId}\nSigning URL: ${signingResult.signingUrl || contract.signing_url || 'pending'}`,
+    };
+  } catch (error) {
+    console.error('Approve contract error:', error);
+    return {
+      success: false,
+      handled: true,
+      message: error instanceof Error ? error.message : 'Failed to approve contract',
+    };
+  }
+}
+
+async function rejectContractFromDiscord(contractId: string, userId: string, reason?: string): Promise<DiscordActionResult> {
+  try {
+    await rejectContractReview({
+      contractId,
+      rejectedBy: userId,
+      rejectorEmail: `discord:${userId}`,
+      reason: reason || 'Needs revisions',
+      adminNotes: reason || undefined,
+    });
+
+    pendingContractRevisions.set(userId, {
+      contractId,
+      timestamp: Date.now(),
+    });
+
+    return {
+      success: true,
+      handled: true,
+      message:
+        `Contract review rejected.\nContract ID: ${contractId}\nReason: ${reason || 'Needs revisions'}` +
+        `\nReply with the changes you want, or use \`/revise-contract ${contractId} [changes]\`.`,
+    };
+  } catch (error) {
+    console.error('Reject contract error:', error);
+    return {
+      success: false,
+      handled: true,
+      message: error instanceof Error ? error.message : 'Failed to reject contract',
+    };
+  }
+}
+
+async function reviseContractFromDiscord(contractId: string, instruction: string, userId: string): Promise<DiscordActionResult> {
+  try {
+    const result = await reviseContractForApproval({
+      contractId,
+      instruction,
+      requestedBy: userId,
+      requesterEmail: `discord:${userId}`,
+    });
+
+    pendingContractRevisions.delete(userId);
+
+    return {
+      success: true,
+      handled: true,
+      message:
+        `Contract revised and queued for approval.\nContract ID: ${contractId}` +
+        `\nChanges: ${result.changeSummary}`,
+    };
+  } catch (error) {
+    console.error('Revise contract error:', error);
+    return {
+      success: false,
+      handled: true,
+      message: error instanceof Error ? error.message : 'Failed to revise contract',
+    };
+  }
+}
+
+async function approveKickoffFromDiscord(contractId: string, userId: string, adminNotes?: string): Promise<DiscordActionResult> {
+  try {
+    const result = await approveKickoffPlanForDelivery({
+      contractId,
+      approvedBy: userId,
+      approverEmail: `discord:${userId}`,
+      adminNotes: adminNotes || undefined,
+    });
+
+    pendingKickoffRevisions.delete(userId);
+
+    return {
+      success: Boolean(result.sendResult.success),
+      handled: true,
+      message: `Kickoff plan approved and sent.\nContract ID: ${contractId}\nRecipients: ${result.recipients.join(', ')}`,
+    };
+  } catch (error) {
+    console.error('Approve kickoff error:', error);
+    return {
+      success: false,
+      handled: true,
+      message: error instanceof Error ? error.message : 'Failed to approve kickoff plan',
+    };
+  }
+}
+
+async function rejectKickoffFromDiscord(contractId: string, userId: string, reason?: string): Promise<DiscordActionResult> {
+  try {
+    await rejectKickoffPlanReview({
+      contractId,
+      rejectedBy: userId,
+      rejectorEmail: `discord:${userId}`,
+      reason: reason || 'Needs kickoff edits',
+      adminNotes: reason || undefined,
+    });
+
+    pendingKickoffRevisions.set(userId, {
+      contractId,
+      timestamp: Date.now(),
+    });
+
+    return {
+      success: true,
+      handled: true,
+      message:
+        `Kickoff review rejected.\nContract ID: ${contractId}\nReason: ${reason || 'Needs kickoff edits'}` +
+        `\nReply with the changes you want, or use \`/revise-kickoff ${contractId} [changes]\`.`,
+    };
+  } catch (error) {
+    console.error('Reject kickoff error:', error);
+    return {
+      success: false,
+      handled: true,
+      message: error instanceof Error ? error.message : 'Failed to reject kickoff plan',
+    };
+  }
+}
+
+async function reviseKickoffFromDiscord(contractId: string, instruction: string, userId: string): Promise<DiscordActionResult> {
+  try {
+    const result = await reviseKickoffPlanForApproval({
+      contractId,
+      instruction,
+      requestedBy: userId,
+      requesterEmail: `discord:${userId}`,
+    });
+
+    pendingKickoffRevisions.delete(userId);
+
+    return {
+      success: true,
+      handled: true,
+      message:
+        `Kickoff plan revised and queued for approval.\nContract ID: ${contractId}` +
+        `\nRecipients: ${result.recipients.join(', ')}` +
+        `\nChanges: ${result.changeSummary}`,
+    };
+  } catch (error) {
+    console.error('Revise kickoff error:', error);
+    return {
+      success: false,
+      handled: true,
+      message: error instanceof Error ? error.message : 'Failed to revise kickoff plan',
+    };
   }
 }
 
@@ -838,17 +1523,151 @@ export async function notifyMeetingCompleted(leadId: string, meetingData: any): 
  */
 export async function notifyNewProposalPending(leadId: string, quoteData: any): Promise<void> {
   const lead = await db.leads.getById(leadId);
-  if (lead) {
-    await sendDiscordNotification({
-      type: 'quote_sent',
-      leadId,
-      leadName: lead.name,
-      data: {
-        ...quoteData,
-        pendingApproval: true,
-      },
-    });
+  const quote = quoteData.quoteId ? await db.quotes.getById(quoteData.quoteId) : null;
+  const config = getDiscordConfig();
+  if (!lead || !quote || !config) {
+    return;
   }
+
+  const commands = buildQuoteApprovalCommands(quoteData.quoteId || 'quote_id');
+  const reviewUrl = `${appBaseUrl().replace(/\/$/, '')}/admin/quotes/pending`;
+  const preview = buildQuoteReviewPreview(quote, lead);
+  await ensureProposalDraftQualityReviewTask(leadId, quote);
+
+  await fetch(`https://discord.com/api/v10/channels/${config.channelId}/messages`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bot ${config.botToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      content: brandDiscordApprovalContent({
+        label: 'Proposal Pending Approval',
+        leadName: lead.name,
+        approveCommand: commands.approve,
+        rejectCommand: commands.reject,
+        reviewUrl,
+      }),
+      embeds: [buildDiscordApprovalEmbed({
+        status: 'proposal',
+        title: 'Proposal Ready for Review',
+        description: `A proposal draft is ready before it gets sent to ${lead.name}.`,
+        reviewUrl,
+        fields: [
+          { name: 'Lead', value: `${lead.name}${lead.company ? ` (${lead.company})` : ''}`, inline: false },
+          { name: 'Quote ID', value: quoteData.quoteId || 'N/A', inline: false },
+          { name: 'Title', value: preview.title, inline: false },
+          { name: 'Amount', value: preview.amountLabel, inline: true },
+          { name: 'Items', value: preview.itemsLabel, inline: false },
+          { name: 'Valid Until', value: preview.validUntilLabel, inline: true },
+          { name: 'Generated By', value: quoteData.generatedBy || 'System', inline: false },
+          { name: 'Summary', value: preview.summary, inline: false },
+          ...(preview.revisionNotes ? [{ name: 'Requested Changes', value: preview.revisionNotes, inline: false }] : []),
+          ...(preview.changeSummary ? [{ name: 'AI Change Summary', value: preview.changeSummary, inline: false }] : []),
+          { name: 'Preview', value: preview.bodyPreview || 'No additional notes', inline: false },
+        ],
+      })],
+      components: buildDiscordApprovalButtons('quote', quoteData.quoteId || 'quote_id'),
+    }),
+  });
+}
+
+export async function notifyContractPendingApproval(leadId: string, contractData: any): Promise<void> {
+  const lead = await db.leads.getById(leadId);
+  const contract = contractData.contractId ? await db.contracts.getById(contractData.contractId) : null;
+  const config = getDiscordConfig();
+  if (!lead || !contract || !config) {
+    return;
+  }
+
+  const commands = buildContractApprovalCommands(contractData.contractId || 'contract_id');
+  const reviewUrl = `${appBaseUrl().replace(/\/$/, '')}/admin/analytics`;
+  const preview = buildContractReviewPreview(contract, lead, contractData.adminNotes);
+  await ensureContractDraftQualityReviewTask(leadId, contract);
+
+  await fetch(`https://discord.com/api/v10/channels/${config.channelId}/messages`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bot ${config.botToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      content: brandDiscordApprovalContent({
+        label: 'Contract Pending Approval',
+        leadName: lead.name,
+        approveCommand: commands.approve,
+        rejectCommand: commands.reject,
+        reviewUrl,
+      }),
+      embeds: [buildDiscordApprovalEmbed({
+        status: 'contract',
+        title: 'Contract Ready for Review',
+        description: `The agreement draft is ready before it is sent to ${lead.name} for signature.`,
+        reviewUrl,
+        fields: [
+          { name: 'Lead', value: `${lead.name}${lead.company ? ` (${lead.company})` : ''}`, inline: false },
+          { name: 'Contract ID', value: contractData.contractId || 'N/A', inline: false },
+          { name: 'Quote ID', value: contractData.quoteId || 'N/A', inline: false },
+          { name: 'Generated By', value: contractData.generatedBy || 'System', inline: false },
+          { name: 'Subject', value: preview.subject, inline: false },
+          { name: 'Document', value: preview.documentUrl, inline: false },
+          { name: 'Summary', value: preview.summary, inline: false },
+          ...(preview.revisionNotes ? [{ name: 'Requested Changes', value: preview.revisionNotes, inline: false }] : []),
+          ...(preview.changeSummary ? [{ name: 'AI Change Summary', value: preview.changeSummary, inline: false }] : []),
+          { name: 'Preview', value: preview.bodyPreview, inline: false },
+        ],
+      })],
+      components: buildDiscordApprovalButtons('contract', contractData.contractId || 'contract_id'),
+    }),
+  });
+}
+
+export async function notifyKickoffPlanPendingApproval(leadId: string, kickoffData: any): Promise<void> {
+  const lead = await db.leads.getById(leadId);
+  const contract = kickoffData.contractId ? await db.contracts.getById(kickoffData.contractId) : null;
+  const config = getDiscordConfig();
+  if (!lead || !contract || !config) {
+    return;
+  }
+
+  const commands = buildKickoffApprovalCommands(kickoffData.contractId || 'contract_id');
+  const reviewUrl = `${appBaseUrl().replace(/\/$/, '')}/admin/analytics`;
+  const preview = buildKickoffReviewPreview(contract, lead, kickoffData.adminNotes);
+
+  await fetch(`https://discord.com/api/v10/channels/${config.channelId}/messages`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bot ${config.botToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      content: brandDiscordApprovalContent({
+        label: 'Kickoff Plan Pending Approval',
+        leadName: lead.name,
+        approveCommand: commands.approve,
+        rejectCommand: commands.reject,
+        reviewUrl,
+      }),
+      embeds: [buildDiscordApprovalEmbed({
+        status: 'kickoff',
+        title: 'Kickoff Plan Ready for Review',
+        description: `Onboarding handoff is complete. Review before the kickoff email goes to all stakeholders.`,
+        reviewUrl,
+        fields: [
+          { name: 'Lead', value: `${lead.name}${lead.company ? ` (${lead.company})` : ''}`, inline: false },
+          { name: 'Contract ID', value: kickoffData.contractId || 'N/A', inline: false },
+          { name: 'Quote ID', value: kickoffData.quoteId || 'N/A', inline: false },
+          { name: 'Recipients', value: preview.recipientsLabel || 'N/A', inline: false },
+          { name: 'Subject', value: preview.subject, inline: false },
+          { name: 'Summary', value: preview.summary, inline: false },
+          ...(preview.revisionNotes ? [{ name: 'Requested Changes', value: preview.revisionNotes, inline: false }] : []),
+          ...(preview.changeSummary ? [{ name: 'AI Change Summary', value: preview.changeSummary, inline: false }] : []),
+          { name: 'Preview', value: preview.bodyPreview, inline: false },
+        ],
+      })],
+      components: buildDiscordApprovalButtons('kickoff', kickoffData.contractId || 'contract_id'),
+    }),
+  });
 }
 
 /**

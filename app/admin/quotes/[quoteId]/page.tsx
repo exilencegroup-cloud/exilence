@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import type { QuoteItem } from '../../../lib/quoteService';
 
 export default function EditQuotePage() {
   const params = useParams();

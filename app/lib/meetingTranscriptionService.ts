@@ -1,4 +1,11 @@
 import { db, Meeting, Lead } from './database';
+import {
+  analyzeMeetingTranscriptForSales,
+  buildMeetingIntelligenceQuoteContext,
+  formatMeetingIntelligenceSummary,
+  type MeetingIntelligence,
+} from './meetingAIAgent';
+import { AGENT_NAMES, runManagerAgentStep } from './agentOrchestrator';
 
 interface MeetingSummary {
   keyPoints: string[];
@@ -195,16 +202,34 @@ function generateFallbackSummary(transcript: string, lead: Lead): MeetingSummary
 }
 
 // Save transcription to meeting
-export async function saveTranscription(meetingId: string, transcript: string, summary: MeetingSummary): Promise<boolean> {
+export async function saveTranscription(
+  meetingId: string,
+  transcript: string,
+  summary: MeetingSummary,
+  intelligence?: MeetingIntelligence,
+  transcriptSource?: string
+): Promise<boolean> {
   try {
     const meeting = await db.meetings.getById?.(meetingId);
     if (!meeting) return false;
 
     // Update meeting with transcript and summary
-    await db.meetings.update(meetingId, {
+    const updateData: Partial<Meeting> = {
       transcript,
       notes: JSON.stringify(summary, null, 2),
-    });
+      transcript_source: transcriptSource,
+    };
+
+    if (intelligence) {
+      updateData.ai_notes = formatMeetingIntelligenceSummary(intelligence);
+      updateData.ai_agent_summary = intelligence.summary;
+      updateData.ai_agent_status = 'intelligence_ready';
+      updateData.ai_meeting_intelligence = intelligence;
+      updateData.ai_quote_context = buildMeetingIntelligenceQuoteContext(intelligence);
+      updateData.ai_agent_processed_at = new Date().toISOString();
+    }
+
+    await db.meetings.update(meetingId, updateData);
 
     // Log activity
     await db.activityLog.logLeadEvent(meeting.lead_id, 'meeting_transcribed', {
@@ -212,7 +237,32 @@ export async function saveTranscription(meetingId: string, transcript: string, s
       sentiment: summary.sentiment,
       key_points_count: summary.keyPoints.length,
       action_items_count: summary.actionItems.length,
+      ai_agent_status: intelligence ? 'intelligence_ready' : undefined,
     });
+
+    if (intelligence) {
+      await db.activityLog.logLeadEvent(meeting.lead_id, 'meeting_ai_intelligence_ready', {
+        meeting_id: meetingId,
+        qualification: intelligence.qualification,
+        confidence: intelligence.confidence,
+        budget: intelligence.budgetMentioned,
+        timeline: intelligence.timelineMentioned,
+        proposal_items: intelligence.proposalRecommendation.items.map((item) => item.name),
+      });
+
+      await runManagerAgentStep({
+        agentName: AGENT_NAMES.meetingIntelligence,
+        entityType: 'meeting',
+        entityId: meetingId,
+        leadId: meeting.lead_id,
+        input: {
+          transcriptSource,
+          transcriptLength: transcript.length,
+        },
+        output: intelligence as unknown as Record<string, any>,
+        confidence: intelligence.confidence,
+      });
+    }
 
     return true;
   } catch (error) {
@@ -227,7 +277,7 @@ export async function processMeetingRecording(
   audioFile?: File,
   transcript?: string,
   recordingUrl?: string
-): Promise<{ success: boolean; summary?: MeetingSummary; error?: string }> {
+): Promise<{ success: boolean; summary?: MeetingSummary; intelligence?: MeetingIntelligence; error?: string }> {
   try {
     const meeting = await db.meetings.getById?.(meetingId);
     if (!meeting) {
@@ -250,9 +300,11 @@ export async function processMeetingRecording(
 
     // Analyze transcript
     const summary = await analyzeTranscript(finalTranscript, lead);
+    const intelligence = analyzeMeetingTranscriptForSales(finalTranscript, lead, meeting);
 
     // Save to meeting
-    const saved = await saveTranscription(meetingId, finalTranscript, summary);
+    const transcriptSource = audioFile ? 'audio_upload' : 'manual_transcript';
+    const saved = await saveTranscription(meetingId, finalTranscript, summary, intelligence, transcriptSource);
     if (!saved) {
       return { success: false, error: 'Failed to save transcription' };
     }
@@ -264,7 +316,7 @@ export async function processMeetingRecording(
       });
     }
 
-    return { success: true, summary };
+    return { success: true, summary, intelligence };
   } catch (error) {
     console.error('Process meeting recording error:', error);
     return { 

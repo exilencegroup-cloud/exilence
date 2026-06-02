@@ -2,14 +2,19 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CaseStudyPageClient from "./CaseStudyPageClient";
 
+export const dynamic = "force-dynamic";
+export const dynamicParams = false;
+
 interface CaseStudyPageProps {
   params: Promise<{ slug: string }>;
 }
 
 // Generate static params for case studies
 export async function generateStaticParams() {
-  // Return empty array since case studies are static only
-  return [];
+  const { caseStudiesData } = await import('@/app/data/caseStudyData');
+  return Object.values(caseStudiesData).map((caseStudy) => ({
+    slug: caseStudy.slug,
+  }));
 }
 
 export async function generateMetadata({ params }: CaseStudyPageProps): Promise<Metadata> {
@@ -17,7 +22,7 @@ export async function generateMetadata({ params }: CaseStudyPageProps): Promise<
   
   // Use static data since case studies system was removed
   const { caseStudiesData } = await import('@/app/data/caseStudyData');
-  const caseStudy = caseStudiesData[slug as string];
+  const caseStudy = Object.values(caseStudiesData).find((study) => study.slug === slug);
   
   if (!caseStudy) {
     return {
@@ -47,7 +52,7 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
   
   // Use static data since case studies system was removed
   const { caseStudiesData } = await import('@/app/data/caseStudyData');
-  const caseStudy = caseStudiesData[slug as string];
+  const caseStudy = Object.values(caseStudiesData).find((study) => study.slug === slug);
   
   if (!caseStudy) {
     notFound();

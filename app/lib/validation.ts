@@ -13,8 +13,8 @@ export const MeetingCompleteSchema = z.object({
   leadId: uuidSchema.optional(),
   duration: z.number().int().min(1, 'Duration must be at least 1 minute').max(480, 'Duration cannot exceed 8 hours').optional(),
   notes: z.string().max(5000, 'Notes too long').optional(),
-  outcome: z.enum(['qualified', 'follow_up', 'not_interested', 'needs_info'])
-    .refine((val) => ['qualified', 'follow_up', 'not_interested', 'needs_info'].includes(val), {
+  outcome: z.enum(['qualified', 'follow_up', 'not_interested', 'needs_info', 'no_show'])
+    .refine((val) => ['qualified', 'follow_up', 'not_interested', 'needs_info', 'no_show'].includes(val), {
       message: 'Invalid outcome type'
     }),
   nextSteps: z.string().max(1000, 'Next steps too long').optional(),

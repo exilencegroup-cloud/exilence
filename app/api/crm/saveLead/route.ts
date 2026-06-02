@@ -1,11 +1,63 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
 import { db } from '../../../lib/database';
 import { calculateLeadScore } from '../../../lib/leadScoring';
 import { notifyLeadCreated, sendHighValueLeadAlert } from '../../../lib/discordBotService';
-import { sendEmail } from '../../../lib/emailService';
+import { sendEmail } from '../../../lib/brevoService';
+import { LeadCreateSchema } from '../../../lib/validation';
+import { addSecurityHeaders, checkRateLimit, validateInput } from '../../../lib/security';
+import { AGENT_NAMES, runManagerAgentStep } from '../../../lib/agentOrchestrator';
+import { appBaseUrl, buildBrandedEmail, escapeHtml } from '../../../lib/brandSystem';
+import { routeInboundLead } from '../../../lib/inboundLeadRouting';
+import { isCoreOutboundOnlyMode } from '../../../lib/salesAutomationMode';
+
+const DEV_TURNSTILE_SECRET_KEY = '1x0000000000000000000000000000000AA';
+
+async function verifyTurnstileToken(token?: string, ip?: string | null) {
+  const secret =
+    process.env.TURNSTILE_SECRET_KEY ||
+    process.env.CLOUDFLARE_TURNSTILE_SECRET_KEY ||
+    (process.env.NODE_ENV !== 'production' ? DEV_TURNSTILE_SECRET_KEY : undefined);
+  if (!secret) return true;
+  if (!token) return false;
+
+  const formData = new FormData();
+  formData.append('secret', secret);
+  formData.append('response', token);
+  if (ip) formData.append('remoteip', ip);
+
+  const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+    method: 'POST',
+    body: formData,
+  });
+
+  if (!response.ok) return false;
+  const result = await response.json();
+  return Boolean(result.success);
+}
 
 export async function POST(request: NextRequest) {
   try {
+    const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || request.headers.get('x-real-ip') || 'unknown';
+    const rateLimitResult = await checkRateLimit(`lead_capture:${ip}`);
+    if (!rateLimitResult.success) {
+      return addSecurityHeaders(
+        NextResponse.json({ error: 'Rate limit exceeded. Please try again later.' }, { status: 429 })
+      );
+    }
+
+    const body = await request.json();
+    const LeadCaptureSchema = LeadCreateSchema.extend({
+      website: z.string().max(200).optional(),
+      timeline: z.string().max(100).optional(),
+      turnstileToken: z.string().max(4000).optional(),
+    });
+
+    const { data: validatedData, error: validationError } = await validateInput(LeadCaptureSchema, body);
+    if (validationError) {
+      return addSecurityHeaders(validationError);
+    }
+
     const {
       name,
       email,
@@ -18,10 +70,30 @@ export async function POST(request: NextRequest) {
       messages,
       strategy,
       mainProblem,
+      main_problem,
       product_name,
       product_type,
+      website,
+      timeline,
+      turnstileToken,
       source = 'chatbot'
-    } = await request.json();
+    } = validatedData as any;
+    const isSyntheticLeadTest = source === 'synthetic_customer_test' || source === 'inbound_readiness_test';
+    const inboundAgentsPaused = isCoreOutboundOnlyMode();
+
+    if (source === 'contact_form') {
+      const isHuman = await verifyTurnstileToken(
+        turnstileToken,
+        ip
+      );
+
+      if (!isHuman) {
+        return addSecurityHeaders(NextResponse.json(
+          { error: 'Security verification failed' },
+          { status: 400 }
+        ));
+      }
+    }
 
     // Calculate lead score using backend logic
     const calculatedScore = calculateLeadScore({
@@ -47,9 +119,11 @@ export async function POST(request: NextRequest) {
         score: calculatedScore,
         conversation: messages || existingLead.conversation,
         strategy: strategy || existingLead.strategy,
-        main_problem: mainProblem || existingLead.main_problem,
+        main_problem: mainProblem || main_problem || existingLead.main_problem,
         product_name: product_name || existingLead.product_name,
         product_type: product_type || existingLead.product_type,
+        website: website || existingLead.website,
+        timeline: timeline || existingLead.timeline,
         status: existingLead.status === 'new' ? 'nurturing' : existingLead.status,
       });
     } else {
@@ -67,9 +141,11 @@ export async function POST(request: NextRequest) {
         source,
         conversation: messages || [],
         strategy: strategy || undefined,
-        main_problem: mainProblem || undefined,
+        main_problem: mainProblem || main_problem || undefined,
         product_name: product_name || undefined,
         product_type: product_type || undefined,
+        website: website || undefined,
+        timeline: timeline || undefined,
         current_email_step: 0,
       });
 
@@ -82,23 +158,32 @@ export async function POST(request: NextRequest) {
         score: calculatedScore,
       });
 
-      // Send Discord notification
-      notifyLeadCreated(lead.id).catch(err => {
-        console.error('Failed to send Discord notification:', err);
-      });
-
-      // Send email notification to exilencegroup@gmail.com
-      await sendLeadNotificationEmail(lead, source).catch(err => {
-        console.error('Failed to send email notification:', err);
-      });
-
-      // Send high-value lead alert if score is 8+
-      if (lead.score >= 8) {
-        await sendHighValueLeadAlert(lead.id);
-        await sendHighValueLeadEmailNotification(lead).catch(err => {
-          console.error('Failed to send high-value lead email:', err);
+      if (!isSyntheticLeadTest) {
+        // Send Discord notification
+        notifyLeadCreated(lead.id).catch(err => {
+          console.error('Failed to send Discord notification:', err);
         });
+
+        // Send email notification to exilencegroup@gmail.com
+        await sendLeadNotificationEmail(lead, source).catch(err => {
+          console.error('Failed to send email notification:', err);
+        });
+
+        // Send high-value lead alert if score is 8+
+        if ((lead.score ?? calculatedScore) >= 8) {
+          await sendHighValueLeadAlert(lead.id);
+          await sendHighValueLeadEmailNotification(lead).catch(err => {
+            console.error('Failed to send high-value lead email:', err);
+          });
+        }
       }
+    }
+
+    if (!lead) {
+      return addSecurityHeaders(NextResponse.json(
+        { error: 'Failed to save lead' },
+        { status: 500 }
+      ));
     }
 
     // Log conversation messages if provided
@@ -112,99 +197,186 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    let routingResult: Awaited<ReturnType<typeof routeInboundLead>> | null = null;
+    if (!isSyntheticLeadTest && !inboundAgentsPaused) {
+      try {
+        routingResult = await routeInboundLead(lead, {
+          source,
+        });
+        lead = routingResult.lead || lead;
+      } catch (err) {
+        console.error('Failed to route inbound lead:', err);
+      }
+    }
+
+    const shouldRunInboundChatAgent = !inboundAgentsPaused && await shouldRunInboundChatManagerAgent(
+      lead.id,
+      Boolean(routingResult?.agentTask)
+    );
+    if (shouldRunInboundChatAgent) {
+      runManagerAgentStep({
+        agentName: AGENT_NAMES.inboundChat,
+        entityType: 'lead',
+        entityId: lead.id,
+        leadId: lead.id,
+        input: {
+          source,
+          synthetic_test: isSyntheticLeadTest,
+          messageCount: messages?.length || 0,
+        },
+        output: {
+          name: lead.name,
+          email: lead.email,
+          company: lead.company,
+          industry: lead.industry,
+          score: lead.score ?? calculatedScore,
+          main_problem: lead.main_problem,
+          revenue: lead.revenue,
+          timeline: lead.timeline,
+        },
+        confidence: Math.min(0.95, Math.max(0.7, ((lead.score ?? calculatedScore) || 1) / 10)),
+      }).catch((err: Error) => {
+        console.error('Failed to run manager agent for inbound chat:', err);
+      });
+    }
+
     // Trigger email sequence for new leads
-    if (!existingLead && lead.score >= 1) {
-      // Import and trigger email processing
-      const { processLeadEmailSequence } = await import('../../../lib/emailService');
-      processLeadEmailSequence(lead.id).catch(err => {
+    if (!inboundAgentsPaused && !existingLead && !isSyntheticLeadTest && (lead.score ?? calculatedScore) >= 1) {
+      // Send welcome email using Brevo service
+      const { sendEmailSequence } = await import('../../../lib/brevoService');
+      sendEmailSequence(lead.id, lead, 'welcome').catch(err => {
         console.error('Failed to trigger email sequence:', err);
       });
     }
 
-    return NextResponse.json({ 
-      success: true, 
+    return addSecurityHeaders(NextResponse.json({
+      success: true,
       leadId: lead.id,
       status: lead.status,
-      score: lead.score,
-    });
+      score: lead.score ?? calculatedScore,
+      journeyStage: routingResult?.decision.journeyStage || lead.journey_stage,
+      nextAction: routingResult?.decision.nextAction || lead.next_action,
+      routing: routingResult ? {
+        segment: routingResult.decision.segment,
+        clearRequirements: routingResult.decision.clearRequirements,
+        confidence: routingResult.decision.confidence,
+        followUpTaskId: routingResult.followUpTask?.id,
+        agentTaskId: routingResult.agentTask?.id,
+      } : inboundAgentsPaused ? {
+        skipped: true,
+        reason: 'core_outbound_mode',
+      } : undefined,
+    }));
   } catch (error) {
     console.error('Save lead error:', error);
-    return NextResponse.json(
+    return addSecurityHeaders(NextResponse.json(
       { error: 'Failed to save lead', details: error instanceof Error ? error.message : 'Unknown error' },
       { status: 500 }
-    );
+    ));
   }
+}
+
+async function shouldRunInboundChatManagerAgent(leadId: string, routedToInboundSales: boolean) {
+  if (routedToInboundSales) return false;
+
+  const existingOpenTasks = await db.agentTasks.list({
+    leadId,
+    agentName: AGENT_NAMES.inboundChat,
+    entityType: 'lead',
+    limit: 20,
+  });
+
+  return !existingOpenTasks.some((task) =>
+    ['pending', 'running', 'needs_review', 'approval_required', 'completed'].includes(task.status)
+  );
+}
+
+function leadDetailPanel(lead: any, source?: string) {
+  const adminUrl = `${appBaseUrl().replace(/\/$/, '')}/admin/leads/${encodeURIComponent(lead.id)}`;
+  const lastMessage = lead.conversation?.[lead.conversation.length - 1]?.content || 'No message';
+
+  return {
+    adminUrl,
+    lastMessage,
+    html: `
+      <div class="panel">
+        <p><strong>Name:</strong> ${escapeHtml(lead.name)}</p>
+        <p><strong>Email:</strong> ${escapeHtml(lead.email)}</p>
+        <p><strong>Phone:</strong> ${escapeHtml(lead.phone_number || 'Not provided')}</p>
+        <p><strong>Company:</strong> ${escapeHtml(lead.company || 'Not provided')}</p>
+        <p><strong>Industry:</strong> ${escapeHtml(lead.industry || 'Not provided')}</p>
+        <p><strong>Website:</strong> ${escapeHtml(lead.website || 'Not provided')}</p>
+        <p><strong>Project Type:</strong> ${escapeHtml(lead.product_type || 'Not specified')}</p>
+        <p><strong>Budget:</strong> ${escapeHtml(lead.revenue || 'Not specified')}</p>
+        <p><strong>Timeline:</strong> ${escapeHtml(lead.timeline || 'Not specified')}</p>
+        ${source ? `<p><strong>Source:</strong> ${escapeHtml(source)}</p>` : ''}
+        <p><strong>Lead Score:</strong> ${escapeHtml(lead.score || 0)}/10</p>
+      </div>
+      <div class="panel">
+        <p><strong>Latest message:</strong></p>
+        <p>${escapeHtml(lastMessage)}</p>
+      </div>
+    `,
+  };
 }
 
 // Helper function to send lead notification email
 async function sendLeadNotificationEmail(lead: any, source: string) {
-  const lastMessage = lead.conversation?.[lead.conversation.length - 1]?.content || 'No message';
-
-  const subject = `🎯 New Lead: ${lead.name} from ${lead.company || 'Unknown Company'}`;
-  const body = `
-New Lead Inquiry
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Lead Details:
-• Name: ${lead.name}
-• Email: ${lead.email}
-• Phone: ${lead.phone_number || 'Not provided'}
-• Company: ${lead.company || 'Not provided'}
-• Industry: ${lead.industry || 'Not provided'}
-• Website: ${lead.website || 'Not provided'}
-
-Project Details:
-• Project Type: ${lead.product_type || 'Not specified'}
-• Budget: ${lead.revenue || 'Not specified'}
-• Timeline: ${lead.timeline || 'Not specified'}
-• Source: ${source}
-
-Lead Score: ${lead.score}/10
-
-Message:
-${lastMessage}
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-View in Admin: https://exilence.com/admin/leads/${lead.id}
-  `.trim();
+  const details = leadDetailPanel(lead, source);
+  const email = buildBrandedEmail({
+    subject: `New lead - ${lead.name} from ${lead.company || 'Unknown Company'}`,
+    title: 'New Lead Inquiry',
+    preheader: `Lead score ${lead.score || 0}/10 from ${source}.`,
+    eyebrow: 'Inbound lead alert',
+    bodyHtml: `
+      <p>A new inbound lead was captured and saved to the CRM.</p>
+      ${details.html}
+    `,
+    cta: {
+      label: 'View Lead In Admin',
+      url: details.adminUrl,
+    },
+    footerNote: 'Internal Exilence sales operations notification.',
+  });
 
   await sendEmail({
     to: 'exilencegroup@gmail.com',
-    subject,
-    body,
-    fromName: 'Exilence Lead System',
+    from: 'exilencegroup@gmail.com',
+    subject: email.subject,
+    html: email.html,
+    text: email.text,
+    replyTo: 'exilencegroup@gmail.com'
   });
 }
 
 // Helper function to send high-value lead email alert
 async function sendHighValueLeadEmailNotification(lead: any) {
-  const subject = `🔥 HIGH VALUE LEAD: ${lead.name} (${lead.score}/10)`;
-  const body = `
-⚠️ HIGH VALUE LEAD ALERT ⚠️
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Lead Score: ${lead.score}/10
-Name: ${lead.name}
-Company: ${lead.company || 'Unknown'}
-Email: ${lead.email}
-Phone: ${lead.phone_number || 'Not provided'}
-Budget: ${lead.revenue || 'Not specified'}
-Project Type: ${lead.product_type || 'Not specified'}
-
-This lead has a high intent score and should be prioritized.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-View in Admin: https://exilence.com/admin/leads/${lead.id}
-  `.trim();
+  const details = leadDetailPanel(lead);
+  const email = buildBrandedEmail({
+    subject: `High value lead - ${lead.name} (${lead.score || 0}/10)`,
+    title: 'High Value Lead Alert',
+    preheader: `Prioritize ${lead.name}; this lead scored ${lead.score || 0}/10.`,
+    eyebrow: 'Priority inbound lead',
+    bodyHtml: `
+      <p>This lead has a high intent score and should be prioritized for review.</p>
+      ${details.html}
+      <div class="panel">
+        <p><strong>Recommended action:</strong> Review the conversation, confirm qualification quality, and move to meeting scheduling quickly.</p>
+      </div>
+    `,
+    cta: {
+      label: 'Review Lead',
+      url: details.adminUrl,
+    },
+    footerNote: 'Internal Exilence sales operations notification.',
+  });
 
   await sendEmail({
     to: 'exilencegroup@gmail.com',
-    subject,
-    body,
-    fromName: 'Exilence Lead System',
+    from: 'exilencegroup@gmail.com',
+    subject: email.subject,
+    html: email.html,
+    text: email.text,
+    replyTo: 'exilencegroup@gmail.com'
   });
 }

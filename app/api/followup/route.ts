@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getSupabaseClient } from "../../lib/supabase";
 
 export async function POST(request: NextRequest) {
   try {
@@ -17,7 +18,9 @@ export async function POST(request: NextRequest) {
 
     // Try to store to Supabase if available
     try {
-      const { supabase } = await import("../../lib/supabase");
+      const supabase = await getSupabaseClient();
+      if (!supabase) throw new Error("Supabase not configured");
+
       const { data, error } = await supabase
         .from('follow_ups')
         .insert([followUpData])

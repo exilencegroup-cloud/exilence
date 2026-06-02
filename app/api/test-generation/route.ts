@@ -10,12 +10,13 @@ export async function GET() {
     console.log('Test API: Starting case study generation');
     
     // Generate all case studies
-    const result = await generateAllCaseStudies();
+    const caseStudies = await generateAllCaseStudies();
+    const count = caseStudies.length;
     
     return NextResponse.json({
-      success: result.success,
-      message: `Generated ${result.count} case studies`,
-      result: result
+      success: true,
+      message: `Generated ${count} case studies`,
+      result: caseStudies
     });
     
   } catch (error) {

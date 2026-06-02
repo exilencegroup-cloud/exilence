@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
 
     if (action === 'slots') {
       const date = searchParams.get('date') || new Date().toISOString();
-      const slots = getAvailableSlots(new Date(date));
+      const slots = await getAvailableSlots(date);
       return NextResponse.json({ slots });
     }
 

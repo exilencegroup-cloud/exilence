@@ -1,12 +1,50 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { db } from '../../../lib/database';
-import { notifyLeadCreated } from '../../../lib/discordBotService';
+import crypto from 'crypto';
+import { db } from '@/app/lib/database';
+import { notifyLeadCreated } from '@/app/lib/discordBotService';
+import { handleMeetingBookedAutomation, scheduleLeadCaptureFollowUp } from '@/app/lib/salesFunnelAutomation';
+import { buildMeetingPrepPacket } from '@/app/lib/meetingAIAgent';
+import { AGENT_NAMES, runManagerAgentStep } from '@/app/lib/agentOrchestrator';
 
 // Calendly webhook signature verification
 function verifyCalendlySignature(payload: string, signature: string, secret: string): boolean {
-  // In production, implement HMAC verification
-  // For now, we check if the secret matches
-  return signature === secret || !secret; // Allow if no secret configured
+  if (!secret) return process.env.NODE_ENV !== 'production';
+  if (!signature) return false;
+
+  const parts = Object.fromEntries(
+    signature.split(',').map((part) => {
+      const [key, ...rest] = part.trim().split('=');
+      return [key, rest.join('=')];
+    })
+  );
+
+  const timestamp = parts.t;
+  const signedSignature = parts.v1;
+  const candidates: string[] = [];
+
+  if (timestamp && signedSignature) {
+    const timestampSeconds = Number(timestamp);
+    const nowSeconds = Math.floor(Date.now() / 1000);
+    if (!Number.isFinite(timestampSeconds) || Math.abs(nowSeconds - timestampSeconds) > 300) {
+      return false;
+    }
+
+    candidates.push(
+      crypto.createHmac('sha256', secret).update(`${timestamp}.${payload}`).digest('hex'),
+      crypto.createHmac('sha256', secret).update(payload).digest('hex')
+    );
+
+    return candidates.some((candidate) => timingSafeEqual(candidate, signedSignature));
+  }
+
+  const payloadDigest = crypto.createHmac('sha256', secret).update(payload).digest('hex');
+  return timingSafeEqual(payloadDigest, signature);
+}
+
+function timingSafeEqual(left: string, right: string) {
+  const leftBuffer = Buffer.from(left);
+  const rightBuffer = Buffer.from(right);
+  return leftBuffer.length === rightBuffer.length && crypto.timingSafeEqual(leftBuffer, rightBuffer);
 }
 
 export async function POST(request: NextRequest) {
@@ -63,33 +101,40 @@ export async function POST(request: NextRequest) {
         // Update existing lead with meeting info and additional fields
         lead = await db.leads.update(existingLead.id, {
           name: name || existingLead.name,
-          phone_number: phone || existingLead.phone_number,
+          phone: phone || existingLead.phone,
           company: company || existingLead.company,
           industry: industry || existingLead.industry,
+          website: website || existingLead.website,
+          timeline: timeline || existingLead.timeline,
+          revenue: budget || existingLead.revenue,
           status: 'meeting_booked',
           main_problem: notes || existingLead.main_problem,
           product_type: projectType || existingLead.product_type,
         });
         
         // Log activity
-        await db.activityLog.logLeadEvent(lead.id, 'meeting_booked', {
-          event_type: 'strategy_call',
-          scheduled_at: eventInfo.start_time,
-          calendly_event_uri: eventInfo.uri,
-          invitee_uri: invitee.uri
-        });
+        if (lead) {
+          await db.activityLog.logLeadEvent(lead.id, 'meeting_booked', {
+            event_type: 'strategy_call',
+            scheduled_at: eventInfo.start_time,
+            calendly_event_uri: eventInfo.uri,
+            invitee_uri: invitee.uri
+          });
+        }
       } else {
         // Create new lead from Calendly booking
         lead = await db.leads.create({
           name: name || email.split('@')[0],
           email: email,
-          phone_number: phone,
+          phone: phone,
           company: company,
           industry: industry,
           status: 'meeting_booked',
           score: 8, // High score since they booked directly
           source: 'calendly_direct',
           revenue: budget,
+          website,
+          timeline,
           conversation: [{
             role: 'system',
             content: `Lead booked via Calendly directly. Event: ${eventInfo.name}. Time: ${eventInfo.start_time}. Notes: ${notes}. Website: ${website}. Project Type: ${projectType}. Timeline: ${timeline}`,
@@ -124,6 +169,14 @@ export async function POST(request: NextRequest) {
         duration = Math.round((end.getTime() - start.getTime()) / (1000 * 60));
       }
       
+      if (!lead) {
+        return NextResponse.json(
+          { error: 'Failed to create or update lead' },
+          { status: 500 }
+        );
+      }
+
+      // Create meeting record
       const meeting = await db.meetings.create({
         lead_id: lead.id,
         type: 'strategy_call',
@@ -132,6 +185,34 @@ export async function POST(request: NextRequest) {
         status: 'scheduled',
         meeting_link: invitee.location?.join_url || '',
       });
+
+      const prepPacket = buildMeetingPrepPacket(lead, meeting);
+      await db.meetings.update(meeting.id, {
+        ai_agent_status: 'prep_ready',
+        ai_prep_packet: prepPacket,
+        ai_agent_summary: prepPacket.brief,
+      });
+
+      await db.activityLog.logLeadEvent(lead.id, 'meeting_ai_prep_ready', {
+        meeting_id: meeting.id,
+        risk_flags: prepPacket.riskFlags,
+        discovery_questions_count: prepPacket.discoveryQuestions.length,
+      });
+
+      await runManagerAgentStep({
+        agentName: AGENT_NAMES.meetingPrep,
+        entityType: 'meeting',
+        entityId: meeting.id,
+        leadId: lead.id,
+        input: {
+          scheduledAt: meeting.scheduled_at,
+          meetingType: meeting.type,
+        },
+        output: prepPacket,
+        confidence: prepPacket.riskFlags.length ? 0.78 : 0.92,
+      });
+
+      await handleMeetingBookedAutomation(lead);
       
       return NextResponse.json({ 
         success: true, 
@@ -149,7 +230,7 @@ export async function POST(request: NextRequest) {
       // Find lead and update status
       const existingLead = await db.leads.getByEmail(email);
       if (existingLead) {
-        await db.leads.update(existingLead.id, {
+        const lead = await db.leads.update(existingLead.id, {
           status: 'nurturing' // Back to nurturing if meeting canceled
         });
         
@@ -157,6 +238,10 @@ export async function POST(request: NextRequest) {
           cancel_reason: invitee.cancel_reason || 'No reason provided',
           reschedule_url: invitee.reschedule_url
         });
+
+        if (lead) {
+          await scheduleLeadCaptureFollowUp(lead);
+        }
       }
       
       return NextResponse.json({ success: true, action: 'meeting_cancelled' });

@@ -1,5 +1,6 @@
 import { notifyQuoteSent, notifyQuoteViewed } from './discordBotService';
-import jsPDF from 'jspdf';
+import { db, type Lead } from './database';
+import { buildDocumentLink } from './documentTemplates';
 
 // Quote pricing configuration
 const PRICING: Record<string, { basePrice: number; unit: 'fixed' | 'per_user' | 'per_month' }> = {
@@ -14,6 +15,15 @@ const PRICING: Record<string, { basePrice: number; unit: 'fixed' | 'per_user' | 
   'ai_crm': { basePrice: 18000, unit: 'fixed' },
   'ai_marketing': { basePrice: 15000, unit: 'fixed' },
 };
+
+interface QuoteItem {
+  id: string;
+  name: string;
+  description: string;
+  quantity: number;
+  unit_price: number;
+  total: number;
+}
 
 interface GeneratedQuote {
   title: string;
@@ -140,8 +150,14 @@ Return JSON with this format:
 }
 
 function generateFallbackQuote(lead: Lead): GeneratedQuote {
+  const employeeCount =
+    typeof lead.employees === 'number'
+      ? lead.employees
+      : Number.parseInt(String(lead.employees || ''), 10) || 10;
+
   const items: QuoteItem[] = [
     {
+      id: 'ai-strategy',
       name: 'AI Strategy Consulting',
       description: 'Comprehensive AI strategy development and roadmap planning',
       quantity: 1,
@@ -149,6 +165,7 @@ function generateFallbackQuote(lead: Lead): GeneratedQuote {
       total: 5000,
     },
     {
+      id: 'ai-development',
       name: 'AI System Development',
       description: 'Custom AI solution development tailored to your business',
       quantity: 1,
@@ -156,18 +173,20 @@ function generateFallbackQuote(lead: Lead): GeneratedQuote {
       total: 25000,
     },
     {
-      name: 'Integration & Deployment',
-      description: 'Integration with existing systems and deployment',
+      id: 'ai-integration',
+      name: 'AI Integration',
+      description: 'Seamless integration with existing systems and workflows',
       quantity: 1,
-      unit_price: 8000,
-      total: 8000,
+      unit_price: 15000,
+      total: 15000,
     },
     {
-      name: 'Training & Knowledge Transfer',
-      description: 'Team training and documentation',
-      quantity: 5,
-      unit_price: 1000,
-      total: 5000,
+      id: 'ai-training',
+      name: 'AI Training',
+      description: 'Comprehensive staff training on AI tools and best practices',
+      quantity: employeeCount,
+      unit_price: 3000,
+      total: employeeCount * 3000,
     },
   ];
 
@@ -233,6 +252,19 @@ export async function approveQuote(quoteId: string, approvedBy?: string): Promis
   } catch (error) {
     console.error('Approve quote error:', error);
     return false;
+  }
+}
+
+// Generate quote PDF
+export type { QuoteItem };
+
+export async function generateQuotePDF(quoteOrId: string | { id: string }, _lead?: Lead): Promise<string | null> {
+  try {
+    const quoteId = typeof quoteOrId === 'string' ? quoteOrId : quoteOrId.id;
+    return buildDocumentLink('quotes', quoteId, 'pdf');
+  } catch (error) {
+    console.error('Generate quote PDF error:', error);
+    return null;
   }
 }
 

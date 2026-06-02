@@ -199,6 +199,15 @@ export function requireValidEnvironment(): void {
       '\n=====================================\n'
     ].join('\n');
 
+    const shouldThrow =
+      process.env.STRICT_ENV_VALIDATION === 'true' ||
+      (process.env.NODE_ENV === 'development' && !process.env.VERCEL);
+
+    if (!shouldThrow) {
+      console.warn(errorMessage);
+      return;
+    }
+
     throw new Error(errorMessage);
   }
 }

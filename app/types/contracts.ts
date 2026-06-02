@@ -279,6 +279,12 @@ export function validateCaseStudyData(input: unknown): CaseStudyData {
   }
 
   const data = input as Record<string, unknown>;
+  const heroData = data.heroData as any;
+  const overviewData = data.overviewData as any;
+  const solutionData = data.solutionData as any;
+  const useCasesData = data.useCasesData as any;
+  const resultsData = data.resultsData as any;
+  const faqData = data.faqData as any;
 
   try {
     return {
@@ -288,92 +294,92 @@ export function validateCaseStudyData(input: unknown): CaseStudyData {
         headline: typeof (data.heroData as any)?.headline === 'string' ? (data.heroData as any).headline : FALLBACK_CASE_STUDY.heroData.headline,
         subtext: typeof (data.heroData as any)?.subtext === 'string' ? (data.heroData as any).subtext : FALLBACK_CASE_STUDY.heroData.subtext,
         clientInfo: {
-          type: typeof (data.heroData as any)?.clientInfo?.type === 'string' ? (data.heroData.clientInfo as any).type : FALLBACK_CASE_STUDY.heroData.clientInfo.type,
-          industry: typeof (data.heroData as any)?.clientInfo?.industry === 'string' ? (data.heroData.clientInfo as any).industry : FALLBACK_CASE_STUDY.heroData.clientInfo.industry,
-          location: typeof (data.heroData as any)?.clientInfo?.location === 'string' ? (data.heroData.clientInfo as any).location : FALLBACK_CASE_STUDY.heroData.clientInfo.location,
-          size: typeof (data.heroData as any)?.clientInfo?.size === 'string' ? (data.heroData.clientInfo as any).size : FALLBACK_CASE_STUDY.heroData.clientInfo.size
+          type: typeof heroData?.clientInfo?.type === 'string' ? heroData.clientInfo.type : FALLBACK_CASE_STUDY.heroData.clientInfo.type,
+          industry: typeof heroData?.clientInfo?.industry === 'string' ? heroData.clientInfo.industry : FALLBACK_CASE_STUDY.heroData.clientInfo.industry,
+          location: typeof heroData?.clientInfo?.location === 'string' ? heroData.clientInfo.location : FALLBACK_CASE_STUDY.heroData.clientInfo.location,
+          size: typeof heroData?.clientInfo?.size === 'string' ? heroData.clientInfo.size : FALLBACK_CASE_STUDY.heroData.clientInfo.size
         },
-        stats: Array.isArray((data.heroData as any)?.stats) && (data.heroData as any).stats.length > 0 ? (data.heroData as any).stats.slice(0, 3).map(item => ({
+        stats: Array.isArray((data.heroData as any)?.stats) && (data.heroData as any).stats.length > 0 ? (data.heroData as any).stats.slice(0, 3).map((item: any) => ({
           value: typeof (item as any).value === 'string' ? (item as any).value : FALLBACK_CASE_STUDY.heroData.stats[0].value,
           label: typeof (item as any).label === 'string' ? (item as any).label : FALLBACK_CASE_STUDY.heroData.stats[0].label
         })) : FALLBACK_CASE_STUDY.heroData.stats
       },
       overviewData: {
         clientInfo: {
-          type: typeof (data.overviewData as any)?.clientInfo?.type === 'string' ? (data.overviewData.clientInfo as any).type : FALLBACK_CASE_STUDY.overviewData.clientInfo.type,
-          industry: typeof (data.overviewData as any)?.clientInfo?.industry === 'string' ? (data.overviewData.clientInfo as any).industry : FALLBACK_CASE_STUDY.overviewData.clientInfo.industry,
-          location: typeof (data.overviewData as any)?.clientInfo?.location === 'string' ? (data.overviewData.clientInfo as any).location : FALLBACK_CASE_STUDY.overviewData.clientInfo.location
+          type: typeof overviewData?.clientInfo?.type === 'string' ? overviewData.clientInfo.type : FALLBACK_CASE_STUDY.overviewData.clientInfo.type,
+          industry: typeof overviewData?.clientInfo?.industry === 'string' ? overviewData.clientInfo.industry : FALLBACK_CASE_STUDY.overviewData.clientInfo.industry,
+          location: typeof overviewData?.clientInfo?.location === 'string' ? overviewData.clientInfo.location : FALLBACK_CASE_STUDY.overviewData.clientInfo.location
         },
-        results: Array.isArray((data.overviewData as any)?.results) && (data.overviewData as any).results.length > 0 ? (data.overviewData as any).results.slice(0, 3).map(item => ({
+        results: Array.isArray((data.overviewData as any)?.results) && (data.overviewData as any).results.length > 0 ? (data.overviewData as any).results.slice(0, 3).map((item: any) => ({
           value: typeof (item as any).value === 'string' ? (item as any).value : FALLBACK_CASE_STUDY.overviewData.results[0].value,
           label: typeof (item as any).label === 'string' ? (item as any).label : FALLBACK_CASE_STUDY.overviewData.results[0].label
         })) : FALLBACK_CASE_STUDY.overviewData.results
       },
       problemData: {
         title: typeof (data.problemData as any)?.title === 'string' ? (data.problemData as any).title : FALLBACK_CASE_STUDY.problemData.title,
-        challenges: Array.isArray((data.problemData as any)?.challenges) && (data.problemData as any).challenges.length > 0 ? (data.problemData as any).challenges.filter(item => typeof item === 'string').slice(0, 4) : FALLBACK_CASE_STUDY.problemData.challenges,
+        challenges: Array.isArray((data.problemData as any)?.challenges) && (data.problemData as any).challenges.length > 0 ? (data.problemData as any).challenges.filter((item: any) => typeof item === 'string').slice(0, 4) : FALLBACK_CASE_STUDY.problemData.challenges,
         description: typeof (data.problemData as any)?.description === 'string' ? (data.problemData as any).description : FALLBACK_CASE_STUDY.problemData.description
       },
       solutionData: {
         title: typeof (data.solutionData as any)?.title === 'string' ? (data.solutionData as any).title : FALLBACK_CASE_STUDY.solutionData.title,
         description: typeof (data.solutionData as any)?.description === 'string' ? (data.solutionData as any).description : FALLBACK_CASE_STUDY.solutionData.description,
-        components: Array.isArray((data.solutionData as any)?.components) && (data.solutionData as any).components.length > 0 ? (data.solutionData as any).components.slice(0, 4).map(item => ({
+        components: Array.isArray((data.solutionData as any)?.components) && (data.solutionData as any).components.length > 0 ? (data.solutionData as any).components.slice(0, 4).map((item: any) => ({
           title: typeof (item as any).title === 'string' ? (item as any).title : FALLBACK_CASE_STUDY.solutionData.components[0].title,
           description: typeof (item as any).description === 'string' ? (item as any).description : FALLBACK_CASE_STUDY.solutionData.components[0].description,
           impact: typeof (item as any).impact === 'string' ? (item as any).impact : FALLBACK_CASE_STUDY.solutionData.components[0].impact,
           icon: typeof (item as any).icon === 'string' ? (item as any).icon : FALLBACK_CASE_STUDY.solutionData.components[0].icon
         })) : FALLBACK_CASE_STUDY.solutionData.components,
-        keywords: Array.isArray((data.solutionData as any)?.keywords) && (data.solutionData as any).keywords.length > 0 ? (data.solutionData as any).keywords.filter(item => typeof item === 'string').slice(0, 4) : FALLBACK_CASE_STUDY.solutionData.keywords,
-        label: typeof (data.solutionData as any)?.label === 'string' ? (data.solutionData.label as any).label : FALLBACK_CASE_STUDY.solutionData.label
+        keywords: Array.isArray((data.solutionData as any)?.keywords) && (data.solutionData as any).keywords.length > 0 ? (data.solutionData as any).keywords.filter((item: any) => typeof item === 'string').slice(0, 4) : FALLBACK_CASE_STUDY.solutionData.keywords,
+        label: typeof solutionData?.label === 'string' ? solutionData.label : FALLBACK_CASE_STUDY.solutionData.label
       },
       implementationData: {
         title: typeof (data.implementationData as any)?.title === 'string' ? (data.implementationData as any).title : FALLBACK_CASE_STUDY.implementationData.title,
-        phases: Array.isArray((data.implementationData as any)?.phases) && (data.implementationData as any).phases.length > 0 ? (data.implementationData as any).phases.filter(item => typeof item === 'string') : FALLBACK_CASE_STUDY.implementationData.phases,
+        phases: Array.isArray((data.implementationData as any)?.phases) && (data.implementationData as any).phases.length > 0 ? (data.implementationData as any).phases.filter((item: any) => typeof item === 'string') : FALLBACK_CASE_STUDY.implementationData.phases,
         description: typeof (data.implementationData as any)?.description === 'string' ? (data.implementationData as any).description : FALLBACK_CASE_STUDY.implementationData.description
       },
       useCasesData: {
         title: typeof (data.useCasesData as any)?.title === 'string' ? (data.useCasesData as any).title : FALLBACK_CASE_STUDY.useCasesData.title,
         description: typeof (data.useCasesData as any)?.description === 'string' ? (data.useCasesData as any).description : FALLBACK_CASE_STUDY.useCasesData.description,
-        cases: Array.isArray((data.useCasesData as any)?.cases) && (data.useCasesData as any).cases.length > 0 ? (data.useCasesData as any).cases.slice(0, 4).map(item => ({
+        cases: Array.isArray((data.useCasesData as any)?.cases) && (data.useCasesData as any).cases.length > 0 ? (data.useCasesData as any).cases.slice(0, 4).map((item: any) => ({
           title: typeof (item as any).title === 'string' ? (item as any).title : FALLBACK_CASE_STUDY.useCasesData.cases[0].title,
           description: typeof (item as any).description === 'string' ? (item as any).description : FALLBACK_CASE_STUDY.useCasesData.cases[0].description,
           impact: typeof (item as any).impact === 'string' ? (item as any).impact : FALLBACK_CASE_STUDY.useCasesData.cases[0].impact,
           icon: typeof (item as any).icon === 'string' ? (item as any).icon : FALLBACK_CASE_STUDY.useCasesData.cases[0].icon
         })) : FALLBACK_CASE_STUDY.useCasesData.cases,
-        label: typeof (data.useCasesData as any)?.label === 'string' ? (data.useCasesData.label as any).label : FALLBACK_CASE_STUDY.useCasesData.label
+        label: typeof useCasesData?.label === 'string' ? useCasesData.label : FALLBACK_CASE_STUDY.useCasesData.label
       },
       resultsData: {
         title: typeof (data.resultsData as any)?.title === 'string' ? (data.resultsData as any).title : FALLBACK_CASE_STUDY.resultsData.title,
         description: typeof (data.resultsData as any)?.description === 'string' ? (data.resultsData as any).description : FALLBACK_CASE_STUDY.resultsData.description,
-        metrics: Array.isArray((data.resultsData as any)?.metrics) && (data.resultsData as any).metrics.length > 0 ? (data.resultsData as any).metrics.slice(0, 4).map(item => ({
+        metrics: Array.isArray((data.resultsData as any)?.metrics) && (data.resultsData as any).metrics.length > 0 ? (data.resultsData as any).metrics.slice(0, 4).map((item: any) => ({
           value: typeof (item as any).value === 'string' ? (item as any).value : FALLBACK_CASE_STUDY.resultsData.metrics[0].value,
           label: typeof (item as any).label === 'string' ? (item as any).label : FALLBACK_CASE_STUDY.resultsData.metrics[0].label
         })) : FALLBACK_CASE_STUDY.resultsData.metrics,
         testimonial: {
-          quote: typeof (data.resultsData as any)?.testimonial?.quote === 'string' ? (data.resultsData.testimonial as any).quote : FALLBACK_CASE_STUDY.resultsData.testimonial.quote,
-          author: typeof (data.resultsData as any)?.testimonial?.author === 'string' ? (data.resultsData.testimonial as any).author : FALLBACK_CASE_STUDY.resultsData.testimonial.author,
-          company: typeof (data.resultsData as any)?.testimonial?.company === 'string' ? (data.resultsData.testimonial as any).company : FALLBACK_CASE_STUDY.resultsData.testimonial.company
+          quote: typeof resultsData?.testimonial?.quote === 'string' ? resultsData.testimonial.quote : FALLBACK_CASE_STUDY.resultsData.testimonial.quote,
+          author: typeof resultsData?.testimonial?.author === 'string' ? resultsData.testimonial.author : FALLBACK_CASE_STUDY.resultsData.testimonial.author,
+          company: typeof resultsData?.testimonial?.company === 'string' ? resultsData.testimonial.company : FALLBACK_CASE_STUDY.resultsData.testimonial.company
         },
-        label: typeof (data.resultsData as any)?.label === 'string' ? (data.resultsData.label as any).label : FALLBACK_CASE_STUDY.resultsData.label
+        label: typeof resultsData?.label === 'string' ? resultsData.label : FALLBACK_CASE_STUDY.resultsData.label
       },
       techStackData: {
         title: typeof (data.techStackData as any)?.title === 'string' ? (data.techStackData as any).title : FALLBACK_CASE_STUDY.techStackData.title,
-        technologies: Array.isArray((data.techStackData as any)?.technologies) && (data.techStackData as any).technologies.length > 0 ? (data.techStackData as any).technologies.filter(item => typeof item === 'string').slice(0, 6) : FALLBACK_CASE_STUDY.techStackData.technologies,
+        technologies: Array.isArray((data.techStackData as any)?.technologies) && (data.techStackData as any).technologies.length > 0 ? (data.techStackData as any).technologies.filter((item: any) => typeof item === 'string').slice(0, 6) : FALLBACK_CASE_STUDY.techStackData.technologies,
         description: typeof (data.techStackData as any)?.description === 'string' ? (data.techStackData as any).description : FALLBACK_CASE_STUDY.techStackData.description
       },
       globalData: {
         title: typeof (data.globalData as any)?.title === 'string' ? (data.globalData as any).title : FALLBACK_CASE_STUDY.globalData.title,
-        regions: Array.isArray((data.globalData as any)?.regions) && (data.globalData as any).regions.length > 0 ? (data.globalData as any).regions.filter(item => typeof item === 'string').slice(0, 4) : FALLBACK_CASE_STUDY.globalData.regions,
+        regions: Array.isArray((data.globalData as any)?.regions) && (data.globalData as any).regions.length > 0 ? (data.globalData as any).regions.filter((item: any) => typeof item === 'string').slice(0, 4) : FALLBACK_CASE_STUDY.globalData.regions,
         description: typeof (data.globalData as any)?.description === 'string' ? (data.globalData as any).description : FALLBACK_CASE_STUDY.globalData.description
       },
       faqData: {
         title: typeof (data.faqData as any)?.title === 'string' ? (data.faqData as any).title : FALLBACK_CASE_STUDY.faqData.title,
         description: typeof (data.faqData as any)?.description === 'string' ? (data.faqData as any).description : FALLBACK_CASE_STUDY.faqData.description,
-        faqs: Array.isArray((data.faqData as any)?.faqs) && (data.faqData as any).faqs.length > 0 ? (data.faqData as any).faqs.slice(0, 4).map(item => ({
+        faqs: Array.isArray((data.faqData as any)?.faqs) && (data.faqData as any).faqs.length > 0 ? (data.faqData as any).faqs.slice(0, 4).map((item: any) => ({
           question: typeof (item as any).question === 'string' ? (item as any).question : FALLBACK_CASE_STUDY.faqData.faqs[0].question,
           answer: typeof (item as any).answer === 'string' ? (item as any).answer : FALLBACK_CASE_STUDY.faqData.faqs[0].answer
         })) : FALLBACK_CASE_STUDY.faqData.faqs,
-        label: typeof (data.faqData as any)?.label === 'string' ? (data.faqData.label as any).label : FALLBACK_CASE_STUDY.faqData.label
+        label: typeof faqData?.label === 'string' ? faqData.label : FALLBACK_CASE_STUDY.faqData.label
       },
       finalCtaData: {
         title: typeof (data.finalCtaData as any)?.title === 'string' ? (data.finalCtaData as any).title : FALLBACK_CASE_STUDY.finalCtaData.title,
