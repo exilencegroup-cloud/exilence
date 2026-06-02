@@ -1,5 +1,7 @@
 "use client";
 
+const SKILLSHOT_APP_URL = "https://skillshot.business/";
+
 export default function PortfolioCTA() {
   return (
     <div className="relative w-full py-12 md:py-20 lg:py-24 xl:py-32 bg-[#0B0B0C]">
@@ -34,16 +36,14 @@ export default function PortfolioCTA() {
           >
             Build Your AI Product with Exilence
           </button>
-          <button
-            onClick={() => {
-              if (typeof window !== "undefined") {
-                window.location.href = "/contact";
-              }
-            }}
+          <a
+            href={SKILLSHOT_APP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             className="w-full sm:w-auto px-4 py-2 md:px-6 md:py-3 bg-white/10 text-white rounded-xl font-semibold border border-white/20 hover:bg-white/20 transition-colors"
           >
-            Start Your Project
-          </button>
+            Visit Site
+          </a>
         </div>
       </div>
     </div>

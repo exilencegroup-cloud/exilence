@@ -1,5 +1,7 @@
 "use client";
 
+const SKILLSHOT_APP_URL = "https://skillshot.business/";
+
 const Icons = {
   Tool: ({ className }: { className?: string }) => (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={className}>
@@ -134,19 +136,14 @@ export default function PortfolioPoster() {
               >
                 Build Your AI System
               </button>
-              <button
-                onClick={() => {
-                  if (typeof window !== "undefined") {
-                    const scrollSection = document.getElementById("portfolio-scroll-section");
-                    if (scrollSection) {
-                      scrollSection.scrollIntoView({ behavior: "smooth" });
-                    }
-                  }
-                }}
+              <a
+                href={SKILLSHOT_APP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="w-full sm:w-auto px-4 py-2 md:px-6 md:py-3 bg-white/10 text-white rounded-xl font-semibold border border-white/20 hover:bg-white/20 transition-colors"
               >
-                View Demo
-              </button>
+                Visit Site
+              </a>
             </div>
           </div>
 
