@@ -201,9 +201,6 @@ export async function scheduleMeeting(
   } catch (error) {
     console.error('Failed to schedule meeting:', error);
     return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
-      success: false,
-      error: error instanceof Error ? error.message : 'Unknown error',
-    };
   }
 }
 
@@ -289,28 +286,6 @@ export async function bookMeeting(leadId: string, type: MeetingType, scheduledAt
     };
   } catch (error) {
     console.error('Failed to book meeting:', error);
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
-  }
-}
-
-    // Check if meeting type is available for this lead
-    const availableTypes = getAvailableMeetingTypes(lead);
-    if (!availableTypes.includes(type)) {
-      return { success: false, error: 'Meeting type not available for this lead score' };
-    }
-
-    // Database functionality removed - return mock meeting
-    const meeting = {
-      id: 'mock-' + Date.now(),
-      link: 'https://meet.google.com/mock-' + Date.now(),
-    };
-    if (!meeting) {
-      return { success: false, error: 'Failed to schedule meeting' };
-    }
-
-    return { success: true, meeting };
-  } catch (error) {
-    console.error('Book meeting error:', error);
     return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
   }
 }

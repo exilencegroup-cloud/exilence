@@ -36,6 +36,16 @@
     "dist/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    ".next",
+    ".next_*",
+    ".netlify",
+    ".tmp-*",
+    ".worktrees",
+    "coverage",
+    "dist",
+    "build",
+    "exilence-services-live-fix",
+    "test-db-direct.ts"
   ]
 }
