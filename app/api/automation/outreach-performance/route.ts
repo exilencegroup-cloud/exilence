@@ -9,6 +9,7 @@ import { addSecurityHeaders, requireAutomationAuth } from '../../../lib/security
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
+export const maxDuration = 60;
 
 const OUTREACH_PERFORMANCE_AGENT = 'outreach_performance_learning_agent';
 const DEFAULT_LOOKBACK_DAYS = 14;
@@ -42,6 +43,8 @@ export async function POST(request: NextRequest) {
 }
 
 async function handleOutreachPerformance(request: NextRequest, options: PerformanceRequestOptions) {
+  let startedTaskId: string | undefined;
+
   try {
     const window = resolveWindow(options);
     const [events, sentEmails] = await Promise.all([
@@ -67,15 +70,11 @@ async function handleOutreachPerformance(request: NextRequest, options: Performa
     ];
     const summaries = summarizeVariantPerformance(outcomes);
     const snapshotDate = istDateKey(window.until);
-    const snapshots = await Promise.all(
-      summaries.map((summary) => db.outreachPerformanceSnapshots.create(toSnapshot(summary, snapshotDate)))
-    );
-
     const task = await db.agentTasks.create({
       agent_name: OUTREACH_PERFORMANCE_AGENT,
       entity_type: 'outreach_performance_snapshot',
       entity_id: `outreach-performance-${snapshotDate}`,
-      status: summaries.length > 0 ? 'completed' : 'needs_review',
+      status: 'running',
       input: {
         since: window.since.toISOString(),
         until: window.until.toISOString(),
@@ -83,6 +82,26 @@ async function handleOutreachPerformance(request: NextRequest, options: Performa
         sent_emails: sentEmails.length,
       },
       output: {
+        phase: 'snapshotting',
+        snapshot_date: snapshotDate,
+        variants: summaries.length,
+      },
+      confidence: 0.5,
+      quality_score: 0.5,
+      quality_flags: ['outreach_performance_snapshot_started'],
+      manager_decision: 'outreach_performance_snapshot_running',
+      requires_human_approval: false,
+      started_at: new Date().toISOString(),
+    });
+    startedTaskId = task.id;
+    const snapshots = await Promise.all(
+      summaries.map((summary) => db.outreachPerformanceSnapshots.create(toSnapshot(summary, snapshotDate)))
+    );
+
+    const completedTask = await db.agentTasks.update(task.id, {
+      status: summaries.length > 0 ? 'completed' : 'needs_review',
+      output: {
+        phase: 'completed',
         snapshot_date: snapshotDate,
         summaries,
         snapshots: snapshots.length,
@@ -109,13 +128,35 @@ async function handleOutreachPerformance(request: NextRequest, options: Performa
       variants: summaries.length,
       summaries,
       snapshots,
-      task_id: task.id,
+      task_id: completedTask?.id || task.id,
     });
   } catch (error) {
+    const message = error instanceof Error ? error.message : 'Outreach performance learning failed';
+    if (startedTaskId) {
+      try {
+        await db.agentTasks.update(startedTaskId, {
+          status: 'failed',
+          error: message,
+          output: {
+            phase: 'failed',
+            error: message,
+          },
+          confidence: 0.2,
+          quality_score: 0.2,
+          quality_flags: ['outreach_performance_snapshot_failed'],
+          manager_decision: 'outreach_performance_snapshot_failed',
+          requires_human_approval: true,
+          completed_at: new Date().toISOString(),
+        });
+      } catch (updateError) {
+        console.error('Failed to mark outreach performance task failed:', updateError);
+      }
+    }
+
     return json({
       success: false,
       endpoint: '/api/automation/outreach-performance',
-      error: error instanceof Error ? error.message : 'Outreach performance learning failed',
+      error: message,
     }, 500);
   }
 }
@@ -188,7 +229,6 @@ function toSnapshot(summary: VariantPerformanceSummary, snapshotDate: string) {
   return {
     snapshot_date: snapshotDate,
     segment_key: summary.variantKey,
-    variant_id: summary.variantKey === 'unknown' ? undefined : summary.variantKey,
     agent_name: OUTREACH_PERFORMANCE_AGENT,
     sent: summary.sent,
     delivered: summary.delivered,

@@ -4,6 +4,7 @@ import { addSecurityHeaders, requireAutomationAuth } from '../../../../lib/secur
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
+export const maxDuration = 60;
 
 interface AutoSendRequestOptions {
   runId?: string;

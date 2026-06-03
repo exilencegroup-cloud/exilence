@@ -39,6 +39,7 @@ for (const cron of [
 for (const source of [salesCron, leadDiscovery, autoSender, performance]) {
   assert.match(source, /requireAutomationAuth\(request\)/);
   assert.match(source, /export const runtime\s*=\s*'nodejs'/);
+  assert.match(source, /export const maxDuration\s*=\s*60/);
   assert.match(source, /export async function GET/);
 }
 
@@ -49,3 +50,11 @@ assert.match(leadDiscovery, /auto_send/);
 assert.match(autoSender, /runBusinessOpportunityAutoSend/);
 assert.match(performance, /summarizeVariantPerformance/);
 assert.match(performance, /outreachPerformanceSnapshots\.create/);
+assert.doesNotMatch(performance, /variant_id:/);
+assert.match(performance, /outreach_performance_snapshot_failed/);
+assert.ok(
+  performance.indexOf('db.agentTasks.create') !== -1 &&
+    performance.indexOf('outreachPerformanceSnapshots.create') !== -1 &&
+    performance.indexOf('db.agentTasks.create') < performance.indexOf('outreachPerformanceSnapshots.create'),
+  'outreach performance route should create its agent task before writing snapshots'
+);

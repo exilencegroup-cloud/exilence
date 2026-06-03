@@ -5,6 +5,7 @@ import { addSecurityHeaders, requireAutomationAuth } from '../../../lib/security
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
+export const maxDuration = 60;
 
 interface LeadDiscoveryRequestOptions {
   auto_send?: boolean;
