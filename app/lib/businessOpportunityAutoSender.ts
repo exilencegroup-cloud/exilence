@@ -31,6 +31,40 @@ const PERSONAL_EMAIL_DOMAINS = new Set([
   'yahoo.com',
   'ymail.com',
 ]);
+const BUSINESS_INQUIRY_EMAIL_LOCAL_PARTS = new Set([
+  'admin',
+  'bookings',
+  'business',
+  'contact',
+  'customerservice',
+  'enquiries',
+  'hello',
+  'info',
+  'inquiries',
+  'inquiry',
+  'office',
+  'partnerships',
+  'sales',
+  'service',
+  'support',
+  'team',
+]);
+const BLOCKED_OUTBOUND_EMAIL_LOCAL_PARTS = new Set([
+  'career',
+  'careers',
+  'cv',
+  'hr',
+  'hiring',
+  'job',
+  'jobs',
+  'press',
+  'privacy',
+  'recruiting',
+  'recruitment',
+  'resume',
+  'resumes',
+  'talent',
+]);
 
 const CONTACTED_OUTBOUND_STATUSES = new Set([
   'sent',
@@ -625,6 +659,10 @@ function inspectTask(
     return { ...base, reason: 'personal_email_domain' };
   }
 
+  if (!isBusinessInquiryMailbox(email)) {
+    return { ...base, reason: 'non_business_inquiry_mailbox' };
+  }
+
   if (opportunity.safety_flags.length > 0) {
     return { ...base, reason: 'safety_flags' };
   }
@@ -751,6 +789,12 @@ function getEmailDomain(email: string) {
 
 function isValidEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function isBusinessInquiryMailbox(email: string) {
+  const localPart = email.split('@')[0]?.toLowerCase().replace(/[^a-z]/g, '') || '';
+  if (!localPart || BLOCKED_OUTBOUND_EMAIL_LOCAL_PARTS.has(localPart)) return false;
+  return BUSINESS_INQUIRY_EMAIL_LOCAL_PARTS.has(localPart);
 }
 
 function getDeliveryAttemptAgeMinutes(startedAt: unknown, nowDate: Date) {

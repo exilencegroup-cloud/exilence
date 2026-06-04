@@ -22,6 +22,8 @@ const MAX_OPENAI_DAILY_SEARCH_LIMIT = 5;
 const OPENAI_DISCOVERY_BATCH_SIZE = 5;
 const MAX_OPENAI_DISCOVERY_BATCHES = 1;
 const DEFAULT_OPENAI_DISCOVERY_TIMEOUT_MS = 35_000;
+const OPENAI_DISCOVERY_CANDIDATE_MULTIPLIER = 3;
+const OPENAI_CONTACT_PAGE_FETCH_TIMEOUT_MS = 6_000;
 const DEFAULT_OPENAI_MARKETS = ['United States', 'United Kingdom', 'Canada', 'Australia', 'India'];
 const PERSONAL_EMAIL_DOMAINS = new Set([
   'aol.com',
@@ -38,6 +40,40 @@ const PERSONAL_EMAIL_DOMAINS = new Set([
   'protonmail.com',
   'yahoo.com',
   'ymail.com',
+]);
+const GENERIC_BUSINESS_EMAIL_LOCAL_PARTS = new Set([
+  'admin',
+  'bookings',
+  'business',
+  'contact',
+  'customerservice',
+  'enquiries',
+  'hello',
+  'info',
+  'inquiries',
+  'inquiry',
+  'office',
+  'partnerships',
+  'sales',
+  'service',
+  'support',
+  'team',
+]);
+const BLOCKED_DISCOVERY_EMAIL_LOCAL_PARTS = new Set([
+  'career',
+  'careers',
+  'cv',
+  'hr',
+  'hiring',
+  'job',
+  'jobs',
+  'press',
+  'privacy',
+  'recruiting',
+  'recruitment',
+  'resume',
+  'resumes',
+  'talent',
 ]);
 
 export interface ScheduledLeadDiscoveryResult {
@@ -420,10 +456,12 @@ async function loadOpenAiWebSearchBatchRows(input: {
   batch: OpenAiDiscoveryBatch;
   rowInput: { runId: string; runDate: string };
 }) {
-  const maxOutputTokens = Math.max(3000, Math.min(7000, input.batch.limit * 550));
+  const candidateLimit = openAiCandidateLimit(input.batch.limit);
+  const maxOutputTokens = Math.max(3500, Math.min(7000, candidateLimit * 450));
   const prompt = buildOpenAiLeadDiscoveryPrompt({
     runDate: input.runDate,
     limit: input.batch.limit,
+    candidateLimit,
     markets: input.markets,
     batch: input.batch,
   });
@@ -465,10 +503,21 @@ async function loadOpenAiWebSearchBatchRows(input: {
 function buildOpenAiLeadDiscoveryPrompt(input: {
   runDate: string;
   limit: number;
+  candidateLimit: number;
   markets: string[];
   batch: OpenAiDiscoveryBatch;
 }) {
   const preset = input.batch.preset;
+  const fallbackCampaigns = rotateOpenAiCampaignTargets(input.runDate)
+    .slice(0, 5)
+    .map((candidate) => ({
+      id: candidate.id,
+      industry: candidate.industry,
+      audience: candidate.audience,
+      offer: candidate.offer,
+      pain_points: candidate.painPoints,
+      search_terms: candidate.defaultSearchTerms,
+    }));
   const campaignBrief = {
     id: preset.id,
     industry: preset.industry,
@@ -481,21 +530,23 @@ function buildOpenAiLeadDiscoveryPrompt(input: {
 
   return [
     'You are Exilence lead discovery research for a live outbound automation.',
-    `Find ${input.limit} current companies for this focused campaign batch.`,
+    `Find at least ${input.candidateLimit} current candidate companies; the system will keep up to ${input.limit} rows after independent public email verification.`,
     `Run date: ${input.runDate}.`,
     `Target markets: ${input.markets.join(', ')}.`,
-    `Campaign targets: ${JSON.stringify(campaignBrief)}.`,
+    `Primary campaign target: ${JSON.stringify(campaignBrief)}.`,
+    `High-yield fallback campaign targets, if the primary campaign has weak public email coverage: ${JSON.stringify(fallbackCampaigns)}.`,
     '',
     'Rules:',
-    '- Use web search and public company/contact pages only.',
-    '- Prefer companies with a published generic business email such as info@, hello@, contact@, sales@, support@, team@, office@, or partnerships@.',
+    '- Use web search to find public company websites and public contact pages only.',
+    '- Prioritize contact pages that are likely to publish a generic business email such as info@, hello@, contact@, sales@, support@, team@, office@, enquiries@, or partnerships@.',
+    '- If a generic business email is visible on the public source page, include it. If not visible, leave publicly_listed_business_email blank but still include the best contact page URL so the verifier can inspect it.',
     '- The email domain should match the website domain. If it does not, leave publicly_listed_business_email blank.',
     '- Prefer SMB and mid-market businesses that are reachable buyers; avoid very large enterprise brands unless a public business inquiry mailbox is clearly listed.',
     '- Use the campaign offer and pain points to write a practical, business-specific fit_rationale and suggested_exilence_offer_angle.',
     '- Never guess an email. Leave publicly_listed_business_email blank when no public business email is visible.',
     '- Do not include personal inbox providers, private addresses, or scraped-only contacts.',
-    '- source_url must be the public page that supports the company/contact context.',
-    '- public_contact_route should be a contact page URL, website URL, or LinkedIn/company profile URL.',
+    '- source_url must be the public page that supports the company/contact context; prefer the contact page over a homepage.',
+    '- public_contact_route should be a contact page URL when available, otherwise the website URL.',
     '- confidence_score should be 75 or higher only when website/contact route and business email are both public-source supported.',
     '- risk_notes should be empty for normal public business sources; include a concise risk only for concrete issues.',
     '',
@@ -521,6 +572,10 @@ function buildOpenAiLeadDiscoveryPrompt(input: {
       ],
     }),
   ].join('\n');
+}
+
+function openAiCandidateLimit(targetLimit: number) {
+  return Math.max(targetLimit, Math.min(15, targetLimit * OPENAI_DISCOVERY_CANDIDATE_MULTIPLIER));
 }
 
 function buildOpenAiDiscoveryBatches(input: {
@@ -593,26 +648,25 @@ function clampScoreValue(value: unknown) {
   return Math.min(Math.max(Math.round(parsed), 0), 100);
 }
 
-function validateOpenAiLeadDiscoveryRows(
+async function validateOpenAiLeadDiscoveryRows(
   rows: unknown,
   input: { runId: string; runDate: string }
-): Partial<LeadDiscoveryRow>[] {
+): Promise<Partial<LeadDiscoveryRow>[]> {
   if (!Array.isArray(rows)) return [];
 
-  return rows
-    .map((row) => mapOpenAiLeadDiscoveryRow(row, input))
-    .filter((row) => Boolean(
-      row.company_name &&
-      row.website &&
-      row.source_url &&
-      row.public_contact_route &&
-      row.publicly_listed_business_email
-    ))
-    .filter((row) => {
-      const matches = emailDomainMatchesWebsite(row);
-      if (!matches) row.risk_notes = appendRiskNote(row.risk_notes, 'email_domain_mismatch');
-      return matches;
-    });
+  const accepted: Partial<LeadDiscoveryRow>[] = [];
+
+  for (const rawRow of rows) {
+    const row = mapOpenAiLeadDiscoveryRow(rawRow, input);
+    if (!row.company_name || !row.website || !row.source_url || !row.public_contact_route) continue;
+
+    const verified = await verifyOpenAiLeadDiscoveryEmail(row);
+    if (!verified.publicly_listed_business_email || !emailDomainMatchesWebsite(verified)) continue;
+
+    accepted.push(verified);
+  }
+
+  return accepted;
 }
 
 function mapOpenAiLeadDiscoveryRow(
@@ -647,6 +701,107 @@ function mapOpenAiLeadDiscoveryRow(
     recommended_campaign: text(value.recommended_campaign || value.recommendedCampaign) || 'openai_web_search',
     status: text(value.status) || 'discovered',
   };
+}
+
+async function verifyOpenAiLeadDiscoveryEmail(row: Partial<LeadDiscoveryRow>): Promise<Partial<LeadDiscoveryRow>> {
+  if (
+    row.publicly_listed_business_email &&
+    emailDomainMatchesWebsite(row) &&
+    isGenericBusinessEmail(row.publicly_listed_business_email)
+  ) {
+    return {
+      ...row,
+      confidence_score: Math.max(clampScoreValue(row.confidence_score), 78),
+      risk_notes: sanitizeOpenAiRiskNotes(row.risk_notes),
+    };
+  }
+
+  const verified = await findPublicGenericBusinessEmail(row);
+  if (!verified) return row;
+
+  return {
+    ...row,
+    source_url: verified.sourceUrl || row.source_url,
+    public_contact_route: verified.sourceUrl || row.public_contact_route,
+    publicly_listed_business_email: verified.email,
+    confidence_score: Math.max(clampScoreValue(row.confidence_score), 78),
+    risk_notes: '',
+  };
+}
+
+async function findPublicGenericBusinessEmail(row: Partial<LeadDiscoveryRow>) {
+  const websiteDomain = domainFromUrl(row.website);
+  if (!websiteDomain) return null;
+
+  const urls = uniqueStrings([
+    row.source_url,
+    row.public_contact_route,
+    row.website,
+  ].map((value) => normalizeUrl(value)));
+
+  for (const url of urls) {
+    const body = await fetchPublicContactPageText(url);
+    if (!body) continue;
+
+    const email = extractBestGenericBusinessEmail(body, websiteDomain);
+    if (email) return { email, sourceUrl: url };
+  }
+
+  return null;
+}
+
+async function fetchPublicContactPageText(url: string) {
+  if (!url) return '';
+
+  try {
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        accept: 'text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.5',
+        'user-agent': 'ExilenceLeadDiscovery/1.0 (+https://exilence.tech)',
+      },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(OPENAI_CONTACT_PAGE_FETCH_TIMEOUT_MS),
+    });
+    if (!response.ok) return '';
+
+    return (await response.text()).slice(0, 350_000);
+  } catch {
+    return '';
+  }
+}
+
+function extractBestGenericBusinessEmail(body: string, websiteDomain: string) {
+  const matches = body.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [];
+  const normalized = uniqueStrings(matches.map((email) => normalizeBusinessEmail(decodeEmailCandidate(email))));
+
+  return normalized.find((email) => {
+    if (!email) return false;
+    if (!isGenericBusinessEmail(email)) return false;
+
+    const candidateDomain = emailDomain(email).toLowerCase();
+    return (
+      candidateDomain === websiteDomain ||
+      candidateDomain.endsWith(`.${websiteDomain}`) ||
+      websiteDomain.endsWith(`.${candidateDomain}`)
+    );
+  }) || '';
+}
+
+function decodeEmailCandidate(value: string) {
+  return value
+    .replace(/^mailto:/i, '')
+    .replace(/%40/gi, '@')
+    .replace(/&#64;/gi, '@')
+    .replace(/&commat;/gi, '@')
+    .replace(/[?].*$/, '')
+    .trim();
+}
+
+function isGenericBusinessEmail(email: string) {
+  const localPart = email.split('@')[0]?.toLowerCase().replace(/[^a-z]/g, '') || '';
+  if (!localPart || BLOCKED_DISCOVERY_EMAIL_LOCAL_PARTS.has(localPart)) return false;
+  return GENERIC_BUSINESS_EMAIL_LOCAL_PARTS.has(localPart);
 }
 
 function normalizeBusinessEmail(value: unknown) {
@@ -712,6 +867,21 @@ function parseCsv(raw: unknown, fallback: string[]) {
     .filter(Boolean);
 
   return values.length ? values : fallback;
+}
+
+function uniqueStrings(values: unknown[]) {
+  const seen = new Set<string>();
+  const result: string[] = [];
+
+  for (const value of values) {
+    const normalized = text(value);
+    const key = normalized.toLowerCase();
+    if (!normalized || seen.has(key)) continue;
+    seen.add(key);
+    result.push(normalized);
+  }
+
+  return result;
 }
 
 function isEnabled(value: unknown) {

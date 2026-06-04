@@ -27,6 +27,7 @@ const autoSender = read('app/api/automation/business-opportunities/send/route.ts
 const performance = read('app/api/automation/outreach-performance/route.ts');
 const scheduledLeadDiscovery = read('app/lib/scheduledLeadDiscovery.ts');
 const businessOpportunityAgent = read('app/lib/businessOpportunityAgent.ts');
+const businessOpportunityAutoSender = read('app/lib/businessOpportunityAutoSender.ts');
 const businessOpportunitySender = read('app/lib/businessOpportunitySender.ts');
 const businessOpportunityQualityGate = read('app/lib/businessOpportunityQualityGate.ts');
 
@@ -66,6 +67,16 @@ assert.match(scheduledLeadDiscovery, /DEFAULT_OPENAI_DAILY_SEARCH_LIMIT\s*=\s*5/
 assert.match(scheduledLeadDiscovery, /MAX_OPENAI_DAILY_SEARCH_LIMIT\s*=\s*5/);
 assert.match(scheduledLeadDiscovery, /MAX_OPENAI_DISCOVERY_BATCHES\s*=\s*1/);
 assert.match(scheduledLeadDiscovery, /AbortSignal\.timeout\(resolveOpenAiDiscoveryTimeoutMs\(\)\)/);
+assert.match(scheduledLeadDiscovery, /OPENAI_DISCOVERY_CANDIDATE_MULTIPLIER\s*=\s*3/);
+assert.match(scheduledLeadDiscovery, /findPublicGenericBusinessEmail/);
+assert.match(scheduledLeadDiscovery, /extractBestGenericBusinessEmail/);
+assert.match(scheduledLeadDiscovery, /isGenericBusinessEmail/);
+assert.match(scheduledLeadDiscovery, /BLOCKED_DISCOVERY_EMAIL_LOCAL_PARTS/);
+assert.match(scheduledLeadDiscovery, /'careers'/);
+assert.match(scheduledLeadDiscovery, /OPENAI_CONTACT_PAGE_FETCH_TIMEOUT_MS\s*=\s*6_000/);
+assert.match(businessOpportunityAutoSender, /isBusinessInquiryMailbox/);
+assert.match(businessOpportunityAutoSender, /non_business_inquiry_mailbox/);
+assert.match(businessOpportunityAutoSender, /BLOCKED_OUTBOUND_EMAIL_LOCAL_PARTS/);
 assert.match(businessOpportunityAgent, /Potential AI solutions I would explore/);
 assert.match(businessOpportunitySender, /cta:\s*ctas\.primary\.label/);
 assert.doesNotMatch(businessOpportunitySender, /cta:\s*`\$\{ctas\.primary\.label\}\s*\|\s*\$\{ctas\.secondary\.label\}`/);
