@@ -17,10 +17,11 @@ const LEAD_DISCOVERY_AGENT = 'lead_discovery_agent';
 const LEAD_DISCOVERY_ENTITY = 'lead_discovery';
 const DEFAULT_SCHEDULED_LIMIT = 25;
 const DEFAULT_OPENAI_LEAD_DISCOVERY_MODEL = 'gpt-4.1-mini';
-const DEFAULT_OPENAI_DAILY_SEARCH_LIMIT = 50;
-const MAX_OPENAI_DAILY_SEARCH_LIMIT = 50;
-const OPENAI_DISCOVERY_BATCH_SIZE = 10;
-const MAX_OPENAI_DISCOVERY_BATCHES = 10;
+const DEFAULT_OPENAI_DAILY_SEARCH_LIMIT = 5;
+const MAX_OPENAI_DAILY_SEARCH_LIMIT = 5;
+const OPENAI_DISCOVERY_BATCH_SIZE = 5;
+const MAX_OPENAI_DISCOVERY_BATCHES = 1;
+const DEFAULT_OPENAI_DISCOVERY_TIMEOUT_MS = 35_000;
 const DEFAULT_OPENAI_MARKETS = ['United States', 'United Kingdom', 'Canada', 'Australia', 'India'];
 const PERSONAL_EMAIL_DOMAINS = new Set([
   'aol.com',
@@ -446,6 +447,7 @@ async function loadOpenAiWebSearchBatchRows(input: {
       max_output_tokens: maxOutputTokens,
     }),
     cache: 'no-store',
+    signal: AbortSignal.timeout(resolveOpenAiDiscoveryTimeoutMs()),
   });
 
   const responseText = await response.text();
@@ -577,6 +579,12 @@ function clampOpenAiDailyLimit(value: unknown) {
   const parsed = Number(value);
   if (!Number.isFinite(parsed) || parsed <= 0) return DEFAULT_OPENAI_DAILY_SEARCH_LIMIT;
   return Math.min(Math.max(Math.floor(parsed), 1), MAX_OPENAI_DAILY_SEARCH_LIMIT);
+}
+
+function resolveOpenAiDiscoveryTimeoutMs() {
+  const parsed = Number(process.env.LEAD_DISCOVERY_OPENAI_REQUEST_TIMEOUT_MS);
+  if (!Number.isFinite(parsed) || parsed <= 0) return DEFAULT_OPENAI_DISCOVERY_TIMEOUT_MS;
+  return Math.min(Math.max(Math.floor(parsed), 10_000), 45_000);
 }
 
 function clampScoreValue(value: unknown) {

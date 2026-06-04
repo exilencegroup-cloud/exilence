@@ -602,7 +602,7 @@ function buildOutreachBody(
     '',
     `The strongest opportunity I would start with is ${primary?.title || recommendedService}.`,
     '',
-    'The strongest opportunities I would explore:',
+    'Potential AI solutions I would explore:',
     ...solutionLines,
     '',
     'Potential benefits:',

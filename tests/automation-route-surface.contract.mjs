@@ -25,6 +25,10 @@ const salesCron = read('app/api/cron/sales-channel/route.ts');
 const leadDiscovery = read('app/api/automation/lead-discovery/route.ts');
 const autoSender = read('app/api/automation/business-opportunities/send/route.ts');
 const performance = read('app/api/automation/outreach-performance/route.ts');
+const scheduledLeadDiscovery = read('app/lib/scheduledLeadDiscovery.ts');
+const businessOpportunityAgent = read('app/lib/businessOpportunityAgent.ts');
+const businessOpportunitySender = read('app/lib/businessOpportunitySender.ts');
+const businessOpportunityQualityGate = read('app/lib/businessOpportunityQualityGate.ts');
 
 for (const cron of [
   { path: '/api/cron/sales-channel', schedule: '15 4 * * *' },
@@ -48,12 +52,24 @@ assert.match(salesCron, /runBusinessOpportunityAutoSend/);
 assert.match(salesCron, /isIstSunday/);
 assert.match(salesCron, /sunday_pause/);
 assert.match(leadDiscovery, /runScheduledLeadDiscoveryImport/);
+assert.match(leadDiscovery, /Array\.isArray\(body\.rows\)/);
+assert.match(leadDiscovery, /normalizeLeadDiscoveryRows/);
+assert.match(leadDiscovery, /createBusinessOpportunityTasks/);
+assert.match(leadDiscovery, /upsertLeadDiscoveryTask/);
 assert.match(leadDiscovery, /auto_send/);
 assert.match(autoSender, /runBusinessOpportunityAutoSend/);
 assert.match(performance, /summarizeVariantPerformance/);
 assert.match(performance, /outreachPerformanceSnapshots\.create/);
 assert.doesNotMatch(performance, /variant_id:/);
 assert.match(performance, /outreach_performance_snapshot_failed/);
+assert.match(scheduledLeadDiscovery, /DEFAULT_OPENAI_DAILY_SEARCH_LIMIT\s*=\s*5/);
+assert.match(scheduledLeadDiscovery, /MAX_OPENAI_DAILY_SEARCH_LIMIT\s*=\s*5/);
+assert.match(scheduledLeadDiscovery, /MAX_OPENAI_DISCOVERY_BATCHES\s*=\s*1/);
+assert.match(scheduledLeadDiscovery, /AbortSignal\.timeout\(resolveOpenAiDiscoveryTimeoutMs\(\)\)/);
+assert.match(businessOpportunityAgent, /Potential AI solutions I would explore/);
+assert.match(businessOpportunitySender, /cta:\s*ctas\.primary\.label/);
+assert.doesNotMatch(businessOpportunitySender, /cta:\s*`\$\{ctas\.primary\.label\}\s*\|\s*\$\{ctas\.secondary\.label\}`/);
+assert.match(businessOpportunityQualityGate, /potential ai solutions/i);
 assert.ok(
   performance.indexOf('db.agentTasks.create') !== -1 &&
     performance.indexOf('outreachPerformanceSnapshots.create') !== -1 &&

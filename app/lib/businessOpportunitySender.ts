@@ -1043,7 +1043,7 @@ export function buildBusinessOpportunityQualityInput(
     proposal_outreach: {
       ...opportunity.proposal_outreach,
       body: renderedEmail.text,
-      cta: `${ctas.primary.label} | ${ctas.secondary.label}`,
+      cta: ctas.primary.label,
     },
   };
 }
