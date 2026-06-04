@@ -3,7 +3,7 @@
   "crons": [
     {
       "path": "/api/cron/sales-channel",
-      "schedule": "15 4 * * 1-6"
+      "schedule": "15 4 * * *"
     },
     {
       "path": "/api/automation/outreach-performance",

@@ -27,7 +27,7 @@ const autoSender = read('app/api/automation/business-opportunities/send/route.ts
 const performance = read('app/api/automation/outreach-performance/route.ts');
 
 for (const cron of [
-  { path: '/api/cron/sales-channel', schedule: '15 4 * * 1-6' },
+  { path: '/api/cron/sales-channel', schedule: '15 4 * * *' },
   { path: '/api/automation/outreach-performance', schedule: '15 5 * * *' },
 ]) {
   assert.ok(
@@ -45,6 +45,8 @@ for (const source of [salesCron, leadDiscovery, autoSender, performance]) {
 
 assert.match(salesCron, /runScheduledLeadDiscoveryImport/);
 assert.match(salesCron, /runBusinessOpportunityAutoSend/);
+assert.match(salesCron, /isIstSunday/);
+assert.match(salesCron, /sunday_pause/);
 assert.match(leadDiscovery, /runScheduledLeadDiscoveryImport/);
 assert.match(leadDiscovery, /auto_send/);
 assert.match(autoSender, /runBusinessOpportunityAutoSend/);

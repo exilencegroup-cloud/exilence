@@ -12,6 +12,17 @@ export async function GET(request: NextRequest) {
   if (!auth.ok) return addSecurityHeaders(auth.error);
 
   try {
+    const requestedAt = new Date();
+    if (isIstSunday(requestedAt)) {
+      return json({
+        success: true,
+        endpoint: '/api/cron/sales-channel',
+        requested_at: requestedAt.toISOString(),
+        skipped: true,
+        reason: 'sunday_pause',
+      });
+    }
+
     const options = readOptionsFromUrl(request);
     const leadDiscovery = await runScheduledLeadDiscoveryImport({
       source: 'vercel_cron_sales_channel',
@@ -62,6 +73,14 @@ function optionalBoolean(value: unknown): boolean | undefined {
   if (['true', '1', 'yes'].includes(value.toLowerCase())) return true;
   if (['false', '0', 'no'].includes(value.toLowerCase())) return false;
   return undefined;
+}
+
+function isIstSunday(date: Date): boolean {
+  const day = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Kolkata',
+    weekday: 'short',
+  }).format(date);
+  return day === 'Sun';
 }
 
 function json(payload: Record<string, unknown>, status = 200) {
