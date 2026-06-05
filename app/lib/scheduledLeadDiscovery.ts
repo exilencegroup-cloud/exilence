@@ -17,12 +17,14 @@ const LEAD_DISCOVERY_AGENT = 'lead_discovery_agent';
 const LEAD_DISCOVERY_ENTITY = 'lead_discovery';
 const DEFAULT_SCHEDULED_LIMIT = 25;
 const DEFAULT_OPENAI_LEAD_DISCOVERY_MODEL = 'gpt-4.1-mini';
-const DEFAULT_OPENAI_DAILY_SEARCH_LIMIT = 5;
-const MAX_OPENAI_DAILY_SEARCH_LIMIT = 5;
-const OPENAI_DISCOVERY_BATCH_SIZE = 5;
-const MAX_OPENAI_DISCOVERY_BATCHES = 1;
+const DEFAULT_OPENAI_DAILY_SEARCH_LIMIT = 25;
+const MAX_OPENAI_DAILY_SEARCH_LIMIT = 50;
+const OPENAI_DISCOVERY_BATCH_SIZE = 10;
+const MAX_OPENAI_DISCOVERY_BATCHES = 5;
 const DEFAULT_OPENAI_DISCOVERY_TIMEOUT_MS = 35_000;
-const OPENAI_DISCOVERY_CANDIDATE_MULTIPLIER = 3;
+const OPENAI_DISCOVERY_CANDIDATE_MULTIPLIER = 4;
+const MAX_OPENAI_DISCOVERY_CANDIDATES_PER_BATCH = 30;
+const OPENAI_CONTACT_PAGE_VERIFY_CONCURRENCY = 6;
 const OPENAI_CONTACT_PAGE_FETCH_TIMEOUT_MS = 6_000;
 const DEFAULT_OPENAI_MARKETS = ['United States', 'United Kingdom', 'Canada', 'Australia', 'India'];
 const PERSONAL_EMAIL_DOMAINS = new Set([
@@ -411,35 +413,36 @@ async function loadOpenAiWebSearchRows(input: {
   const seen = new Set<string>();
   const errors: string[] = [];
 
-  for (const batch of batches) {
-    if (!(rows.length < limit)) break;
-
-    const batchLimit = Math.min(batch.limit, limit - rows.length);
-    try {
-      const batchRows = await loadOpenAiWebSearchBatchRows({
+  const batchResults = await Promise.allSettled(
+    batches.map((batch) =>
+      loadOpenAiWebSearchBatchRows({
         apiKey: apiKey.trim(),
         model,
         runDate: input.runDate,
         markets,
-        batch: {
-          ...batch,
-          limit: batchLimit,
-        },
+        batch,
         rowInput: input,
-      });
+      })
+    )
+  );
 
-      for (const row of batchRows) {
-        const key = uniqueOpenAiLeadKey(row);
-        if (!key || seen.has(key)) continue;
-
-        seen.add(key);
-        rows.push(row);
-        if (!(rows.length < limit)) break;
-      }
-    } catch (error) {
-      errors.push(`${batch.preset.id}: ${error instanceof Error ? error.message : 'OpenAI batch failed'}`);
+  batchResults.forEach((result, index) => {
+    const batch = batches[index];
+    if (result.status === 'rejected') {
+      errors.push(`${batch?.preset.id || 'unknown'}: ${result.reason instanceof Error ? result.reason.message : 'OpenAI batch failed'}`);
+      return;
     }
-  }
+
+    const batchRows = result.value;
+    for (const row of batchRows) {
+      const key = uniqueOpenAiLeadKey(row);
+      if (!key || seen.has(key)) continue;
+
+      seen.add(key);
+      rows.push(row);
+      if (!(rows.length < limit)) break;
+    }
+  });
 
   if (!rows.length && errors.length) {
     throw new Error(`OpenAI lead discovery failed across all batches: ${errors.join(' | ').slice(0, 700)}`);
@@ -575,7 +578,10 @@ function buildOpenAiLeadDiscoveryPrompt(input: {
 }
 
 function openAiCandidateLimit(targetLimit: number) {
-  return Math.max(targetLimit, Math.min(15, targetLimit * OPENAI_DISCOVERY_CANDIDATE_MULTIPLIER));
+  return Math.max(
+    targetLimit,
+    Math.min(MAX_OPENAI_DISCOVERY_CANDIDATES_PER_BATCH, targetLimit * OPENAI_DISCOVERY_CANDIDATE_MULTIPLIER)
+  );
 }
 
 function buildOpenAiDiscoveryBatches(input: {
@@ -583,12 +589,22 @@ function buildOpenAiDiscoveryBatches(input: {
   targetLimit: number;
 }): OpenAiDiscoveryBatch[] {
   const presets = rotateOpenAiCampaignTargets(input.runDate);
-  const batchCount = Math.min(MAX_OPENAI_DISCOVERY_BATCHES, presets.length);
+  const batchCount = Math.min(
+    MAX_OPENAI_DISCOVERY_BATCHES,
+    presets.length,
+    Math.ceil(input.targetLimit / OPENAI_DISCOVERY_BATCH_SIZE)
+  );
+  let remaining = input.targetLimit;
 
-  return presets.slice(0, batchCount).map((preset) => ({
-    preset,
-    limit: Math.min(OPENAI_DISCOVERY_BATCH_SIZE, input.targetLimit),
-  }));
+  return presets.slice(0, batchCount).map((preset) => {
+    const limit = Math.min(OPENAI_DISCOVERY_BATCH_SIZE, remaining);
+    remaining = Math.max(0, remaining - limit);
+
+    return {
+      preset,
+      limit,
+    };
+  }).filter((batch) => batch.limit > 0);
 }
 
 function rotateOpenAiCampaignTargets(runDate: string) {
@@ -655,18 +671,42 @@ async function validateOpenAiLeadDiscoveryRows(
   if (!Array.isArray(rows)) return [];
 
   const accepted: Partial<LeadDiscoveryRow>[] = [];
+  const mappedRows = rows
+    .map((row) => mapOpenAiLeadDiscoveryRow(row, input))
+    .filter((row) => Boolean(row.company_name && row.website && row.source_url && row.public_contact_route));
+  const verifiedRows = await mapWithConcurrency(
+    mappedRows,
+    OPENAI_CONTACT_PAGE_VERIFY_CONCURRENCY,
+    (row) => verifyOpenAiLeadDiscoveryEmail(row)
+  );
 
-  for (const rawRow of rows) {
-    const row = mapOpenAiLeadDiscoveryRow(rawRow, input);
-    if (!row.company_name || !row.website || !row.source_url || !row.public_contact_route) continue;
-
-    const verified = await verifyOpenAiLeadDiscoveryEmail(row);
+  for (const verified of verifiedRows) {
     if (!verified.publicly_listed_business_email || !emailDomainMatchesWebsite(verified)) continue;
 
     accepted.push(verified);
   }
 
   return accepted;
+}
+
+async function mapWithConcurrency<T, R>(
+  items: T[],
+  concurrency: number,
+  mapper: (item: T, index: number) => Promise<R>
+): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let nextIndex = 0;
+  const workerCount = Math.max(1, Math.min(concurrency, items.length));
+  const workers = Array.from({ length: workerCount }, async () => {
+    while (nextIndex < items.length) {
+      const index = nextIndex;
+      nextIndex += 1;
+      results[index] = await mapper(items[index], index);
+    }
+  });
+
+  await Promise.all(workers);
+  return results;
 }
 
 function mapOpenAiLeadDiscoveryRow(

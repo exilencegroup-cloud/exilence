@@ -13,6 +13,7 @@ function assertFile(file) {
 for (const file of [
   'vercel.json',
   'app/api/cron/sales-channel/route.ts',
+  'app/api/cron/sales-channel-send/route.ts',
   'app/api/automation/lead-discovery/route.ts',
   'app/api/automation/business-opportunities/send/route.ts',
   'app/api/automation/outreach-performance/route.ts',
@@ -22,6 +23,7 @@ for (const file of [
 
 const vercel = JSON.parse(read('vercel.json'));
 const salesCron = read('app/api/cron/sales-channel/route.ts');
+const salesSendCron = read('app/api/cron/sales-channel-send/route.ts');
 const leadDiscovery = read('app/api/automation/lead-discovery/route.ts');
 const autoSender = read('app/api/automation/business-opportunities/send/route.ts');
 const performance = read('app/api/automation/outreach-performance/route.ts');
@@ -33,6 +35,11 @@ const businessOpportunityQualityGate = read('app/lib/businessOpportunityQualityG
 
 for (const cron of [
   { path: '/api/cron/sales-channel', schedule: '15 4 * * *' },
+  { path: '/api/cron/sales-channel-send', schedule: '30 4 * * *' },
+  { path: '/api/cron/sales-channel-send', schedule: '40 4 * * *' },
+  { path: '/api/cron/sales-channel-send', schedule: '50 4 * * *' },
+  { path: '/api/cron/sales-channel-send', schedule: '0 5 * * *' },
+  { path: '/api/cron/sales-channel-send', schedule: '10 5 * * *' },
   { path: '/api/automation/outreach-performance', schedule: '15 5 * * *' },
 ]) {
   assert.ok(
@@ -41,7 +48,7 @@ for (const cron of [
   );
 }
 
-for (const source of [salesCron, leadDiscovery, autoSender, performance]) {
+for (const source of [salesCron, salesSendCron, leadDiscovery, autoSender, performance]) {
   assert.match(source, /requireAutomationAuth\(request\)/);
   assert.match(source, /export const runtime\s*=\s*'nodejs'/);
   assert.match(source, /export const maxDuration\s*=\s*60/);
@@ -49,9 +56,16 @@ for (const source of [salesCron, leadDiscovery, autoSender, performance]) {
 }
 
 assert.match(salesCron, /runScheduledLeadDiscoveryImport/);
-assert.match(salesCron, /runBusinessOpportunityAutoSend/);
 assert.match(salesCron, /isIstSunday/);
 assert.match(salesCron, /sunday_pause/);
+assert.match(salesCron, /sender_runs_in_follow_up_crons/);
+assert.doesNotMatch(salesCron, /runBusinessOpportunityAutoSend/);
+assert.match(salesSendCron, /runBusinessOpportunityAutoSend/);
+assert.match(salesSendCron, /DEFAULT_CRON_SEND_LIMIT\s*=\s*10/);
+assert.match(salesSendCron, /sales-channel-lead-discovery-\$\{istDateKey\(requestedAt\)\}/);
+assert.match(salesSendCron, /vercel_cron_sales_channel_send/);
+assert.match(salesSendCron, /isIstSunday/);
+assert.match(salesSendCron, /sunday_pause/);
 assert.match(leadDiscovery, /runScheduledLeadDiscoveryImport/);
 assert.match(leadDiscovery, /Array\.isArray\(body\.rows\)/);
 assert.match(leadDiscovery, /normalizeLeadDiscoveryRows/);
@@ -63,11 +77,15 @@ assert.match(performance, /summarizeVariantPerformance/);
 assert.match(performance, /outreachPerformanceSnapshots\.create/);
 assert.doesNotMatch(performance, /variant_id:/);
 assert.match(performance, /outreach_performance_snapshot_failed/);
-assert.match(scheduledLeadDiscovery, /DEFAULT_OPENAI_DAILY_SEARCH_LIMIT\s*=\s*5/);
-assert.match(scheduledLeadDiscovery, /MAX_OPENAI_DAILY_SEARCH_LIMIT\s*=\s*5/);
-assert.match(scheduledLeadDiscovery, /MAX_OPENAI_DISCOVERY_BATCHES\s*=\s*1/);
+assert.match(scheduledLeadDiscovery, /DEFAULT_OPENAI_DAILY_SEARCH_LIMIT\s*=\s*25/);
+assert.match(scheduledLeadDiscovery, /MAX_OPENAI_DAILY_SEARCH_LIMIT\s*=\s*50/);
+assert.match(scheduledLeadDiscovery, /OPENAI_DISCOVERY_BATCH_SIZE\s*=\s*10/);
+assert.match(scheduledLeadDiscovery, /MAX_OPENAI_DISCOVERY_BATCHES\s*=\s*5/);
 assert.match(scheduledLeadDiscovery, /AbortSignal\.timeout\(resolveOpenAiDiscoveryTimeoutMs\(\)\)/);
-assert.match(scheduledLeadDiscovery, /OPENAI_DISCOVERY_CANDIDATE_MULTIPLIER\s*=\s*3/);
+assert.match(scheduledLeadDiscovery, /OPENAI_DISCOVERY_CANDIDATE_MULTIPLIER\s*=\s*4/);
+assert.match(scheduledLeadDiscovery, /OPENAI_CONTACT_PAGE_VERIFY_CONCURRENCY\s*=\s*6/);
+assert.match(scheduledLeadDiscovery, /Promise\.allSettled/);
+assert.match(scheduledLeadDiscovery, /mapWithConcurrency/);
 assert.match(scheduledLeadDiscovery, /findPublicGenericBusinessEmail/);
 assert.match(scheduledLeadDiscovery, /extractBestGenericBusinessEmail/);
 assert.match(scheduledLeadDiscovery, /isGenericBusinessEmail/);
@@ -75,6 +93,7 @@ assert.match(scheduledLeadDiscovery, /BLOCKED_DISCOVERY_EMAIL_LOCAL_PARTS/);
 assert.match(scheduledLeadDiscovery, /'careers'/);
 assert.match(scheduledLeadDiscovery, /OPENAI_CONTACT_PAGE_FETCH_TIMEOUT_MS\s*=\s*6_000/);
 assert.match(businessOpportunityAutoSender, /isBusinessInquiryMailbox/);
+assert.match(businessOpportunityAutoSender, /DEFAULT_BATCH_SEND_LIMIT\s*=\s*10/);
 assert.match(businessOpportunityAutoSender, /non_business_inquiry_mailbox/);
 assert.match(businessOpportunityAutoSender, /BLOCKED_OUTBOUND_EMAIL_LOCAL_PARTS/);
 assert.match(businessOpportunityAgent, /Potential AI solutions I would explore/);
