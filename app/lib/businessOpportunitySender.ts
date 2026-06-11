@@ -5,7 +5,7 @@ import { sendEmail as sendViaEmailService } from './emailService';
 import { sendEmail as sendViaResend } from './resendService';
 import type { BusinessOpportunity } from './businessOpportunityAgent';
 import { evaluateBusinessOpportunitySendQuality } from './businessOpportunityQualityGate';
-import { appBaseUrl, buildBrandedEmail, escapeHtml, type BrandedEmailCta, type BrandedEmailOutput } from './brandSystem';
+import { BRAND, appBaseUrl, buildBrandedEmail, escapeHtml, type BrandedEmailCta, type BrandedEmailOutput } from './brandSystem';
 import { composeFollowUpResponse } from './followUpResponseComposer';
 import { isCoreOutboundOnlyMode } from './salesAutomationMode';
 import {
@@ -1066,7 +1066,7 @@ function strategyCallBookingUrl() {
     process.env.NEXT_PUBLIC_CALENDLY_URL ||
     process.env.CALENDLY_URL
   );
-  return configured || `${appBaseUrl().replace(/\/$/, '')}/meet`;
+  return configured || BRAND.calendlyUrl;
 }
 
 function buildExploreServiceCta(opportunity: BusinessOpportunity): BrandedEmailCta {
@@ -1093,32 +1093,32 @@ const SERVICE_EXPLORE_CTA_RULES = [
   {
     matches: ['sales', 'support', 'agent', 'appointment', 'qualification', 'crm'],
     label: 'Explore AI Sales Agents',
-    path: '/services/ai-sales-support-operations-agents',
+    path: '/services/revenue-acceleration',
   },
   {
     matches: ['growth', 'marketing', 'revenue', 'campaign', 'conversion', 'retention'],
     label: 'Explore Growth Systems',
-    path: '/services/ai-marketing-revenue-growth-systems',
+    path: '/services/autonomous-growth-systems',
   },
   {
     matches: ['automation', 'workflow', 'operations', 'process', 'manual work'],
     label: 'Explore AI Automation',
-    path: '/services/ai-automation-workflow-systems',
+    path: '/services/autonomous-agent-systems',
   },
   {
     matches: ['analytics', 'decision', 'dashboard', 'reporting', 'forecast'],
     label: 'Explore Decision Systems',
-    path: '/services/ai-analytics-decision-systems',
+    path: '/services/intelligence-decision-systems',
   },
   {
     matches: ['product', 'website', 'app', 'portal', 'ecommerce'],
     label: 'Explore AI Product Builds',
-    path: '/services/ai-product-website-app-development',
+    path: '/services/ai-product-architecture',
   },
   {
     matches: ['strategy', 'roadmap', 'implementation', 'audit'],
     label: 'Explore AI Strategy',
-    path: '/services/ai-strategy-implementation-roadmap',
+    path: '/services',
   },
 ];
 

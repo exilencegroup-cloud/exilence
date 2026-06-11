@@ -32,6 +32,7 @@ const businessOpportunityAgent = read('app/lib/businessOpportunityAgent.ts');
 const businessOpportunityAutoSender = read('app/lib/businessOpportunityAutoSender.ts');
 const businessOpportunitySender = read('app/lib/businessOpportunitySender.ts');
 const businessOpportunityQualityGate = read('app/lib/businessOpportunityQualityGate.ts');
+const brandSystem = read('app/lib/brandSystem.ts');
 
 for (const cron of [
   { path: '/api/cron/sales-channel', schedule: '15 4 * * *' },
@@ -99,6 +100,22 @@ assert.match(businessOpportunityAutoSender, /BLOCKED_OUTBOUND_EMAIL_LOCAL_PARTS/
 assert.match(businessOpportunityAgent, /Potential AI solutions I would explore/);
 assert.match(businessOpportunitySender, /cta:\s*ctas\.primary\.label/);
 assert.doesNotMatch(businessOpportunitySender, /cta:\s*`\$\{ctas\.primary\.label\}\s*\|\s*\$\{ctas\.secondary\.label\}`/);
+assert.match(businessOpportunitySender, /BRAND\.calendlyUrl/);
+assert.doesNotMatch(businessOpportunitySender, /ai-sales-support-operations-agents/);
+assert.doesNotMatch(businessOpportunitySender, /ai-marketing-revenue-growth-systems/);
+assert.doesNotMatch(businessOpportunitySender, /ai-automation-workflow-systems/);
+assert.doesNotMatch(businessOpportunitySender, /ai-analytics-decision-systems/);
+assert.doesNotMatch(businessOpportunitySender, /ai-product-website-app-development/);
+assert.doesNotMatch(businessOpportunitySender, /ai-strategy-implementation-roadmap/);
+assert.match(businessOpportunitySender, /\/services\/revenue-acceleration/);
+assert.match(businessOpportunitySender, /\/services\/autonomous-growth-systems/);
+assert.match(businessOpportunitySender, /\/services\/autonomous-agent-systems/);
+assert.match(businessOpportunitySender, /\/services\/intelligence-decision-systems/);
+assert.match(businessOpportunitySender, /\/services\/ai-product-architecture/);
+assert.match(brandSystem, /calendlyUrl:\s*'https:\/\/calendly\.com\/exilence\/30min'/);
+assert.match(brandSystem, /return BRAND\.website/);
+assert.match(brandSystem, /KNOWN_PUBLIC_WEBSITE_PATHS/);
+assert.match(brandSystem, /mailto:\$\{BRAND\.contactEmail\}/);
 assert.match(businessOpportunityQualityGate, /potential ai solutions/i);
 assert.ok(
   performance.indexOf('db.agentTasks.create') !== -1 &&

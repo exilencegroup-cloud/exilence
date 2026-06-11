@@ -4,6 +4,7 @@ export const BRAND = {
   tagline: 'AI-First Development Company',
   promise: 'Engineering growth machines',
   contactEmail: 'exilencegroup@gmail.com',
+  calendlyUrl: 'https://calendly.com/exilence/30min',
   phone: '+91 9313020476',
   website: 'https://exilence.tech',
   logoPath: '/logo.png',
@@ -69,11 +70,7 @@ export interface DiscordApprovalEmbedInput {
 }
 
 export function appBaseUrl() {
-  return (
-    normalizeAppBaseUrl(process.env.NEXT_PUBLIC_APP_URL) ||
-    normalizeAppBaseUrl(process.env.NEXT_PUBLIC_BASE_URL) ||
-    BRAND.website
-  );
+  return BRAND.website;
 }
 
 export function logoUrl() {
@@ -109,10 +106,34 @@ function safeEmailLinkUrl(value: string) {
   try {
     const url = new URL(candidate);
     if (isUnsafeEmailHost(url.hostname.toLowerCase())) return BRAND.website;
+    if (url.hostname.toLowerCase() === new URL(BRAND.website).hostname && !isKnownPublicWebsitePath(url.pathname)) {
+      return BRAND.website;
+    }
     return url.href;
   } catch {
     return BRAND.website;
   }
+}
+
+const KNOWN_PUBLIC_WEBSITE_PATHS = new Set([
+  '/',
+  '/about',
+  '/contact',
+  '/industries',
+  '/services',
+  '/services/ai-brand-digital-experience',
+  '/services/ai-product-architecture',
+  '/services/autonomous-agent-systems',
+  '/services/autonomous-growth-systems',
+  '/services/intelligence-decision-systems',
+  '/services/revenue-acceleration',
+  '/work',
+  '/case-study',
+]);
+
+function isKnownPublicWebsitePath(pathname: string) {
+  const normalized = `/${String(pathname || '/').replace(/^\/+|\/+$/g, '')}`;
+  return KNOWN_PUBLIC_WEBSITE_PATHS.has(normalized === '/.' ? '/' : normalized);
 }
 
 function safeEmailButtonLabel(value: string) {
@@ -443,7 +464,8 @@ export function buildBrandedEmail(input: BrandedEmailInput): BrandedEmailOutput 
           ${secondaryCtaHtml}
           <div class="signature">
             <strong>The Exilence Team</strong><br />
-            ${BRAND.promise}
+            ${BRAND.promise}<br />
+            <a href="mailto:${BRAND.contactEmail}">${BRAND.contactEmail}</a>
           </div>
         </section>
         <footer class="footer">

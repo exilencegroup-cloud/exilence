@@ -523,7 +523,7 @@ export function buildMeetingFollowUpEmail(
   outcome: Extract<MeetingAutomationOutcome, 'follow_up' | 'needs_info' | 'no_show'>,
   nextSteps?: string
 ) {
-  const bookingUrl = process.env.NEXT_PUBLIC_CALENDLY_URL || 'https://calendly.com/exilence';
+  const bookingUrl = process.env.NEXT_PUBLIC_CALENDLY_URL || 'https://calendly.com/exilence/30min';
 
   if (outcome === 'no_show') {
     return buildBrandedFollowUpEmail({
@@ -564,7 +564,7 @@ export function buildMeetingFollowUpEmail(
 }
 
 export function buildMeetingLinkFollowUpEmail(lead: Lead) {
-  const bookingUrl = process.env.NEXT_PUBLIC_CALENDLY_URL || 'https://calendly.com/exilence';
+  const bookingUrl = process.env.NEXT_PUBLIC_CALENDLY_URL || 'https://calendly.com/exilence/30min';
 
   return buildBrandedFollowUpEmail({
     subject: `Book your Exilence AI strategy call`,
