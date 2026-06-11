@@ -205,7 +205,7 @@ export function getCustomerJourneyEmailTemplate(lead: any, journeyStage: 'awaren
             </div>
             
             <div style="text-align: center;">
-                <a href="https://exilence.tech/meet" class="cta">Schedule Free Consultation</a>
+                <a href="https://calendly.com/exilence/30min" class="cta">Schedule Free Consultation</a>
             </div>
             
             <p style="color: #A1A1AA; font-size: 14px; margin-top: 20px; line-height: 1.6;">Would you like to see how our AI solutions can specifically transform your ${businessType} operations?</p>
@@ -230,7 +230,7 @@ ${businessInsights.challenges.map(challenge => `- ${challenge}`).join('\n')}
 Expected Benefits:
 ${businessInsights.benefits.map(benefit => `- ${benefit}`).join('\n')}
 
-Schedule Free Consultation: https://exilence.tech/meet
+Schedule Free Consultation: https://calendly.com/exilence/30min
 
 Would you like to see how our AI solutions can specifically transform your ${businessType} operations?
 
@@ -400,7 +400,7 @@ https://exilence.tech`
             </div>
             
             <div style="text-align: center;">
-                <a href="https://exilence.tech/meet" class="cta">Review Full Proposal</a>
+                <a href="https://calendly.com/exilence/30min" class="cta">Book a Strategy Call</a>
             </div>
             
             <p style="color: #A1A1AA; font-size: 14px; margin-top: 20px; line-height: 1.6;">Are you ready to move forward with transforming your ${businessType} operations?</p>
@@ -427,7 +427,7 @@ Investment & Timeline:
 - Timeline: 8-12 weeks delivery
 - ROI: Expected within 6-9 months
 
-Review Full Proposal: https://exilence.tech/meet
+Book a Strategy Call: https://calendly.com/exilence/30min
 
 Are you ready to move forward with transforming your ${businessType} operations?
 
@@ -587,7 +587,7 @@ https://exilence.tech`
             </div>
             
             <div style="text-align: center;">
-                <a href="https://exilence.tech/meet" class="cta">Start Implementation</a>
+                <a href="https://calendly.com/exilence/30min" class="cta">Book a Strategy Call</a>
             </div>
             
             <p style="color: #A1A1AA; font-size: 14px; margin-top: 20px; line-height: 1.6;">I am available to address any final questions before we begin this transformative journey together.</p>
@@ -611,7 +611,7 @@ ${businessInsights.benefits.map(benefit => `- ${benefit}`).join('\n')}
 
 Our AI solution will transform your ${businessType} operations within 8-12 weeks.
 
-Start Implementation: https://exilence.tech/meet
+Book a Strategy Call: https://calendly.com/exilence/30min
 
 I am available to address any final questions before we begin this transformative journey together.
 
@@ -964,7 +964,7 @@ https://exilence.tech`
             </div>
             
             <div style="text-align: center;">
-                <a href="https://exilence.tech/meet" class="cta">Schedule Growth Strategy</a>
+                <a href="https://calendly.com/exilence/30min" class="cta">Schedule Growth Strategy</a>
             </div>
             
             <p style="color: #A1A1AA; font-size: 14px; margin-top: 20px; line-height: 1.6;">What additional value would you like to unlock with your AI solution?</p>
@@ -994,7 +994,7 @@ Next Steps for Growth:
 - Team training and adoption
 - Continuous improvement planning
 
-Schedule Growth Strategy: https://exilence.tech/meet
+Schedule Growth Strategy: https://calendly.com/exilence/30min
 
 What additional value would you like to unlock with your AI solution?
 

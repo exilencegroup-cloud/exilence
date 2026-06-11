@@ -3,6 +3,7 @@ import { db } from '../../../../lib/database';
 import { notifyQuoteViewed } from '../../../../lib/discordBotService';
 import { sendEmail } from '../../../../lib/emailService';
 import { addSecurityHeaders, createErrorResponse } from '../../../../lib/security';
+import { appBaseUrl } from '../../../../lib/brandSystem';
 
 export async function POST(
   request: NextRequest,
@@ -48,7 +49,7 @@ export async function POST(
       // Email notification to admin
       const lead = await db.leads.getById(quote.lead_id);
       if (lead) {
-        const quoteUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'https://exilence.vercel.app'}/quote/${quoteId}`;
+        const quoteUrl = `${appBaseUrl().replace(/\/$/, '')}/quote/${quoteId}`;
         sendEmail({
           to: 'exilencegroup@gmail.com',
           subject: `👁️ Proposal Viewed - ${lead.name}`,

@@ -649,7 +649,7 @@ export function buildQuoteExpiryReminderEmail(lead: Lead, quote: Quote) {
 
 export function buildContractSigningFollowUpEmail(lead: Lead, contract: Contract) {
   const signingUrl = contract.signing_url ||
-    `${appBaseUrl().replace(/\/$/, '')}/contracts/${contract.id}/sign`;
+    `${appBaseUrl().replace(/\/$/, '')}/contact`;
 
   return buildBrandedFollowUpEmail({
     subject: `Reminder: your Exilence agreement is ready to sign`,
@@ -660,7 +660,7 @@ export function buildContractSigningFollowUpEmail(lead: Lead, contract: Contract
       <p>Once it is signed, we can start onboarding and move into implementation.</p>
       <p>If you need anything changed before signing, reply here and I will help.</p>
     `,
-    cta: { label: 'Review and sign your agreement', url: signingUrl },
+    cta: { label: 'Contact Exilence about your agreement', url: signingUrl },
   });
 }
 

@@ -74,7 +74,7 @@ export async function POST(
             </p>
             
             <p>
-              <a href="${process.env.NEXT_PUBLIC_APP_URL || 'https://exilence.vercel.app'}/admin/leads?id=${lead.id}" 
+              <a href="https://exilence.tech/admin/leads?id=${lead.id}"
                  style="background: #000; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; margin-top: 10px;">
                 View Lead Profile
               </a>

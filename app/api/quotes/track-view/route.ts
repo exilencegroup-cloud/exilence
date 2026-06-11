@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '../../../lib/database';
 import { notifyQuoteViewed } from '../../../lib/discordBotService';
 import { sendEmail } from '../../../lib/emailService';
+import { appBaseUrl } from '../../../lib/brandSystem';
 
 export async function POST(request: NextRequest) {
   try {
@@ -53,7 +54,7 @@ export async function POST(request: NextRequest) {
       try {
         const lead = await db.leads.getById(leadId);
         if (lead) {
-          const quoteUrl = `${process.env.NEXT_PUBLIC_BASE_URL || 'https://exilence.tech'}/quotes/${quoteId}`;
+          const quoteUrl = `${appBaseUrl().replace(/\/$/, '')}/quote/${quoteId}`;
           
           await sendEmail({
             to: lead.email,

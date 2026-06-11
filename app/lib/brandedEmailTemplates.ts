@@ -24,7 +24,7 @@ export function getBrandedWelcomeEmailTemplate(lead: any): EmailTemplateResult {
     `,
     cta: {
       label: 'Schedule strategy call',
-      url: 'https://exilence.tech/meet',
+      url: 'https://calendly.com/exilence/30min',
     },
   });
 
@@ -51,7 +51,7 @@ export function getBrandedQualificationEmailTemplate(lead: any): EmailTemplateRe
     `,
     cta: {
       label: 'Schedule strategy call',
-      url: 'https://exilence.tech/meet',
+      url: 'https://calendly.com/exilence/30min',
     },
   });
 
@@ -89,7 +89,7 @@ export function getBrandedProposalEmailTemplate(lead: any): EmailTemplateResult 
     `,
     cta: {
       label: 'Review proposal',
-      url: 'https://exilence.tech/meet',
+      url: 'https://calendly.com/exilence/30min',
     },
   });
 

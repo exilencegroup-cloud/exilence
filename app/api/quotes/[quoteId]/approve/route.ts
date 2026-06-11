@@ -4,6 +4,7 @@ import { generateQuotePDF } from '../../../../lib/quoteService';
 import { sendEmail } from '../../../../lib/emailService';
 import { notifyQuoteSent } from '../../../../lib/discordBotService';
 import { requireAuth, addSecurityHeaders, createErrorResponse } from '../../../../lib/security';
+import { appBaseUrl } from '../../../../lib/brandSystem';
 
 export async function POST(
   request: NextRequest,
@@ -62,7 +63,7 @@ export async function POST(
 
     // 9. Send email to lead (non-blocking)
     try {
-      const quoteUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'https://exilence.vercel.app'}/quote/${quoteId}`;
+      const quoteUrl = `${appBaseUrl().replace(/\/$/, '')}/quote/${quoteId}`;
       const emailBody = `
         <h2>Your Exilence AI Proposal is Ready</h2>
         <p>Hi ${lead.name},</p>

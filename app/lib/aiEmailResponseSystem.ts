@@ -683,7 +683,7 @@ export class AIEmailResponseSystem {
     }
 
     nextSteps += '**Schedule Options:**\n';
-    nextSteps += '- Click here to book a call: https://exilence.tech/meet\n';
+    nextSteps += '- Click here to book a call: https://calendly.com/exilence/30min\n';
     nextSteps += '- Reply to this email with your preferred time\n';
     nextSteps += '- Call us directly: +1-555-EXILENCE\n\n';
 
@@ -912,7 +912,7 @@ export class AIEmailResponseSystem {
             </div>
             
             <div style="text-align: center;">
-                <a href="https://exilence.tech/meet" class="cta">Schedule Follow-up Call</a>
+                <a href="https://calendly.com/exilence/30min" class="cta">Schedule Follow-up Call</a>
             </div>
             
             <p>${responseBody.nextSteps}</p>

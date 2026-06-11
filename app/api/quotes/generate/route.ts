@@ -5,6 +5,7 @@ import { notifyQuoteSent } from '../../../lib/discordBotService';
 import { sendEmail } from '../../../lib/emailService';
 import { requireAuth, checkRateLimit, validateInput, addSecurityHeaders, createErrorResponse, verifyOwnership } from '../../../lib/security';
 import { QuoteGenerateSchema } from '../../../lib/validation';
+import { appBaseUrl } from '../../../lib/brandSystem';
 
 export async function POST(request: NextRequest) {
   try {
@@ -106,7 +107,7 @@ export async function POST(request: NextRequest) {
 
     // 11. Send email to lead with quote
     try {
-      const quoteUrl = `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/quotes/${quote.id}`;
+      const quoteUrl = `${appBaseUrl().replace(/\/$/, '')}/quote/${quote.id}`;
       
       await sendEmail({
         to: lead.email,

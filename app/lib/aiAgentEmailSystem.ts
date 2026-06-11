@@ -5,7 +5,7 @@
 
 import { aiEmailIntelligence } from './aiEmailIntelligence';
 import { sendEmail } from './brevoService';
-import { appBaseUrl, buildBrandedEmail, escapeHtml } from './brandSystem';
+import { BRAND, buildBrandedEmail, escapeHtml } from './brandSystem';
 
 interface AIAgentIdentity {
   agentName: string;
@@ -297,7 +297,7 @@ While I provide the AI-driven analysis, EXILENCE's human experts ensure perfect 
 - Ongoing AI learning and improvement
 
 **Schedule Your Strategy Call:**
-https://exilence.tech/meet
+https://calendly.com/exilence/30min
 
 Or simply reply to this email, and I'll coordinate with the EXILENCE team to find the perfect time for your consultation.`;
   }
@@ -564,7 +564,7 @@ https://exilence.tech | exilencegroup@gmail.com`;
       `,
       cta: {
         label: 'Schedule AI Strategy Call',
-        url: `${appBaseUrl().replace(/\/$/, '')}/meet`,
+        url: BRAND.calendlyUrl,
       },
       footerNote: 'You are receiving this because you requested or triggered an Exilence AI business analysis.',
     }).html;

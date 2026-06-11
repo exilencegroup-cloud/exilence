@@ -150,7 +150,7 @@ export function getCleanWelcomeEmailTemplate(lead: any): { subject: string; html
             </div>
             
             <div style="text-align: center;">
-                <a href="https://exilence.tech/meet" class="cta">Schedule Strategy Call</a>
+                <a href="https://calendly.com/exilence/30min" class="cta">Schedule Strategy Call</a>
             </div>
             
             <p style="color: #A1A1AA; font-size: 14px; margin-top: 20px; line-height: 1.6;">Do you have any questions about our AI services or how we can help transform your business with intelligent automation?</p>
@@ -181,7 +181,7 @@ Proven Results:
 - 40-60% operational cost reduction
 - 2-3x faster execution and delivery
 
-Schedule Strategy Call: https://exilence.tech/meet
+Schedule Strategy Call: https://calendly.com/exilence/30min
 
 Do you have any questions about our AI services or how we can help transform your business with intelligent automation?
 
@@ -347,7 +347,7 @@ export function getCleanQualificationEmailTemplate(lead: any): { subject: string
             <p>Based on your inquiry, I'm pleased to inform you that your project meets our qualification criteria for AI development services.</p>
             
             <div style="text-align: center;">
-                <a href="https://exilence.tech/meet" class="cta">Schedule Strategy Call</a>
+                <a href="https://calendly.com/exilence/30min" class="cta">Schedule Strategy Call</a>
             </div>
             
             <p style="color: #A1A1AA; font-size: 14px; margin-top: 20px; line-height: 1.6;">Ready to move forward with your AI project?</p>
@@ -371,7 +371,7 @@ QUALIFIED LEAD
 
 Based on your inquiry, I'm pleased to inform you that your project meets our qualification criteria for AI development services.
 
-Schedule Strategy Call: https://exilence.tech/meet
+Schedule Strategy Call: https://calendly.com/exilence/30min
 
 Ready to move forward with your AI project?
 
@@ -536,7 +536,7 @@ export function getCleanProposalEmailTemplate(lead: any): { subject: string; htm
             </div>
             
             <div style="text-align: center;">
-                <a href="https://exilence.tech/meet" class="cta">Accept Proposal & Start Project</a>
+                <a href="https://calendly.com/exilence/30min" class="cta">Book a Strategy Call</a>
             </div>
             
             <p style="color: #A1A1AA; font-size: 14px; margin-top: 20px; line-height: 1.6;">Ready to transform your business with AI?</p>
@@ -558,7 +558,7 @@ Following our strategy call and analysis, I'm pleased to present your proposal.
 Investment: Starting from $15,000
 Custom AI solution tailored to your business needs
 
-Accept Proposal & Start Project: https://exilence.tech/meet
+Book a Strategy Call: https://calendly.com/exilence/30min
 
 Ready to transform your business with AI?
 
@@ -725,7 +725,7 @@ export function getCleanFollowUpEmailTemplate(lead: any): { subject: string; htm
             </div>
             
             <div style="text-align: center;">
-                <a href="https://exilence.tech/meet" class="cta">Schedule Follow-up Call</a>
+                <a href="https://calendly.com/exilence/30min" class="cta">Schedule Follow-up Call</a>
             </div>
             
             <p style="color: #A1A1AA; font-size: 14px; margin-top: 20px; line-height: 1.6;">Are you ready to explore how we can achieve similar results for your business?</p>
@@ -751,7 +751,7 @@ Recent Success Stories:
 - 3x faster decision-making processes
 - 40% increase in customer satisfaction
 
-Schedule Follow-up Call: https://exilence.tech/meet
+Schedule Follow-up Call: https://calendly.com/exilence/30min
 
 Are you ready to explore how we can achieve similar results for your business?
 
@@ -925,7 +925,7 @@ export function getCleanNurtureEmailTemplate(lead: any): { subject: string; html
             </div>
             
             <div style="text-align: center;">
-                <a href="https://exilence.tech/meet" class="cta">Discuss AI Strategy</a>
+                <a href="https://calendly.com/exilence/30min" class="cta">Discuss AI Strategy</a>
             </div>
             
             <p style="color: #A1A1AA; font-size: 14px; margin-top: 20px; line-height: 1.6;">Do you have any questions about our AI services or how we can help transform your business with intelligent automation?</p>
@@ -953,7 +953,7 @@ The most successful AI implementations begin with targeted solutions that delive
 ROI Focus: Measure What Matters
 Track metrics that directly impact your bottom line: cost reduction, revenue increase, time savings, and customer satisfaction.
 
-Discuss AI Strategy: https://exilence.tech/meet
+Discuss AI Strategy: https://calendly.com/exilence/30min
 
 Do you have any questions about our AI services or how we can help transform your business with intelligent automation?
 

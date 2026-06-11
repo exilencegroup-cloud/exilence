@@ -601,7 +601,7 @@ export async function runInboundReadinessTestAgent(
 
   await recordStep(steps, 'contract_delivery_email', async () => {
     if (!lead || !contract) throw new Error('Contract generation did not create a contract.');
-    const signingUrl = `${appBaseUrl().replace(/\/$/, '')}/contracts/${contract.id}/sign?test_run_id=${testRunId}`;
+    const signingUrl = `${appBaseUrl().replace(/\/$/, '')}/contact?test_run_id=${testRunId}`;
     const email = buildContractSigningEmail({ ...contract, signing_url: signingUrl }, lead);
     contract = await db.contracts.update(contract.id, {
       status: 'sent',

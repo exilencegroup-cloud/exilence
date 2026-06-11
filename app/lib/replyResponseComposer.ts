@@ -1,4 +1,4 @@
-import { appBaseUrl, buildBrandedEmail, escapeHtml } from './brandSystem';
+import { BRAND, buildBrandedEmail, escapeHtml } from './brandSystem';
 import type { BrandedEmailCta } from './brandSystem';
 import type { EmailReplyAnalysis, EmailReplyClassification } from './emailReplyClassification';
 
@@ -84,7 +84,7 @@ function buildSubject(outreachSubject: string) {
 function bookingCta(): BrandedEmailCta {
   return {
     label: 'Book a strategy call',
-    url: process.env.NEXT_PUBLIC_CALENDLY_URL || `${appBaseUrl().replace(/\/$/, '')}/contact`,
+    url: process.env.NEXT_PUBLIC_CALENDLY_URL || BRAND.calendlyUrl,
   };
 }
 

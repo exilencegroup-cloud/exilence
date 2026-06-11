@@ -21,7 +21,7 @@ export function getSimplifiedWelcomeEmailTemplate(lead: any): { subject: string;
           <p style="color: #A1A1AA; font-size: 16px; margin-bottom: 20px;">Thank you for your interest in our AI solutions.</p>
           <p style="color: #A1A1AA; font-size: 16px; margin-bottom: 20px;">We specialize in developing custom AI systems for businesses.</p>
           <div style="text-align: center; margin: 30px 0;">
-            <a href="https://exilence.tech/meet" style="background-color: #FFFFFF; color: #0B0B0C; text-decoration: none; padding: 15px 30px; border-radius: 5px; font-weight: bold; display: inline-block;">Schedule Consultation</a>
+            <a href="https://calendly.com/exilence/30min" style="background-color: #FFFFFF; color: #0B0B0C; text-decoration: none; padding: 15px 30px; border-radius: 5px; font-weight: bold; display: inline-block;">Schedule Consultation</a>
           </div>
           <p style="color: #A1A1AA; font-size: 16px; margin-top: 20px;">Best regards,<br>The EXILENCE Team</p>
           <p style="color: #666666; font-size: 12px; margin-top: 20px;">EXILENCE AI Solutions | <a href="https://exilence.tech" style="color: #A1A1AA;">exilence.tech</a></p>
@@ -38,7 +38,7 @@ export function getSimplifiedWelcomeEmailTemplate(lead: any): { subject: string;
       
       We specialize in developing custom AI systems for businesses.
       
-      Schedule your consultation: https://exilence.tech/meet
+      Schedule your consultation: https://calendly.com/exilence/30min
       
       Best regards,
       The EXILENCE Team
@@ -76,7 +76,7 @@ export function getSimplifiedQualificationEmailTemplate(lead: any): { subject: s
             <li>Success criteria definition</li>
           </ul>
           <div style="text-align: center; margin: 30px 0;">
-            <a href="https://exilence.tech/meet" style="background-color: #FFFFFF; color: #0B0B0C; text-decoration: none; padding: 15px 30px; border-radius: 5px; font-weight: bold; display: inline-block;">Schedule Strategy Call</a>
+            <a href="https://calendly.com/exilence/30min" style="background-color: #FFFFFF; color: #0B0B0C; text-decoration: none; padding: 15px 30px; border-radius: 5px; font-weight: bold; display: inline-block;">Schedule Strategy Call</a>
           </div>
           <p style="color: #A1A1AA; font-size: 16px; margin-top: 20px;">Best regards,<br>The EXILENCE Team</p>
           <p style="color: #666666; font-size: 12px; margin-top: 20px;">EXILENCE AI Solutions | <a href="https://exilence.tech" style="color: #A1A1AA;">exilence.tech</a></p>
@@ -99,7 +99,7 @@ export function getSimplifiedQualificationEmailTemplate(lead: any): { subject: s
       - Solution architecture review
       - Success criteria definition
       
-      Schedule your strategy call: https://exilence.tech/meet
+      Schedule your strategy call: https://calendly.com/exilence/30min
       
       Best regards,
       The EXILENCE Team
@@ -131,7 +131,7 @@ export function getSimplifiedProposalEmailTemplate(lead: any): { subject: string
           </div>
           <p style="color: #A1A1AA; font-size: 16px; margin-bottom: 20px;">Ready to transform your business with AI?</p>
           <div style="text-align: center; margin: 30px 0;">
-            <a href="https://exilence.tech/meet" style="background-color: #FFFFFF; color: #0B0B0C; text-decoration: none; padding: 15px 30px; border-radius: 5px; font-weight: bold; display: inline-block;">Accept Proposal</a>
+            <a href="https://calendly.com/exilence/30min" style="background-color: #FFFFFF; color: #0B0B0C; text-decoration: none; padding: 15px 30px; border-radius: 5px; font-weight: bold; display: inline-block;">Book a strategy call</a>
           </div>
           <p style="color: #A1A1AA; font-size: 16px; margin-top: 20px;">Best regards,<br>The EXILENCE Team</p>
           <p style="color: #666666; font-size: 12px; margin-top: 20px;">EXILENCE AI Solutions | <a href="https://exilence.tech" style="color: #A1A1AA;">exilence.tech</a></p>
@@ -150,7 +150,7 @@ export function getSimplifiedProposalEmailTemplate(lead: any): { subject: string
       
       Ready to transform your business with AI?
       
-      Accept proposal: https://exilence.tech/meet
+      Book a strategy call: https://calendly.com/exilence/30min
       
       Best regards,
       The EXILENCE Team
@@ -184,7 +184,7 @@ export function getSimplifiedFollowUpEmailTemplate(lead: any): { subject: string
             <li>3x faster decision making</li>
           </ul>
           <div style="text-align: center; margin: 30px 0;">
-            <a href="https://exilence.tech/meet" style="background-color: #FFFFFF; color: #0B0B0C; text-decoration: none; padding: 15px 30px; border-radius: 5px; font-weight: bold; display: inline-block;">Schedule Follow-up</a>
+            <a href="https://calendly.com/exilence/30min" style="background-color: #FFFFFF; color: #0B0B0C; text-decoration: none; padding: 15px 30px; border-radius: 5px; font-weight: bold; display: inline-block;">Schedule Follow-up</a>
           </div>
           <p style="color: #A1A1AA; font-size: 16px; margin-top: 20px;">Best regards,<br>The EXILENCE Team</p>
           <p style="color: #666666; font-size: 12px; margin-top: 20px;">EXILENCE AI Solutions | <a href="https://exilence.tech" style="color: #A1A1AA;">exilence.tech</a></p>
@@ -204,7 +204,7 @@ export function getSimplifiedFollowUpEmailTemplate(lead: any): { subject: string
       - 60% operational cost reduction
       - 3x faster decision making
       
-      Schedule follow-up: https://exilence.tech/meet
+      Schedule follow-up: https://calendly.com/exilence/30min
       
       Best regards,
       The EXILENCE Team
@@ -243,7 +243,7 @@ export function getSimplifiedNurtureEmailTemplate(lead: any): { subject: string;
           </div>
           
           <div style="text-align: center; margin: 30px 0;">
-            <a href="https://exilence.tech/meet" style="background-color: #FFFFFF; color: #0B0B0C; text-decoration: none; padding: 15px 30px; border-radius: 5px; font-weight: bold; display: inline-block;">Discuss AI Strategy</a>
+            <a href="https://calendly.com/exilence/30min" style="background-color: #FFFFFF; color: #0B0B0C; text-decoration: none; padding: 15px 30px; border-radius: 5px; font-weight: bold; display: inline-block;">Discuss AI Strategy</a>
           </div>
           
           <p style="color: #A1A1AA; font-size: 16px; margin-top: 20px;">Best regards,<br>The EXILENCE Team</p>
@@ -265,7 +265,7 @@ export function getSimplifiedNurtureEmailTemplate(lead: any): { subject: string;
       Success Strategy:
       Start with targeted solutions, scale based on results
       
-      Discuss AI strategy: https://exilence.tech/meet
+      Discuss AI strategy: https://calendly.com/exilence/30min
       
       Best regards,
       The EXILENCE Team

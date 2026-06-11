@@ -302,7 +302,7 @@ function getFollowUpEmailTemplate(lead: any): { subject: string; html: string; t
             
             <p>I'm here to address any questions or concerns you might have. Your success is our priority.</p>
             
-            <a href="https://exilence.tech/meet" class="cta">Schedule Follow-up Call</a>
+            <a href="https://calendly.com/exilence/30min" class="cta">Schedule Follow-up Call</a>
             <p>Looking forward to hearing from you!</p>
           </div>
           <div class="footer">
@@ -346,7 +346,7 @@ function getFollowUpEmailTemplate(lead: any): { subject: string; html: string; t
       
       Looking forward to hearing from you!
       
-      Schedule here: https://exilence.tech/meet
+      Schedule here: https://calendly.com/exilence/30min
       
       Best regards,
       AI Consultant
@@ -440,7 +440,7 @@ function getNurtureEmailTemplate(lead: any): { subject: string; html: string; te
               <li>Common challenges and solutions</li>
             </ul>
             
-            <a href="https://exilence.tech/meet" class="cta">Schedule Free Consultation</a>
+            <a href="https://calendly.com/exilence/30min" class="cta">Schedule Free Consultation</a>
             <p>Would you be interested in scheduling a brief call to explore how AI could transform your business?</p>
           </div>
           <div class="footer">
@@ -495,7 +495,7 @@ function getNurtureEmailTemplate(lead: any): { subject: string; html: string; te
       
       Would you be interested in scheduling a brief call to explore how AI could transform your business?
       
-      Schedule here: https://exilence.tech/meet
+      Schedule here: https://calendly.com/exilence/30min
       
       Best regards,
       AI Consultant

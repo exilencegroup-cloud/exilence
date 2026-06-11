@@ -485,7 +485,7 @@ export class AIEmailIntelligence {
       cta += `What would be the best next step to move forward with transforming your ${businessType} operations?\n\n`;
     }
 
-    cta += `**Schedule a consultation:** https://exilence.tech/meet\n`;
+    cta += `**Schedule a consultation:** https://calendly.com/exilence/30min\n`;
     cta += `**Reply to this email** with your preferred time, or\n`;
     cta += `**Call us directly**: +1-555-EXILENCE\n\n`;
 
@@ -852,7 +852,7 @@ export class AIEmailIntelligence {
             </div>
             
             <div style="text-align: center;">
-                <a href="https://exilence.tech/meet" class="cta">Schedule Strategy Call</a>
+                <a href="https://calendly.com/exilence/30min" class="cta">Schedule Strategy Call</a>
             </div>
             
             <p>${emailBody.callToAction}</p>

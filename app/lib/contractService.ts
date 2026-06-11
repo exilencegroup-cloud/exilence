@@ -15,7 +15,7 @@ function appBaseUrl() {
 }
 
 function signingUrlFor(contractId: string) {
-  return `${appBaseUrl()}/contracts/${contractId}/sign`;
+  return `${appBaseUrl()}/contact`;
 }
 
 function documentUrlFor(contractId: string) {
@@ -48,14 +48,14 @@ type PendingContractOnboardingSummary = {
 function injectSigningLink(body: string, signingUrl: string) {
   const replacedBody = body.replace(
     /<a href="[^"]+">Review the agreement packet<\/a>/i,
-    `<a href="${signingUrl}">Review and sign your agreement</a>`
+    `<a href="${signingUrl}">Contact Exilence about your agreement</a>`
   );
 
   if (replacedBody.includes(signingUrl)) {
     return replacedBody;
   }
 
-  const signingParagraph = `<p><a href="${signingUrl}">Review and sign your agreement</a></p>`;
+  const signingParagraph = `<p><a href="${signingUrl}">Contact Exilence about your agreement</a></p>`;
   const closingMarker = '<p>Best,<br>Exile<br>Exilence</p>';
 
   if (replacedBody.includes(closingMarker)) {
@@ -91,7 +91,7 @@ function buildContractSigningSendEmail(input: {
     recipientName: input.leadName,
     bodyHtml: bodyWithSigningLink,
     cta: {
-      label: 'Review and sign agreement',
+      label: 'Contact Exilence about your agreement',
       url: input.signingUrl,
     },
     footerNote: 'This agreement is sent only after internal Exilence approval.',

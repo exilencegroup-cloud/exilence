@@ -5,6 +5,7 @@ import { generateQuote } from '../../../lib/quoteService';
 import { sendEmail } from '../../../lib/emailService';
 import { requireAuth, checkRateLimit, validateInput, addSecurityHeaders, createErrorResponse, verifyOwnership } from '../../../lib/security';
 import { MeetingCompleteSchema } from '../../../lib/validation';
+import { appBaseUrl } from '../../../lib/brandSystem';
 
 export async function POST(request: NextRequest) {
   try {
@@ -157,7 +158,7 @@ export async function POST(request: NextRequest) {
           });
 
           // Notify admin for approval - Email
-          const adminReviewUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'https://exilence.vercel.app'}/admin/quotes/pending`;
+          const adminReviewUrl = `${appBaseUrl().replace(/\/$/, '')}/admin/quotes/pending`;
           sendEmail({
             to: 'exilencegroup@gmail.com',
             subject: `📝 New Proposal Pending Approval - ${lead.name}`,

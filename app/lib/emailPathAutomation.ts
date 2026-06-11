@@ -6,7 +6,7 @@
 import { getCustomerJourneyEmailTemplate } from './customerJourneyTemplates';
 import { analyzeBusinessContext, getEmailPath } from './customerJourneyTemplates';
 import { sendEmail } from './brevoService';
-import { appBaseUrl, buildBrandedEmail, escapeHtml, stripHtmlToText } from './brandSystem';
+import { BRAND, buildBrandedEmail, escapeHtml, stripHtmlToText } from './brandSystem';
 
 interface CustomerBehavior {
   emailOpens: number;
@@ -239,7 +239,7 @@ export class EmailPathAutomation {
         bodyHtml: renderJourneyBody(textContent),
         cta: {
           label: 'Book Strategy Call',
-          url: `${appBaseUrl().replace(/\/$/, '')}/meet`,
+          url: BRAND.calendlyUrl,
         },
         footerNote: 'You are receiving this because you started a conversation with Exilence.',
       });
