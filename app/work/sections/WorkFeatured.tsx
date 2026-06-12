@@ -161,6 +161,7 @@ export default function WorkFeatured() {
                       src={study.image}
                       alt={`${study.title} - ${study.description} Result: ${study.result} ${study.resultLabel} in ${study.region}`}
                       fill
+                      sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
                       className="object-cover transition-transform duration-700 group-hover:scale-110"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0C] via-[#0B0B0C]/20 to-transparent" />

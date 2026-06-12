@@ -4,6 +4,8 @@ import { Suspense, lazy } from 'react';
 import FloatingNav from './components/FloatingNav';
 import ScrollToTop from './components/ScrollToTop';
 import PageDurationTracker from './components/PageDurationTracker';
+import AITeamIntro from './components/AITeamIntro';
+import WebsiteLoader from './components/WebsiteLoader';
 import { AIConsultantProvider } from './context/AIConsultantContext';
 import { usePathname } from 'next/navigation';
 
@@ -15,14 +17,23 @@ const SpeedInsights = lazy(() => import('@vercel/speed-insights/next').then(mod 
 export default function Template({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isAdminPage = pathname?.startsWith('/admin') || pathname?.startsWith('/login');
+  const isStandalonePage = pathname?.startsWith('/visiting-card');
+  const isHomePage = pathname === '/';
+  const showGlobalChrome = !isAdminPage && !isStandalonePage;
 
   return (
     <AIConsultantProvider>
-      {!isAdminPage && <PageDurationTracker />}
-      {!isAdminPage && <ScrollToTop />}
-      {!isAdminPage && <FloatingNav />}
+      <WebsiteLoader
+        key={isHomePage ? 'home-loader' : 'site-loader'}
+        enabled={showGlobalChrome}
+        oncePerSession={!isHomePage}
+      />
+      {showGlobalChrome && <AITeamIntro />}
+      {showGlobalChrome && <PageDurationTracker />}
+      {showGlobalChrome && <ScrollToTop />}
+      {showGlobalChrome && <FloatingNav />}
       {children}
-      {!isAdminPage && (
+      {showGlobalChrome && (
         <Suspense fallback={null}>
           <AIConsultantChat />
         </Suspense>

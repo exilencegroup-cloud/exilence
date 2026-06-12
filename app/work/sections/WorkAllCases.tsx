@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, useMemo } from "react";
+import type { KeyboardEvent } from "react";
+import { useRouter } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight } from "lucide-react";
@@ -48,15 +50,10 @@ const serviceUrlMap: Record<string, string> = {
 };
 
 export default function WorkAllCases({ activeFilter, onFilterChange }: WorkAllCasesProps) {
+  const router = useRouter();
   const sectionRef = useRef<HTMLElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const [aiGeneratedCases, setAiGeneratedCases] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  // Use static data since getAllCaseStudies was removed
-  useEffect(() => {
-    setLoading(false);
-  }, []);
 
   // Convert AI case studies to work data format and assign to appropriate categories
   const aiWorkCases = useMemo(() => {
@@ -102,13 +99,8 @@ export default function WorkAllCases({ activeFilter, onFilterChange }: WorkAllCa
     });
   }, [aiGeneratedCases]);
 
-  // Combine static and AI case studies
-  const allCases = useMemo(() => {
-    return [...workAllCasesData.caseStudies, ...aiWorkCases];
-  }, [aiWorkCases]);
-
   const filteredCases = useMemo(() => {
-    const allCases = [...workAllCasesData.caseStudies, ...aiGeneratedCases];
+    const allCases = [...workAllCasesData.caseStudies, ...aiWorkCases];
     
     if (activeFilter === 'all') {
       return allCases;
@@ -119,7 +111,14 @@ export default function WorkAllCases({ activeFilter, onFilterChange }: WorkAllCa
       const searchMatch = study.title.toLowerCase().includes(activeFilter.toLowerCase());
       return categoryMatch && searchMatch;
     });
-  }, [activeFilter, workAllCasesData, aiGeneratedCases]);
+  }, [activeFilter, aiWorkCases]);
+
+  const handleCardKeyDown = (event: KeyboardEvent<HTMLElement>, url: string) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      router.push(url);
+    }
+  };
 
   useEffect(() => {
     if (!gridRef.current) return;
@@ -182,16 +181,17 @@ export default function WorkAllCases({ activeFilter, onFilterChange }: WorkAllCa
           {filteredCases.map((study: any) => {
             const colorClass = colorMap[study.categoryValue] || "text-white bg-white/10";
             
-            // Check if it's an AI case study by checking if id starts with 'ai-'
-            const isAiCaseStudy = typeof study.id === 'string' && study.id.startsWith('ai-');
-            const caseStudyUrl = isAiCaseStudy 
-              ? `/case-study/${study.slug}`
-              : `/case-study/${study.slug}`;
+            const studyId = Number(study.id);
+            const caseStudySlug = study.slug ?? (Number.isFinite(studyId) ? caseStudiesData[studyId]?.slug : undefined);
+            const caseStudyUrl = caseStudySlug ? `/case-study/${caseStudySlug}` : "/case-study";
             return (
-              <a
+              <article
                 key={`${activeFilter}-${study.id}`}
-                href={caseStudyUrl}
-                className="case-card group bg-white/[0.03] border border-white/10 rounded-xl p-6 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-500 cursor-pointer block"
+                role="link"
+                tabIndex={0}
+                onClick={() => router.push(caseStudyUrl)}
+                onKeyDown={(event) => handleCardKeyDown(event, caseStudyUrl)}
+                className="case-card group bg-white/[0.03] border border-white/10 rounded-xl p-6 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-500 cursor-pointer"
               >
                 {/* Category & Result */}
                 <div className="flex items-center justify-between mb-4">
@@ -214,10 +214,14 @@ export default function WorkAllCases({ activeFilter, onFilterChange }: WorkAllCa
                 <p className="text-[#D4D4D8] text-sm mb-4">{study.description}</p>
 
                 <div className="flex items-center gap-4">
-                  <span className="flex items-center gap-2 text-sm font-medium text-white/50 group-hover:text-white transition-colors">
+                  <a
+                    href={caseStudyUrl}
+                    className="flex items-center gap-2 text-sm font-medium text-white/50 group-hover:text-white transition-colors"
+                    onClick={(event) => event.stopPropagation()}
+                  >
                     View Case Study
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                  </span>
+                  </a>
                   {serviceUrlMap[study.categoryValue] && (
                     <a
                       href={serviceUrlMap[study.categoryValue]}
@@ -229,7 +233,7 @@ export default function WorkAllCases({ activeFilter, onFilterChange }: WorkAllCa
                     </a>
                   )}
                 </div>
-              </a>
+              </article>
             );
           })}
         </div>

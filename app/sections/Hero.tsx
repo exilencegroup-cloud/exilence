@@ -17,6 +17,13 @@ const cards = [
   { icon: Rocket, title: "AI Growth Systems", gradient: "from-rose-500/20 to-red-600/20" },
 ];
 
+function getOrbitRadius() {
+  if (typeof window === "undefined") return 170;
+  if (window.innerWidth >= 1536) return 260;
+  if (window.innerWidth >= 1280) return 220;
+  return 170;
+}
+
 export default function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -37,9 +44,8 @@ export default function Hero() {
         opacity: 1,
         y: 0,
       });
-      // Responsive initial positioning
-      const isXLargeInitial = typeof window !== 'undefined' && window.innerWidth >= 1280;
-      const initialRadius = isXLargeInitial ? 260 : 200;
+      // Keep the orbit inside the viewport on compact laptop widths.
+      const initialRadius = getOrbitRadius();
 
       gsap.set(cardsRef.current, (el: HTMLDivElement | null) => {
         if (!el) return;
@@ -75,9 +81,7 @@ export default function Hero() {
     
     const ctx = gsap.context(() => {
       const total = cards.length;
-      // Responsive orbit radius based on screen width
-      const isXLarge = window.innerWidth >= 1280;
-      const radius = isXLarge ? 260 : 200; // 260px for xl screens, 200px for lg
+      const radius = getOrbitRadius();
       const angleStep = 360 / total;
 
       // Set initial positions for all cards
@@ -231,10 +235,10 @@ export default function Hero() {
           {/* TEXT LAYER - Aligned with menu, behind orbit cards */}
           <div
             ref={contentRef}
-            className="relative lg:absolute lg:left-8 xl:left-[100px] lg:top-1/2 lg:-translate-y-1/2 flex flex-col items-start justify-center pointer-events-none z-10 mb-8 lg:mb-0 lg:mt-16"
+            className="relative lg:absolute lg:left-8 xl:left-[100px] lg:top-1/2 lg:-translate-y-1/2 flex flex-col items-start justify-center pointer-events-none z-10 mb-8 lg:mb-0 lg:mt-16 lg:max-w-[34rem] xl:max-w-[42rem] 2xl:max-w-[48rem]"
           >
             <div className="inline-flex flex-col items-start text-left">
-              <h1 className="animate-in text-[clamp(1.75rem,6vw,6rem)] font-bold leading-[1.1] tracking-tight">
+              <h1 className="animate-in text-[clamp(1.75rem,5.1vw,5.25rem)] 2xl:text-[clamp(2.5rem,5vw,6rem)] font-bold leading-[1.1] tracking-tight">
                 We Build <span className="text-[#D4D4D8]">Digital</span> Powerhouses
               </h1>
               <p className="animate-in mt-4 lg:mt-6 text-base sm:text-lg lg:text-xl text-[#D4D4D8] leading-relaxed">
@@ -257,7 +261,7 @@ export default function Hero() {
           >
             <div
               ref={containerRef}
-              className="absolute w-[400px] h-[400px] xl:w-[500px] xl:h-[500px] translate-x-[300px] xl:translate-x-[520px]"
+              className="absolute h-[340px] w-[340px] translate-x-[260px] xl:h-[440px] xl:w-[440px] xl:translate-x-[420px] 2xl:h-[500px] 2xl:w-[500px] 2xl:translate-x-[520px]"
             >
               {cards.map((card, i) => {
                 const IconComponent = card.icon;
@@ -265,13 +269,13 @@ export default function Hero() {
                   <div
                     key={i}
                     ref={(el) => { cardsRef.current[i] = el; }}
-                    className="absolute w-[200px] h-[200px] xl:w-[260px] xl:h-[260px] left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-2xl overflow-hidden bg-gradient-to-br bg-[#111111] border border-white/[0.2] shadow-2xl pointer-events-auto flex flex-col items-center justify-center p-4 xl:p-6"
+                    className="absolute left-1/2 top-1/2 flex h-[168px] w-[168px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/[0.2] bg-[#111111] bg-gradient-to-br p-4 shadow-2xl pointer-events-auto xl:h-[220px] xl:w-[220px] xl:p-5 2xl:h-[260px] 2xl:w-[260px] 2xl:p-6"
                     style={{ willChange: "transform, opacity, filter" }}
                   >
-                    <div className={`w-16 h-16 xl:w-20 xl:h-20 rounded-2xl bg-gradient-to-br ${card.gradient} flex items-center justify-center mb-3 xl:mb-4`}>
-                      <IconComponent className="w-8 h-8 xl:w-10 xl:h-10 text-[#D4D4D8]" />
+                    <div className={`mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${card.gradient} xl:h-16 xl:w-16 2xl:mb-4 2xl:h-20 2xl:w-20`}>
+                      <IconComponent className="h-7 w-7 text-[#D4D4D8] xl:h-8 xl:w-8 2xl:h-10 2xl:w-10" />
                     </div>
-                    <span className="text-[#D4D4D8] text-sm xl:text-lg font-semibold text-center leading-tight">{card.title}</span>
+                    <span className="text-center text-[13px] font-semibold leading-tight text-[#D4D4D8] xl:text-base 2xl:text-lg">{card.title}</span>
                   </div>
                 );
               })}

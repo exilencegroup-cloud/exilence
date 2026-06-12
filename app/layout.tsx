@@ -77,7 +77,7 @@ export default function RootLayout({
         
         {/* Preload critical resources */}
         <link rel="preload" href="/logo.png" as="image" fetchPriority="high" />
-        <link rel="preload" href="/Exilence%20Mobile.png" as="image" fetchPriority="high" />
+        <link rel="preload" href="/agents/final/atom-final.png" as="image" fetchPriority="high" />
         
         {/* Prefetch likely navigation pages */}
         <link rel="prefetch" href="/services" />
