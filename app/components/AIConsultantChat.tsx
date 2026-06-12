@@ -779,7 +779,7 @@ export default function AIConsultantChat() {
         </div>
         <div style="margin-top: 50px; padding-top: 20px; border-top: 1px solid #ccc; text-align: center; color: #666; font-size: 12px;">
           <p>© ${new Date().getFullYear()} Exilence. All rights reserved.</p>
-          <p>exilencegroup@gmail.com | https://exilence.com</p>
+          <p>exilencegroup@gmail.com | https://exilence.tech</p>
         </div>
       `;
       document.body.appendChild(tempDiv);

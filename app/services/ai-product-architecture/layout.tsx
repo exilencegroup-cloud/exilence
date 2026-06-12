@@ -1,14 +1,17 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "AI Product Architecture & Development | Exilence",
-  description: "End-to-end AI product architecture and development. We design and build scalable AI-powered products from concept to deployment with intelligent systems.",
-  keywords: ["AI product architecture", "AI development", "product design", "AI systems", "scalable AI products"],
+  title: "Custom AI Software Development & AI Integration Services",
+  description: "End-to-end Custom AI Software Development, AI Integration Services, AI product architecture, and scalable AI-powered product delivery from concept to deployment.",
+  keywords: ["Custom AI Software Development", "AI Integration Services", "AI Development Company", "AI product architecture", "AI development", "product design", "AI systems", "scalable AI products"],
   openGraph: {
-    title: "AI Product Architecture & Development | Exilence",
-    description: "End-to-end AI product architecture and development. We design and build scalable AI-powered products from concept to deployment with intelligent systems.",
+    title: "Custom AI Software Development & AI Integration Services | Exilence",
+    description: "Design, build, integrate, and scale AI-powered products with Exilence.",
     url: "https://exilence.tech/services/ai-product-architecture",
     type: "website",
+  },
+  alternates: {
+    canonical: "https://exilence.tech/services/ai-product-architecture",
   },
 };
 

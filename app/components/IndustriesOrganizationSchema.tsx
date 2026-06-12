@@ -3,8 +3,8 @@ export default function IndustriesOrganizationSchema() {
     "@context": "https://schema.org",
     "@type": "Organization",
     "name": "Exilence",
-    "url": "https://exilence.com",
-    "logo": "https://exilence.com/logo.png",
+    "url": "https://exilence.tech",
+    "logo": "https://exilence.tech/logo.png",
     "description": "Exilence designs and deploys AI-powered solutions tailored for ecommerce, SaaS, startups, agencies, and enterprises globally.",
     "sameAs": [
       "https://twitter.com/exilence",

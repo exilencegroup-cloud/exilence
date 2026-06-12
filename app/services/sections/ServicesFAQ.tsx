@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { servicesFaqData } from "../../data/servicesData";
+import { aiGuidePages } from "../../data/seoLandingPages";
 import { ChevronDown, HelpCircle } from "lucide-react";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -86,6 +88,28 @@ export default function ServicesFAQ() {
                 </div>
               </div>
             ))}
+          </div>
+
+          <div className="faq-animate mt-14 border-t border-white/10 pt-10">
+            <div className="mb-6">
+              <p className="text-sm font-medium uppercase tracking-[0.18em] text-white/45">
+                AI automation guides
+              </p>
+              <h3 className="mt-3 text-2xl font-semibold text-white">
+                Practical questions before you build
+              </h3>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {aiGuidePages.map((guide) => (
+                <Link
+                  key={guide.slug}
+                  href={`/ai-guides/${guide.slug}`}
+                  className="rounded-lg border border-white/10 bg-white/[0.03] p-4 text-sm font-medium leading-6 text-[#D4D4D8] transition-colors hover:border-white/25 hover:text-white"
+                >
+                  {guide.question}
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
       </div>

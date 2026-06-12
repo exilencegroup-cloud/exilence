@@ -46,14 +46,14 @@ export default function IndustriesArticleSchema() {
           "name": "Exilence",
           "logo": {
             "@type": "ImageObject",
-            "url": "https://exilence.com/logo.png"
+            "url": "https://exilence.tech/logo.png"
           }
         },
         "datePublished": "2024-04-15",
         "dateModified": "2024-04-15",
         "mainEntityOfPage": {
           "@type": "WebPage",
-          "@id": `https://exilence.com/industries#${industry.name.toLowerCase()}`
+          "@id": `https://exilence.tech/industries#${industry.name.toLowerCase()}`
         }
       }
     }))

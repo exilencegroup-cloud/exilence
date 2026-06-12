@@ -83,8 +83,8 @@ export default function ServicesPage() {
       <FAQSchema faqs={servicesFaqData.faqs} />
       <BreadcrumbSchema
         items={[
-          { name: "Home", item: "https://exilence.com" },
-          { name: "Services", item: "https://exilence.com/services" }
+          { name: "Home", item: "https://exilence.tech" },
+          { name: "Services", item: "https://exilence.tech/services" }
         ]}
       />
       <AggregateResultsSchema />

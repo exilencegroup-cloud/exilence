@@ -4,7 +4,7 @@ export default function LocalBusinessSchema() {
     "@type": "ProfessionalService",
     "name": "Exilence",
     "description": "AI-first development company specializing in AI products, automation systems, and intelligent digital experiences.",
-    "url": "https://exilence.com",
+    "url": "https://exilence.tech",
     "telephone": "+91-9313020476",
     "email": "exilencegroup@gmail.com",
     "address": {

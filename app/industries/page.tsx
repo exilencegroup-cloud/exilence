@@ -70,8 +70,8 @@ export default function IndustriesPage() {
       <FAQSchema faqs={industriesData.faq.questions} />
       <BreadcrumbSchema
         items={[
-          { name: "Home", item: "https://exilence.com" },
-          { name: "Industries", item: "https://exilence.com/industries" }
+          { name: "Home", item: "https://exilence.tech" },
+          { name: "Industries", item: "https://exilence.tech/industries" }
         ]}
       />
       <IndustriesAggregateRatingSchema />

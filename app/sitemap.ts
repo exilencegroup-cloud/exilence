@@ -1,42 +1,84 @@
 import { MetadataRoute } from 'next'
+import { caseStudiesData } from './data/caseStudyData'
+import { aiGuidePages, industrySolutionPages } from './data/seoLandingPages'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://exilence.tech'
+  const lastModified = new Date()
+
+  const servicePages = [
+    'ai-brand-digital-experience',
+    'ai-product-architecture',
+    'autonomous-agent-systems',
+    'autonomous-growth-systems',
+    'intelligence-decision-systems',
+    'revenue-acceleration',
+  ]
 
   return [
     {
       url: baseUrl,
-      lastModified: new Date(),
+      lastModified,
       changeFrequency: 'weekly',
       priority: 1,
     },
     {
       url: `${baseUrl}/about`,
-      lastModified: new Date(),
+      lastModified,
       changeFrequency: 'monthly',
       priority: 0.8,
     },
     {
       url: `${baseUrl}/services`,
-      lastModified: new Date(),
+      lastModified,
       changeFrequency: 'weekly',
       priority: 0.9,
     },
+    ...servicePages.map((slug) => ({
+      url: `${baseUrl}/services/${slug}`,
+      lastModified,
+      changeFrequency: 'monthly' as const,
+      priority: 0.82,
+    })),
     {
       url: `${baseUrl}/industries`,
-      lastModified: new Date(),
+      lastModified,
       changeFrequency: 'weekly',
       priority: 0.9,
     },
+    ...industrySolutionPages.map((page) => ({
+      url: `${baseUrl}/industries/${page.slug}`,
+      lastModified,
+      changeFrequency: 'monthly' as const,
+      priority: 0.82,
+    })),
     {
       url: `${baseUrl}/work`,
-      lastModified: new Date(),
+      lastModified,
       changeFrequency: 'weekly',
       priority: 0.8,
     },
+    ...Object.values(caseStudiesData).map((caseStudy) => ({
+      url: `${baseUrl}/case-study/${caseStudy.slug}`,
+      lastModified,
+      changeFrequency: 'monthly' as const,
+      priority: 0.72,
+    })),
+    {
+      url: `${baseUrl}/ai-guides`,
+      lastModified,
+      changeFrequency: 'weekly',
+      priority: 0.78,
+    },
+    ...aiGuidePages.map((page) => ({
+      url: `${baseUrl}/ai-guides/${page.slug}`,
+      lastModified,
+      changeFrequency: 'monthly' as const,
+      priority: 0.76,
+    })),
     {
       url: `${baseUrl}/contact`,
-      lastModified: new Date(),
+      lastModified,
       changeFrequency: 'monthly',
       priority: 0.7,
     },

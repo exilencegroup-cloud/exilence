@@ -1,14 +1,17 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Autonomous Agent Systems | Exilence",
-  description: "Build intelligent AI agents that automate operations, handle customer support, and execute complex workflows. Autonomous systems that work 24/7.",
-  keywords: ["AI agents", "autonomous systems", "AI automation", "intelligent agents", "workflow automation"],
+  title: "AI Agent Development Company | Autonomous Agent Systems",
+  description: "Exilence is an AI Agent Development Company building Agentic AI Development systems, AI Chatbot Development Company workflows, AI Sales Agent systems, AI Customer Service Agent systems, AI Lead Qualification System builds, and AI Appointment Booking System automation.",
+  keywords: ["AI Agent Development Company", "AI Chatbot Development Company", "Agentic AI Development", "AI Sales Agent", "AI Customer Service Agent", "AI Lead Qualification System", "AI Appointment Booking System", "AI agents", "autonomous systems", "AI automation", "intelligent agents", "workflow automation"],
   openGraph: {
-    title: "Autonomous Agent Systems | Exilence",
-    description: "Build intelligent AI agents that automate operations, handle customer support, and execute complex workflows. Autonomous systems that work 24/7.",
+    title: "AI Agent Development Company | Exilence",
+    description: "Build intelligent AI agents, chatbot systems, lead qualification agents, appointment booking agents, sales agents, and customer service agents that work 24/7.",
     url: "https://exilence.tech/services/autonomous-agent-systems",
     type: "website",
+  },
+  alternates: {
+    canonical: "https://exilence.tech/services/autonomous-agent-systems",
   },
 };
 

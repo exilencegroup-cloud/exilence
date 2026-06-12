@@ -62,8 +62,8 @@ export default function AboutPage() {
       <FAQSchema faqs={faqData.questions} />
       <BreadcrumbSchema
         items={[
-          { name: "Home", item: "https://exilence.com" },
-          { name: "About", item: "https://exilence.com/about" }
+          { name: "Home", item: "https://exilence.tech" },
+          { name: "About", item: "https://exilence.tech/about" }
         ]}
       />
       <main className="bg-[#0B0B0C] mobile-container">

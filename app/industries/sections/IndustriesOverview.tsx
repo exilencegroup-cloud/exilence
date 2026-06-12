@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { industriesData } from "../../data/industriesData";
+import { industrySolutionPages } from "../../data/seoLandingPages";
 import { ShoppingCart, Cloud, Rocket, Users, Building2 } from "lucide-react";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -92,6 +94,28 @@ export default function IndustriesOverview() {
               </div>
             </div>
           ))}
+        </div>
+
+        <div className="mt-16 border-t border-white/10 pt-10">
+          <div className="mb-8 max-w-2xl">
+            <p className="text-sm font-medium uppercase tracking-[0.18em] text-white/45">
+              Specialized AI solution pages
+            </p>
+            <h3 className="mt-3 text-2xl font-semibold text-white">
+              Explore AI by industry
+            </h3>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {industrySolutionPages.map((industry) => (
+              <Link
+                key={industry.slug}
+                href={`/industries/${industry.slug}`}
+                className="rounded-lg border border-white/10 bg-white/[0.03] p-4 text-sm font-medium leading-6 text-[#D4D4D8] transition-colors hover:border-white/25 hover:text-white"
+              >
+                {industry.keyword}
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
     </section>

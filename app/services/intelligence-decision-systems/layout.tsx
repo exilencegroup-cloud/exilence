@@ -1,14 +1,17 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Intelligence & Decision Systems | Exilence",
-  description: "Data-driven decision automation systems. AI-powered analytics, predictive insights, and intelligent decision engines that optimize business operations.",
-  keywords: ["decision systems", "AI analytics", "predictive insights", "business intelligence", "data-driven decisions"],
+  title: "Enterprise AI Solutions & AI Business Intelligence Dashboard",
+  description: "Enterprise AI Solutions for decision automation, AI Business Intelligence Dashboard builds, predictive insights, and intelligent decision engines that optimize business operations.",
+  keywords: ["Enterprise AI Solutions", "AI Business Intelligence Dashboard", "decision systems", "AI analytics", "predictive insights", "business intelligence", "data-driven decisions"],
   openGraph: {
-    title: "Intelligence & Decision Systems | Exilence",
-    description: "Data-driven decision automation systems. AI-powered analytics, predictive insights, and intelligent decision engines that optimize business operations.",
+    title: "Enterprise AI Solutions & AI Business Intelligence Dashboard | Exilence",
+    description: "AI analytics, business intelligence dashboards, predictive insights, and decision automation for enterprise teams.",
     url: "https://exilence.tech/services/intelligence-decision-systems",
     type: "website",
+  },
+  alternates: {
+    canonical: "https://exilence.tech/services/intelligence-decision-systems",
   },
 };
 

@@ -91,8 +91,8 @@ export default function WorkPage() {
       <FAQSchema faqs={workFaqData.faqs} />
       <BreadcrumbSchema
         items={[
-          { name: "Home", item: "https://exilence.com" },
-          { name: "Work", item: "https://exilence.com/work" }
+          { name: "Home", item: "https://exilence.tech" },
+          { name: "Work", item: "https://exilence.tech/work" }
         ]}
       />
       <CaseStudySchema caseStudies={[...workFeaturedData.caseStudies, ...workAllCasesData.caseStudies]} />

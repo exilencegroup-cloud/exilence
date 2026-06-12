@@ -1,16 +1,36 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "AI Solutions for Industries – Ecommerce, SaaS, Startups & Enterprise",
-  description: "Explore how Exilence designs and deploys AI-powered solutions tailored for ecommerce, SaaS, startups, agencies, and enterprises—helping businesses increase revenue, automate operations, and scale with intelligent systems.",
-  keywords: ["AI solutions ecommerce", "AI for SaaS", "AI for startups", "AI for agencies", "AI for enterprise", "industry-specific AI", "AI ecommerce USA", "AI SaaS UK", "AI startup Canada", "AI agency UAE", "AI enterprise India", "AI company USA", "AI agency UK", "AI consulting worldwide", "AI automation for ecommerce brands", "AI churn prediction for SaaS", "AI workflow automation for agencies", "reduce ecommerce CAC with AI", "reduce SaaS churn with AI", "automate agency workflows with AI", "AI for ecommerce growth", "AI for SaaS retention", "AI for startup scaling", "AI for agency operations"],
+  title: "AI Solutions for Industries | Healthcare, Real Estate, E-commerce & More",
+  description:
+    "Explore AI Solutions for Healthcare, Real Estate, E-commerce, Fitness, Logistics, Education, Manufacturing, Professional Services, SaaS, agencies, startups, and enterprise teams.",
+  keywords: [
+    "AI Solutions for Healthcare",
+    "AI Solutions for Real Estate",
+    "AI Solutions for E-commerce",
+    "AI Solutions for Fitness Industry",
+    "AI Solutions for Logistics",
+    "AI Solutions for Education",
+    "AI Solutions for Manufacturing",
+    "AI Solutions for Professional Services",
+    "AI solutions ecommerce",
+    "AI for SaaS",
+    "AI for startups",
+    "AI for agencies",
+    "AI for enterprise",
+    "industry-specific AI",
+    "AI consulting worldwide",
+    "AI workflow automation for agencies",
+  ],
   openGraph: {
     title: "AI Solutions for Industries | Exilence",
-    description: "AI-powered solutions for ecommerce, SaaS, startups, agencies, and enterprises to increase revenue and automate operations.",
+    description:
+      "AI-powered solutions for healthcare, real estate, e-commerce, fitness, logistics, education, manufacturing, professional services, SaaS, startups, agencies, and enterprises.",
     type: "website",
+    url: "https://exilence.tech/industries",
     images: [
       {
-        url: "/og-image.png",
+        url: "https://exilence.tech/og-image.svg",
         width: 1200,
         height: 630,
         alt: "EXILENCE - AI Solutions for Industries",
@@ -20,11 +40,12 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "AI Solutions for Industries | Exilence",
-    description: "AI-powered solutions for ecommerce, SaaS, startups, agencies, and enterprises to increase revenue and automate operations.",
-    images: ["/twitter-image.png"],
+    description:
+      "AI-powered solutions for healthcare, real estate, e-commerce, fitness, logistics, education, manufacturing, professional services, SaaS, startups, agencies, and enterprises.",
+    images: ["https://exilence.tech/twitter-image.svg"],
   },
   alternates: {
-    canonical: "https://exilence.com/industries",
+    canonical: "https://exilence.tech/industries",
   },
   robots: {
     index: true,

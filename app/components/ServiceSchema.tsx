@@ -7,8 +7,8 @@ export default function ServiceSchema() {
     "provider": {
       "@type": "Organization",
       "name": "Exilence",
-      "url": "https://exilence.com",
-      "logo": "https://exilence.com/logo.png",
+      "url": "https://exilence.tech",
+      "logo": "https://exilence.tech/logo.png",
       "sameAs": [
         "https://twitter.com/exilence",
         "https://linkedin.com/company/exilence"
@@ -47,7 +47,7 @@ export default function ServiceSchema() {
     "availableChannel": {
       "@type": "ServiceChannel",
       "name": "Online",
-      "serviceUrl": "https://exilence.com/services",
+      "serviceUrl": "https://exilence.tech/services",
       "serviceLocation": {
         "@type": "VirtualLocation"
       }

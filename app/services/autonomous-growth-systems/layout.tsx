@@ -1,14 +1,17 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Autonomous Growth Systems | Exilence",
-  description: "Self-improving growth engines powered by AI. Automated marketing, lead generation, and customer acquisition systems that scale your business.",
-  keywords: ["growth systems", "AI marketing automation", "lead generation", "autonomous growth", "scalable marketing"],
+  title: "AI Sales Automation & AI Marketing Automation | Exilence",
+  description: "Self-improving growth engines powered by AI Sales Automation, AI Marketing Automation, AI CRM Automation, and AI Revenue Growth System workflows.",
+  keywords: ["AI Sales Automation", "AI Marketing Automation", "AI CRM Automation", "AI Revenue Growth System", "growth systems", "lead generation", "autonomous growth", "scalable marketing"],
   openGraph: {
-    title: "Autonomous Growth Systems | Exilence",
-    description: "Self-improving growth engines powered by AI. Automated marketing, lead generation, and customer acquisition systems that scale your business.",
+    title: "AI Sales Automation & AI Marketing Automation | Exilence",
+    description: "AI-powered sales, CRM, marketing automation, lead generation, and revenue growth systems that scale your business.",
     url: "https://exilence.tech/services/autonomous-growth-systems",
     type: "website",
+  },
+  alternates: {
+    canonical: "https://exilence.tech/services/autonomous-growth-systems",
   },
 };
 

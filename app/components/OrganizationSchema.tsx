@@ -4,8 +4,8 @@ export default function OrganizationSchema() {
     "@type": "Organization",
     "name": "Exilence",
     "description": "AI-first development company specializing in AI products, automation systems, and intelligent digital experiences.",
-    "url": "https://exilence.com",
-    "logo": "https://exilence.com/logo.png",
+    "url": "https://exilence.tech",
+    "logo": "https://exilence.tech/logo.png",
     "sameAs": [
       "https://twitter.com/exilence",
       "https://linkedin.com/company/exilence",

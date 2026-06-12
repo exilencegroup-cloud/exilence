@@ -32,16 +32,16 @@ export default function CaseStudySchema({ caseStudies }: CaseStudySchemaProps) {
         "author": {
           "@type": "Organization",
           "name": "Exilence",
-          "url": "https://exilence.com"
+          "url": "https://exilence.tech"
         },
         "publisher": {
           "@type": "Organization",
           "name": "Exilence",
-          "url": "https://exilence.com"
+          "url": "https://exilence.tech"
         },
         "datePublished": "2024",
-        "image": caseStudy.image || "https://exilence.com/images/case-study-default.jpg",
-        "url": `https://exilence.com/work#case-study-${caseStudy.id}`
+        "image": caseStudy.image || "https://exilence.tech/images/case-study-default.jpg",
+        "url": `https://exilence.tech/work#case-study-${caseStudy.id}`
       }
     }))
   };

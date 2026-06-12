@@ -106,7 +106,7 @@ export async function POST(request: NextRequest) {
 
   <div class="footer">
     <p>© ${new Date().getFullYear()} Exilence. All rights reserved.</p>
-    <p>exilencegroup@gmail.com | +91 9313020476 | https://exilence.com</p>
+    <p>exilencegroup@gmail.com | +91 9313020476 | https://exilence.tech</p>
   </div>
 </body>
 </html>`;

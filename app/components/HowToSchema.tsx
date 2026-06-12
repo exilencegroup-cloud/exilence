@@ -10,42 +10,42 @@ export default function HowToSchema() {
         "position": 1,
         "name": "Discovery & Strategy",
         "text": "Analyze your business processes, identify automation opportunities, and define AI system requirements.",
-        "image": "https://exilence.com/images/howto-discovery.jpg"
+        "image": "https://exilence.tech/images/howto-discovery.jpg"
       },
       {
         "@type": "HowToStep",
         "position": 2,
         "name": "Data Preparation",
         "text": "Collect, clean, and structure your data to ensure optimal AI model performance.",
-        "image": "https://exilence.com/images/howto-data.jpg"
+        "image": "https://exilence.tech/images/howto-data.jpg"
       },
       {
         "@type": "HowToStep",
         "position": 3,
         "name": "Model Development",
         "text": "Build and train custom AI models tailored to your specific business needs and industry.",
-        "image": "https://exilence.com/images/howto-model.jpg"
+        "image": "https://exilence.tech/images/howto-model.jpg"
       },
       {
         "@type": "HowToStep",
         "position": 4,
         "name": "Integration",
         "text": "Seamlessly integrate AI systems with your existing tools, platforms, and workflows.",
-        "image": "https://exilence.com/images/howto-integration.jpg"
+        "image": "https://exilence.tech/images/howto-integration.jpg"
       },
       {
         "@type": "HowToStep",
         "position": 5,
         "name": "Testing & Deployment",
         "text": "Rigorously test AI systems and deploy them to production with monitoring and fail-safes.",
-        "image": "https://exilence.com/images/howto-deployment.jpg"
+        "image": "https://exilence.tech/images/howto-deployment.jpg"
       },
       {
         "@type": "HowToStep",
         "position": 6,
         "name": "Monitoring & Optimization",
         "text": "Continuously monitor AI performance, gather feedback, and optimize for better results.",
-        "image": "https://exilence.com/images/howto-optimization.jpg"
+        "image": "https://exilence.tech/images/howto-optimization.jpg"
       }
     ],
     "totalTime": "PT5-15W",

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "AI Development Services | Automation, Growth & Intelligent Systems",
-  description: "Explore Exilence's AI-powered services including AI product development, automation systems, AI agents, marketing automation, and intelligent analytics designed to increase revenue and scale businesses.",
-  keywords: ["AI development services", "AI product architecture", "AI automation", "AI agents", "marketing automation", "intelligent analytics", "revenue acceleration", "AI services USA", "AI automation UK", "AI development Canada", "AI solutions UAE", "AI technology India", "AI company USA", "AI agency UK", "AI consulting worldwide"],
+  title: "AI Automation Services | AI Consulting & Development Services",
+  description: "Explore Exilence AI Automation Services, Business Process Automation Services, AI Consulting Services, AI agent systems, marketing automation, analytics, and revenue systems.",
+  keywords: ["AI Development Company", "AI Automation Services", "Business Process Automation Services", "AI Consulting Services", "AI product architecture", "AI automation", "AI agents", "marketing automation", "intelligent analytics", "revenue acceleration", "AI services USA", "AI automation UK", "AI development Canada", "AI solutions UAE", "AI technology India", "AI company USA", "AI agency UK", "AI consulting worldwide"],
   openGraph: {
     title: "AI Development Services | Exilence",
     description: "AI-powered services including AI product development, automation systems, AI agents, marketing automation, and intelligent analytics.",

@@ -57,8 +57,8 @@ export default function ContactPage() {
       <FAQSchema faqs={contactFaqData.faqs} />
       <BreadcrumbSchema
         items={[
-          { name: "Home", item: "https://exilence.com" },
-          { name: "Contact", item: "https://exilence.com/contact" }
+          { name: "Home", item: "https://exilence.tech" },
+          { name: "Contact", item: "https://exilence.tech/contact" }
         ]}
       />
       <main className="bg-[#0B0B0C] mobile-container">
