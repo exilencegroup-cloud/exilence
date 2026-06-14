@@ -1,5 +1,10 @@
 export const caseStudiesData: Record<number, {
   slug: string;
+  seoData?: {
+    title: string;
+    description: string;
+    keywords: string[];
+  };
   heroData: any;
   overviewData: any;
   problemData: any;
@@ -1347,6 +1352,216 @@ export const caseStudiesData: Record<number, {
       primaryCta: "Build Your AI Decision System",
       secondaryCta: "Book Strategy Call",
       note: "Projects starting from $15,000"
+    }
+  },
+  19: {
+    slug: "ai-customer-support-agent-reduced-support-work-70-percent",
+    seoData: {
+      title: "AI Customer Support Agent Case Study | Reduced Support Work by 70%",
+      description: "Discover how an AI Customer Support Agent automated repetitive customer queries, reduced support workload by 70%, improved response times, and increased customer satisfaction.",
+      keywords: [
+        "AI Customer Support Agent",
+        "Customer Support Automation",
+        "AI Customer Service",
+        "AI Support Agent",
+        "AI Helpdesk Automation",
+        "AI Customer Support Software",
+        "Customer Service AI",
+        "AI Support Automation",
+        "AI Chat Support",
+        "AI Customer Experience",
+        "AI Business Automation"
+      ]
+    },
+    heroData: {
+      h1: "AI Customer Support Agent Case Study",
+      headline: "How We Reduced Customer Support Work by 70% Using AI Agents",
+      subtext: "An AI Customer Support Agent automated repetitive customer conversations, routed complex tickets to humans, improved average response time to under one minute, and reduced manual support workload by 70%.",
+      clientInfo: {
+        type: "Service Business",
+        industry: "Customer Support Operations",
+        location: "Global"
+      },
+      stats: [
+        { value: "70%", label: "Support Workload Reduction" },
+        { value: "<1 min", label: "Average Response Time" },
+        { value: "24/7", label: "AI Support Coverage" }
+      ]
+    },
+    overviewData: {
+      clientInfo: {
+        type: "Growing support team",
+        industry: "Customer Experience",
+        location: "Global"
+      },
+      results: [
+        { value: "70%", label: "Manual support workload reduced" },
+        { value: "<1 min", label: "Average response time" },
+        { value: "24/7", label: "AI chat support availability" }
+      ]
+    },
+    problemData: {
+      title: "The Customer Support Automation Challenge",
+      description: "The business was spending too much team capacity on repetitive customer queries, manual ticket routing, and searching internal information before writing every response.",
+      challenges: [
+        "High volume of repetitive order, account, product, refund, and service availability questions",
+        "Slow response times during peak periods as support tickets accumulated",
+        "Rising support costs as customer volume required more support staff",
+        "Limited visibility into support trends, escalation frequency, and customer sentiment"
+      ]
+    },
+    solutionData: {
+      label: "Solution",
+      title: "AI Customer Service and AI Helpdesk Automation System",
+      description: "We designed an AI Customer Support Agent that handled common inquiries, retrieved accurate answers from business knowledge, categorized tickets, and escalated complex cases with summaries for human agents.",
+      components: [
+        {
+          title: "Automated Customer Conversations",
+          description: "The AI Support Agent answered product questions, service requests, pricing inquiries, account questions, and frequently asked questions instantly.",
+          impact: "Customers received consistent AI Customer Service without waiting in a queue.",
+          icon: "message"
+        },
+        {
+          title: "Intelligent Knowledge Retrieval",
+          description: "The system used internal documentation, product knowledge bases, company policies, and support resources to produce context-aware responses.",
+          impact: "Reduced manual searching and improved response accuracy.",
+          icon: "brain"
+        },
+        {
+          title: "AI Helpdesk Automation",
+          description: "The agent detected billing issues, technical support requests, sales inquiries, and general questions, then routed each ticket to the right team.",
+          impact: "Support queues became easier to manage at scale.",
+          icon: "workflow"
+        },
+        {
+          title: "Human Escalation",
+          description: "For complex cases, AI collected customer details, generated conversation summaries, and transferred context to the human support layer.",
+          impact: "Human agents handled sensitive issues faster and with better context.",
+          icon: "users"
+        }
+      ],
+      keywords: [
+        "AI Customer Support Agent",
+        "Customer Support Automation",
+        "AI Customer Service",
+        "AI Helpdesk Automation"
+      ]
+    },
+    implementationData: {
+      title: "Implementation Process",
+      description: "The support system was built around a practical customer service workflow from knowledge ingestion to escalation, analytics, and quality control.",
+      phases: [
+        "Mapped support channels across website chat, WhatsApp, email, and social messaging",
+        "Connected internal documentation, product knowledge bases, policies, and customer support resources",
+        "Built the AI layer with natural language processing, retrieval-augmented generation, context management, and intent detection",
+        "Integrated CRM, knowledge base, ticketing system, and analytics dashboard workflows",
+        "Configured escalation management, quality control, exception handling, and human support handoff rules"
+      ]
+    },
+    useCasesData: {
+      label: "Use Cases",
+      title: "Where the AI Support Agent Worked",
+      description: "The AI Customer Support Software focused on high-volume, repetitive workflows where fast and consistent responses create immediate operational value.",
+      cases: [
+        {
+          title: "AI Chat Support",
+          description: "Instant answers for website chat, WhatsApp, email, and messaging channels.",
+          impact: "Customers received 24/7 support availability.",
+          icon: "chat"
+        },
+        {
+          title: "Ticket Categorization",
+          description: "Automatic classification for billing, technical support, sales, and general questions.",
+          impact: "Tickets reached the right team faster.",
+          icon: "filter"
+        },
+        {
+          title: "Knowledge Base Answers",
+          description: "Context-aware support answers pulled from company policies and product resources.",
+          impact: "More consistent customer information.",
+          icon: "book"
+        },
+        {
+          title: "Human Handoff",
+          description: "Conversation summaries and collected context for complex issues.",
+          impact: "Human agents spent less time catching up.",
+          icon: "handoff"
+        }
+      ]
+    },
+    resultsData: {
+      label: "Results",
+      title: "Measurable AI Customer Experience Improvements",
+      description: "The AI Business Automation system changed support from a manual queue into a faster, more scalable customer experience operation.",
+      metrics: [
+        { value: "70%", label: "Customer inquiries resolved without human intervention" },
+        { value: "<1 min", label: "Average response time after automation" },
+        { value: "24/7", label: "Customer Service AI availability" },
+        { value: "Higher", label: "Agent productivity and management visibility" }
+      ],
+      testimonial: {
+        quote: "The AI support agent removed the repetitive work from our support queue and gave our team more time for complex customer conversations.",
+        author: "Operations Lead",
+        company: "Customer Support Client"
+      }
+    },
+    techStackData: {
+      title: "Technical Architecture",
+      description: "The system connected customer channels, an AI reasoning layer, business systems, and the human support layer into one AI Support Automation workflow.",
+      technologies: [
+        "Website Chat",
+        "WhatsApp",
+        "Email",
+        "Natural Language Processing",
+        "Retrieval-Augmented Generation",
+        "Intent Detection",
+        "CRM Integration",
+        "Ticketing System Integration",
+        "Analytics Dashboard"
+      ]
+    },
+    globalData: {
+      title: "When Businesses Should Consider AI Support Automation",
+      description: "Organizations typically benefit from an AI Customer Support Agent when they receive more than 100 customer inquiries per week, operate across multiple channels, and want to scale support without increasing headcount.",
+      regions: [
+        "Ecommerce",
+        "SaaS",
+        "Service Businesses",
+        "Marketplaces"
+      ]
+    },
+    faqData: {
+      label: "FAQ",
+      title: "AI Customer Support Agent FAQ",
+      description: "Clear answers for buyers comparing AI Customer Support Software, AI Customer Service, and AI Helpdesk Automation systems.",
+      faqs: [
+        {
+          question: "What is an AI Customer Support Agent?",
+          answer: "An AI Customer Support Agent is a system that uses artificial intelligence to answer customer questions, automate support workflows, retrieve business information, and assist support teams with routing and summaries."
+        },
+        {
+          question: "Can AI replace human support teams?",
+          answer: "No. AI is most effective when it handles repetitive inquiries while human agents focus on complex, sensitive, and high-value customer situations."
+        },
+        {
+          question: "How accurate are AI support agents?",
+          answer: "When connected to business knowledge bases, policies, and internal systems, AI support agents can provide highly accurate responses while escalating uncertain cases to humans."
+        },
+        {
+          question: "What channels can AI support agents work on?",
+          answer: "AI support agents can operate on websites, WhatsApp, email, CRM platforms, customer portals, and messaging applications."
+        },
+        {
+          question: "How long does implementation take?",
+          answer: "Most AI customer support solutions can be implemented within a few weeks depending on integrations, knowledge base quality, and business complexity."
+        }
+      ]
+    },
+    finalCtaData: {
+      title: "Ready to reduce repetitive customer support work?",
+      subtitle: "Build an AI Customer Support Agent that answers, routes, escalates, and reports across your support channels.",
+      cta: "Build Your AI Support Agent",
+      description: "Exilence can map your customer support workflows and design an AI support automation system around your team, tools, and customer experience goals."
     }
   }
 };

@@ -375,7 +375,7 @@ export function validateCaseStudyData(input: unknown): CaseStudyData {
       faqData: {
         title: typeof (data.faqData as any)?.title === 'string' ? (data.faqData as any).title : FALLBACK_CASE_STUDY.faqData.title,
         description: typeof (data.faqData as any)?.description === 'string' ? (data.faqData as any).description : FALLBACK_CASE_STUDY.faqData.description,
-        faqs: Array.isArray((data.faqData as any)?.faqs) && (data.faqData as any).faqs.length > 0 ? (data.faqData as any).faqs.slice(0, 4).map((item: any) => ({
+        faqs: Array.isArray((data.faqData as any)?.faqs) && (data.faqData as any).faqs.length > 0 ? (data.faqData as any).faqs.slice(0, 6).map((item: any) => ({
           question: typeof (item as any).question === 'string' ? (item as any).question : FALLBACK_CASE_STUDY.faqData.faqs[0].question,
           answer: typeof (item as any).answer === 'string' ? (item as any).answer : FALLBACK_CASE_STUDY.faqData.faqs[0].answer
         })) : FALLBACK_CASE_STUDY.faqData.faqs,

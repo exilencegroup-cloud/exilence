@@ -84,6 +84,18 @@ export const workAllCasesData = {
   title: "Featured Casestudies",
   caseStudies: [
     {
+      id: 19,
+      title: "How We Reduced Customer Support Work by 70% Using AI Agents",
+      category: "Agent Systems",
+      categoryValue: "agents",
+      result: "70%",
+      resultLabel: "Support Work Reduced",
+      description: "AI Customer Support Agent system with Customer Support Automation, AI Customer Service, AI Helpdesk Automation, intelligent routing, and human escalation.",
+      region: "Global",
+      slug: "ai-customer-support-agent-reduced-support-work-70-percent",
+      caseStudyUrl: "/case-study/ai-customer-support-agent-reduced-support-work-70-percent",
+    },
+    {
       id: 13,
       title: "How AI Systems Increase Ecommerce Revenue by 35–50%",
       category: "Revenue Systems",

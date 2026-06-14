@@ -6,6 +6,8 @@ interface CaseStudy {
   resultLabel: string;
   description: string;
   image?: string;
+  caseStudyUrl?: string;
+  portfolioUrl?: string;
 }
 
 interface CaseStudySchemaProps {
@@ -41,7 +43,11 @@ export default function CaseStudySchema({ caseStudies }: CaseStudySchemaProps) {
         },
         "datePublished": "2024",
         "image": caseStudy.image || "https://exilence.tech/images/case-study-default.jpg",
-        "url": `https://exilence.tech/work#case-study-${caseStudy.id}`
+        "url": caseStudy.caseStudyUrl
+          ? `https://exilence.tech${caseStudy.caseStudyUrl}`
+          : caseStudy.portfolioUrl
+            ? `https://exilence.tech${caseStudy.portfolioUrl}`
+            : `https://exilence.tech/work#case-study-${caseStudy.id}`
       }
     }))
   };

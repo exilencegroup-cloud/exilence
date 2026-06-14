@@ -29,6 +29,7 @@ interface CombinedCaseStudy {
   region: string;
   isAiGenerated?: boolean;
   slug?: string;
+  caseStudyUrl?: string;
 }
 
 const colorMap: Record<string, string> = {
@@ -183,7 +184,7 @@ export default function WorkAllCases({ activeFilter, onFilterChange }: WorkAllCa
             
             const studyId = Number(study.id);
             const caseStudySlug = study.slug ?? (Number.isFinite(studyId) ? caseStudiesData[studyId]?.slug : undefined);
-            const caseStudyUrl = caseStudySlug ? `/case-study/${caseStudySlug}` : "/case-study";
+            const caseStudyUrl = study.caseStudyUrl ?? (caseStudySlug ? `/case-study/${caseStudySlug}` : "/case-study");
             return (
               <article
                 key={`${activeFilter}-${study.id}`}
