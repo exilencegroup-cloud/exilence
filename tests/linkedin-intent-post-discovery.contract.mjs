@@ -39,6 +39,8 @@ assert.match(agent, /isAllowedMarket/);
 assert.match(agent, /hasBuyerIntent/);
 assert.match(agent, /isRejectedIntent/);
 assert.match(agent, /isPlaceholderLinkedInUrl/);
+assert.match(agent, /shortActivityId/);
+assert.match(agent, /length < 15/);
 assert.match(agent, /REJECTED_INTENT_PATTERNS/);
 assert.match(agent, /partner you can trust/);
 assert.match(agent, /we are hiring/);

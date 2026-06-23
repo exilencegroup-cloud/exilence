@@ -309,7 +309,7 @@ function buildPrompt(input: { limit: number; markets: string[]; query?: string; 
     JSON.stringify({
       posts: [
         {
-          post_url: 'https://www.linkedin.com/posts/example_activity-123',
+          post_url: 'https://www.linkedin.com/posts/company-name_activity-7340123456789012345',
           poster_name: 'Person or company name',
           poster_profile_url: 'https://www.linkedin.com/in/example',
           company_name: 'Company name if visible',
@@ -318,7 +318,7 @@ function buildPrompt(input: { limit: number; markets: string[]; query?: string; 
           intent_phrase: 'looking for development partner',
           post_excerpt: 'Short evidence of the development-partner request.',
           posted_at: '2026-06-24',
-          source_url: 'https://www.linkedin.com/posts/example_activity-123',
+          source_url: 'https://www.linkedin.com/posts/company-name_activity-7340123456789012345',
           confidence_score: 82,
           risk_notes: '',
         },
@@ -421,11 +421,13 @@ function isAllowedLinkedInPath(pathname: string) {
 
 function isPlaceholderLinkedInUrl(raw: string) {
   const normalized = raw.toLowerCase();
+  const shortActivityId = normalized.match(/activity[-_:](\d+)/);
   return (
     normalized.includes('/example') ||
     normalized.includes('activity-123') ||
     normalized.includes('activity_123') ||
-    normalized.includes('urn:li:activity:123')
+    normalized.includes('urn:li:activity:123') ||
+    Boolean(shortActivityId && shortActivityId[1].length < 15)
   );
 }
 
