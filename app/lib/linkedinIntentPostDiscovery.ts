@@ -10,6 +10,79 @@ const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 25;
 const DEFAULT_TIMEOUT_MS = 35_000;
 const DEFAULT_MARKETS = ['United States', 'United Kingdom', 'Australia', 'United Arab Emirates', 'Canada', 'Europe'];
+const MARKET_ALIASES: Record<string, string[]> = {
+  'United States': ['united states', 'usa', 'u.s.', 'us', 'america', 'new york', 'california', 'texas', 'florida'],
+  'United Kingdom': ['united kingdom', 'uk', 'u.k.', 'england', 'scotland', 'wales', 'northern ireland', 'london'],
+  Australia: ['australia', 'australian', 'sydney', 'melbourne', 'brisbane', 'perth'],
+  'United Arab Emirates': ['united arab emirates', 'uae', 'u.a.e.', 'dubai', 'abu dhabi', 'sharjah'],
+  Canada: ['canada', 'canadian', 'toronto', 'vancouver', 'montreal'],
+  Europe: [
+    'europe',
+    'european union',
+    'eu',
+    'germany',
+    'france',
+    'netherlands',
+    'spain',
+    'italy',
+    'ireland',
+    'sweden',
+    'denmark',
+    'norway',
+    'finland',
+    'switzerland',
+    'belgium',
+    'austria',
+    'poland',
+    'portugal',
+  ],
+};
+
+const BUYER_INTENT_PATTERNS = [
+  /\b(we|i|our company|my company|team)\s+(are\s+)?(looking|searching|seeking)\s+for\b/i,
+  /\b(we|i|our company|my company|team)\s+need(s|ed)?\b/i,
+  /\bcan anyone recommend\b/i,
+  /\brecommend(?:ations)?\s+(for|on)\b/i,
+  /\bdevelopment partner\b/i,
+  /\bsoftware development services\b/i,
+  /\boutsourced development team\b/i,
+  /\bmvp development\b/i,
+  /\bapp development agency\b/i,
+  /\bweb development agency\b/i,
+];
+
+const SERVICE_INTENT_PATTERNS = [
+  /\bdevelopment\b/i,
+  /\bsoftware\b/i,
+  /\bapp\b/i,
+  /\bweb\b/i,
+  /\bmvp\b/i,
+  /\btech(nology)? partner\b/i,
+  /\bagency\b/i,
+  /\boutsourced\b/i,
+];
+
+const REJECTED_INTENT_PATTERNS = [
+  /\bwe specialize\b/i,
+  /\bwe build\b/i,
+  /\bwe help\b/i,
+  /\bour services\b/i,
+  /\bservices include\b/i,
+  /\bwe offer\b/i,
+  /\bpartner you can trust\b/i,
+  /\btrusted partner\b/i,
+  /\bhire us\b/i,
+  /\bbook a call\b/i,
+  /\bcontact us\b/i,
+  /\bwe are hiring\b/i,
+  /\bhiring\b/i,
+  /\bjob(s)?\b/i,
+  /\bcareer(s)?\b/i,
+  /\bvacanc(y|ies)\b/i,
+  /\bsenior sales executive\b/i,
+  /\bcourse\b/i,
+  /\btraining\b/i,
+];
 const INTENT_PHRASES = [
   'looking for development partner',
   'looking for development agency',
@@ -204,7 +277,7 @@ async function discoverPostsWithOpenAi(input: {
   const payload = responseText ? JSON.parse(responseText) : null;
   const outputText = extractOpenAiResponseText(payload);
   const parsed = parseJson(outputText);
-  return validatePosts(parsed?.posts).slice(0, input.limit);
+  return validatePosts(parsed?.posts, input.markets).slice(0, input.limit);
 }
 
 function buildPrompt(input: { limit: number; markets: string[]; query?: string; runDate: string }) {
@@ -221,10 +294,12 @@ function buildPrompt(input: { limit: number; markets: string[]; query?: string; 
     ...INTENT_PHRASES.map((phrase) => `- ${phrase}`),
     '',
     'Rules:',
-    '- post_url must be a LinkedIn post, activity, feed update, or public LinkedIn content URL.',
+    '- post_url must be the exact public LinkedIn post URL visible from search results. Do not invent, shorten, or use placeholder activity IDs.',
     '- Include poster_profile_url only when it is publicly visible in the search result/source.',
     '- Include company_url only when the company page or website is publicly visible.',
     '- market must be one of the target markets or a specific country/region inside them.',
+    '- The post must be from a buyer/requester, not from a development agency promoting its own services.',
+    '- The excerpt must show direct buying intent such as asking for recommendations, looking for a partner, or needing development services.',
     '- post_excerpt must be a short paraphrase or snippet showing the buying intent. Do not copy long post text.',
     '- confidence_score should reflect intent strength and source clarity.',
     '- Exclude job seekers, hiring posts, spam, training/course posts, and generic agency self-promotion.',
@@ -286,7 +361,7 @@ async function storeDiscoveredPostTasks(input: {
   return stored;
 }
 
-function validatePosts(value: unknown): LinkedInIntentPost[] {
+function validatePosts(value: unknown, markets: string[] = DEFAULT_MARKETS): LinkedInIntentPost[] {
   if (!Array.isArray(value)) return [];
   const seen = new Set<string>();
   const posts: LinkedInIntentPost[] = [];
@@ -300,6 +375,9 @@ function validatePosts(value: unknown): LinkedInIntentPost[] {
     const excerpt = text(row.post_excerpt || row.postExcerpt || row.intent_evidence || row.intentEvidence);
     const market = text(row.market || row.country || row.region);
     if (!posterName || !excerpt || !market) continue;
+    if (!isAllowedMarket(market, markets)) continue;
+    if (!hasBuyerIntent(excerpt, text(row.intent_phrase || row.intentPhrase))) continue;
+    if (isRejectedIntent(excerpt, posterName, text(row.company_name || row.companyName))) continue;
 
     seen.add(postUrl);
     posts.push({
@@ -324,6 +402,7 @@ function validatePosts(value: unknown): LinkedInIntentPost[] {
 function normalizeLinkedInUrl(value: unknown) {
   const raw = text(value);
   if (!raw) return '';
+  if (isPlaceholderLinkedInUrl(raw)) return '';
   try {
     const url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
     const host = url.hostname.toLowerCase().replace(/^www\./, '');
@@ -338,6 +417,35 @@ function normalizeLinkedInUrl(value: unknown) {
 
 function isAllowedLinkedInPath(pathname: string) {
   return /^\/(posts|feed\/update|in|company|pulse)\//i.test(pathname);
+}
+
+function isPlaceholderLinkedInUrl(raw: string) {
+  const normalized = raw.toLowerCase();
+  return (
+    normalized.includes('/example') ||
+    normalized.includes('activity-123') ||
+    normalized.includes('activity_123') ||
+    normalized.includes('urn:li:activity:123')
+  );
+}
+
+function isAllowedMarket(market: string, targetMarkets: string[]) {
+  const normalized = market.toLowerCase();
+  const aliases = targetMarkets.flatMap((target) => MARKET_ALIASES[target] || [target.toLowerCase()]);
+  return aliases.some((alias) => normalized === alias || normalized.includes(alias));
+}
+
+function hasBuyerIntent(excerpt: string, intentPhrase: string) {
+  const textToCheck = `${excerpt} ${intentPhrase}`;
+  return (
+    BUYER_INTENT_PATTERNS.some((pattern) => pattern.test(textToCheck)) &&
+    SERVICE_INTENT_PATTERNS.some((pattern) => pattern.test(textToCheck))
+  );
+}
+
+function isRejectedIntent(excerpt: string, posterName: string, companyName?: string) {
+  const textToCheck = `${excerpt} ${posterName} ${companyName || ''}`;
+  return REJECTED_INTENT_PATTERNS.some((pattern) => pattern.test(textToCheck));
 }
 
 function normalizeCompanyUrl(value: unknown) {
