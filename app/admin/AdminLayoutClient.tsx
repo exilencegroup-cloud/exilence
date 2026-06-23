@@ -128,6 +128,7 @@ export default function AdminLayoutClient({
                 {[
                   { href: "/admin", label: "Dashboard" },
                   { href: "/admin/leads", label: "Leads" },
+                  { href: "/admin/linkedin-intent-posts", label: "LinkedIn Posts" },
                   { href: "/admin/lead-discovery", label: "Discovery" },
                   { href: "/admin/agent-tasks", label: "Agent Tasks" },
                   { href: "/admin/inbound-readiness-test", label: "Readiness Test" },

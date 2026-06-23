@@ -167,6 +167,13 @@ export default function AdminDashboard() {
           <p className="text-white/60 text-sm">View and manage all captured leads</p>
         </a>
         <a
+          href="/admin/linkedin-intent-posts"
+          className="bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl p-6 transition-colors"
+        >
+          <h3 className="text-white font-medium mb-2">LinkedIn Intent Posts</h3>
+          <p className="text-white/60 text-sm">Review public buying-intent posts found daily</p>
+        </a>
+        <a
           href="/admin/quotes/pending"
           className="bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl p-6 transition-colors"
         >

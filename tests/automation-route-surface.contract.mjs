@@ -14,6 +14,7 @@ for (const file of [
   'vercel.json',
   'app/api/cron/sales-channel/route.ts',
   'app/api/cron/sales-channel-send/route.ts',
+  'app/api/cron/linkedin-intent-posts/route.ts',
   'app/api/automation/lead-discovery/route.ts',
   'app/api/automation/linkedin-intent-posts/route.ts',
   'app/api/automation/business-opportunities/send/route.ts',
@@ -25,6 +26,7 @@ for (const file of [
 const vercel = JSON.parse(read('vercel.json'));
 const salesCron = read('app/api/cron/sales-channel/route.ts');
 const salesSendCron = read('app/api/cron/sales-channel-send/route.ts');
+const linkedinIntentPostsCron = read('app/api/cron/linkedin-intent-posts/route.ts');
 const leadDiscovery = read('app/api/automation/lead-discovery/route.ts');
 const linkedinIntentPosts = read('app/api/automation/linkedin-intent-posts/route.ts');
 const autoSender = read('app/api/automation/business-opportunities/send/route.ts');
@@ -44,6 +46,7 @@ for (const cron of [
   { path: '/api/cron/sales-channel-send', schedule: '0 5 * * *' },
   { path: '/api/cron/sales-channel-send', schedule: '10 5 * * *' },
   { path: '/api/automation/outreach-performance', schedule: '15 5 * * *' },
+  { path: '/api/cron/linkedin-intent-posts', schedule: '30 7 * * *' },
 ]) {
   assert.ok(
     vercel.crons?.some((entry) => entry.path === cron.path && entry.schedule === cron.schedule),
@@ -51,7 +54,7 @@ for (const cron of [
   );
 }
 
-for (const source of [salesCron, salesSendCron, leadDiscovery, linkedinIntentPosts, autoSender, performance]) {
+for (const source of [salesCron, salesSendCron, linkedinIntentPostsCron, leadDiscovery, linkedinIntentPosts, autoSender, performance]) {
   assert.match(source, /requireAutomationAuth\(request\)/);
   assert.match(source, /export const runtime\s*=\s*'nodejs'/);
   assert.match(source, /export const maxDuration\s*=\s*60/);
@@ -77,6 +80,9 @@ assert.match(leadDiscovery, /upsertLeadDiscoveryTask/);
 assert.match(leadDiscovery, /auto_send/);
 assert.match(linkedinIntentPosts, /runLinkedInIntentPostDiscovery/);
 assert.match(linkedinIntentPosts, /\/api\/automation\/linkedin-intent-posts/);
+assert.match(linkedinIntentPostsCron, /runLinkedInIntentPostDiscovery/);
+assert.match(linkedinIntentPostsCron, /DAILY_LINKEDIN_INTENT_POST_LIMIT\s*=\s*10/);
+assert.match(linkedinIntentPostsCron, /\/api\/cron\/linkedin-intent-posts/);
 assert.match(autoSender, /runBusinessOpportunityAutoSend/);
 assert.match(performance, /summarizeVariantPerformance/);
 assert.match(performance, /outreachPerformanceSnapshots\.create/);

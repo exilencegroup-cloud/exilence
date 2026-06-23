@@ -7,12 +7,25 @@ function read(file) {
 }
 
 const route = read('app/api/automation/linkedin-intent-posts/route.ts');
+const cronRoute = read('app/api/cron/linkedin-intent-posts/route.ts');
+const adminRoute = read('app/api/admin/linkedin-intent-posts/route.ts');
+const adminPage = read('app/admin/linkedin-intent-posts/page.tsx');
 const agent = read('app/lib/linkedinIntentPostDiscovery.ts');
+const vercel = JSON.parse(read('vercel.json'));
 
 assert.match(route, /requireAutomationAuth\(request\)/);
 assert.match(route, /export const runtime\s*=\s*'nodejs'/);
 assert.match(route, /export const maxDuration\s*=\s*60/);
 assert.match(route, /runLinkedInIntentPostDiscovery/);
+assert.match(cronRoute, /requireAutomationAuth\(request\)/);
+assert.match(cronRoute, /DAILY_LINKEDIN_INTENT_POST_LIMIT\s*=\s*10/);
+assert.match(cronRoute, /runLinkedInIntentPostDiscovery\(\{\s*limit:\s*DAILY_LINKEDIN_INTENT_POST_LIMIT/s);
+assert.match(cronRoute, /\/api\/cron\/linkedin-intent-posts/);
+
+assert.ok(
+  vercel.crons?.some((entry) => entry.path === '/api/cron/linkedin-intent-posts' && entry.schedule === '30 7 * * *'),
+  'vercel.json should schedule LinkedIn intent posts daily at 1 PM IST / 07:30 UTC'
+);
 
 assert.match(agent, /LINKEDIN_INTENT_POST_DISCOVERY_AGENT\s*=\s*'linkedin_intent_post_discovery_agent'/);
 assert.match(agent, /LINKEDIN_INTENT_POST_ENTITY\s*=\s*'linkedin_intent_post'/);
@@ -33,6 +46,15 @@ assert.match(agent, /looking for development partner/);
 assert.match(agent, /looking for development agency/);
 assert.match(agent, /need software development services/);
 assert.match(agent, /linkedin\.com/);
+assert.match(adminRoute, /LINKEDIN_INTENT_POST_ENTITY/);
+assert.match(adminRoute, /LINKEDIN_INTENT_POST_DISCOVERY_RUN_ENTITY/);
+assert.match(adminRoute, /db\.agentTasks\.list/);
+assert.match(adminRoute, /\/api\/admin\/linkedin-intent-posts/);
+assert.match(adminPage, /LinkedIn Intent Posts/);
+assert.match(adminPage, /Daily at 1:00 PM IST/);
+assert.match(adminPage, /post_url/);
+assert.match(adminPage, /poster_profile_url/);
+assert.match(adminPage, /company_url/);
 
 assert.doesNotMatch(agent, /sendEmail/);
 assert.doesNotMatch(agent, /runBusinessOpportunityAutoSend/);

@@ -28,6 +28,10 @@
     {
       "path": "/api/automation/outreach-performance",
       "schedule": "15 5 * * *"
+    },
+    {
+      "path": "/api/cron/linkedin-intent-posts",
+      "schedule": "30 7 * * *"
     }
   ]
 }
