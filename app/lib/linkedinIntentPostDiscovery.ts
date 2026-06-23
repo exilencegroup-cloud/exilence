@@ -276,8 +276,9 @@ async function discoverPostsWithOpenAi(input: {
 
   const payload = responseText ? JSON.parse(responseText) : null;
   const outputText = extractOpenAiResponseText(payload);
+  const citedLinkedInUrls = extractOpenAiCitedLinkedInUrls(payload);
   const parsed = parseJson(outputText);
-  return validatePosts(parsed?.posts, input.markets).slice(0, input.limit);
+  return validatePosts(parsed?.posts, input.markets, citedLinkedInUrls).slice(0, input.limit);
 }
 
 function buildPrompt(input: { limit: number; markets: string[]; query?: string; runDate: string }) {
@@ -309,7 +310,7 @@ function buildPrompt(input: { limit: number; markets: string[]; query?: string; 
     JSON.stringify({
       posts: [
         {
-          post_url: 'https://www.linkedin.com/posts/company-name_activity-7340123456789012345',
+          post_url: 'Exact cited LinkedIn post URL from web search annotations',
           poster_name: 'Person or company name',
           poster_profile_url: 'https://www.linkedin.com/in/example',
           company_name: 'Company name if visible',
@@ -318,7 +319,7 @@ function buildPrompt(input: { limit: number; markets: string[]; query?: string; 
           intent_phrase: 'looking for development partner',
           post_excerpt: 'Short evidence of the development-partner request.',
           posted_at: '2026-06-24',
-          source_url: 'https://www.linkedin.com/posts/company-name_activity-7340123456789012345',
+          source_url: 'Exact cited LinkedIn post URL from web search annotations',
           confidence_score: 82,
           risk_notes: '',
         },
@@ -361,7 +362,11 @@ async function storeDiscoveredPostTasks(input: {
   return stored;
 }
 
-function validatePosts(value: unknown, markets: string[] = DEFAULT_MARKETS): LinkedInIntentPost[] {
+function validatePosts(
+  value: unknown,
+  markets: string[] = DEFAULT_MARKETS,
+  citedLinkedInUrls: Set<string> = new Set()
+): LinkedInIntentPost[] {
   if (!Array.isArray(value)) return [];
   const seen = new Set<string>();
   const posts: LinkedInIntentPost[] = [];
@@ -371,6 +376,8 @@ function validatePosts(value: unknown, markets: string[] = DEFAULT_MARKETS): Lin
     const row = item as Record<string, unknown>;
     const postUrl = normalizeLinkedInUrl(row.post_url || row.postUrl || row.source_url);
     if (!postUrl || seen.has(postUrl)) continue;
+    const sourceUrl = normalizeLinkedInUrl(row.source_url || row.sourceUrl || postUrl) || postUrl;
+    if (!isCitedLinkedInUrl(postUrl, sourceUrl, citedLinkedInUrls)) continue;
     const posterName = text(row.poster_name || row.posterName || row.author_name || row.authorName);
     const excerpt = text(row.post_excerpt || row.postExcerpt || row.intent_evidence || row.intentEvidence);
     const market = text(row.market || row.country || row.region);
@@ -390,7 +397,7 @@ function validatePosts(value: unknown, markets: string[] = DEFAULT_MARKETS): Lin
       intent_phrase: text(row.intent_phrase || row.intentPhrase) || 'development partner request',
       post_excerpt: excerpt.slice(0, 500),
       posted_at: text(row.posted_at || row.postedAt) || undefined,
-      source_url: normalizeLinkedInUrl(row.source_url || row.sourceUrl || postUrl) || postUrl,
+      source_url: sourceUrl,
       confidence_score: clampScore(row.confidence_score || row.confidenceScore),
       risk_notes: text(row.risk_notes || row.riskNotes) || undefined,
     });
@@ -409,6 +416,7 @@ function normalizeLinkedInUrl(value: unknown) {
     if (host !== 'linkedin.com') return '';
     if (!isAllowedLinkedInPath(url.pathname)) return '';
     url.hash = '';
+    url.search = '';
     return url.href;
   } catch {
     return '';
@@ -424,11 +432,19 @@ function isPlaceholderLinkedInUrl(raw: string) {
   const shortActivityId = normalized.match(/activity[-_:](\d+)/);
   return (
     normalized.includes('/example') ||
+    normalized.includes('{real') ||
+    normalized.includes('exact cited') ||
     normalized.includes('activity-123') ||
     normalized.includes('activity_123') ||
+    normalized.includes('0123456789012345') ||
     normalized.includes('urn:li:activity:123') ||
     Boolean(shortActivityId && shortActivityId[1].length < 15)
   );
+}
+
+function isCitedLinkedInUrl(postUrl: string, sourceUrl: string, citedLinkedInUrls: Set<string>) {
+  if (citedLinkedInUrls.size === 0) return false;
+  return citedLinkedInUrls.has(postUrl) || citedLinkedInUrls.has(sourceUrl);
 }
 
 function isAllowedMarket(market: string, targetMarkets: string[]) {
@@ -479,6 +495,32 @@ function extractOpenAiResponseText(payload: any) {
     }
   }
   return parts.join('\n').trim();
+}
+
+function extractOpenAiCitedLinkedInUrls(payload: unknown) {
+  const urls = new Set<string>();
+  const visit = (value: unknown, key = '') => {
+    if (!value) return;
+    if (typeof value === 'string') {
+      if (/url|uri|href/i.test(key)) {
+        const normalized = normalizeLinkedInUrl(value);
+        if (normalized) urls.add(normalized);
+      }
+      return;
+    }
+    if (Array.isArray(value)) {
+      value.forEach((item) => visit(item, key));
+      return;
+    }
+    if (typeof value === 'object') {
+      for (const [childKey, childValue] of Object.entries(value as Record<string, unknown>)) {
+        visit(childValue, childKey);
+      }
+    }
+  };
+
+  visit(payload);
+  return urls;
 }
 
 function parseJson(outputText: string) {
