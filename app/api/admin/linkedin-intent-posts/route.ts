@@ -18,6 +18,7 @@ export async function GET(request: NextRequest) {
       db.agentTasks.list({
         agentName: LINKEDIN_INTENT_POST_DISCOVERY_AGENT,
         entityType: LINKEDIN_INTENT_POST_ENTITY,
+        status: 'needs_review',
         limit,
         orderBy: 'created_at',
         orderDirection: 'desc',

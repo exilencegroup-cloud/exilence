@@ -64,6 +64,7 @@ assert.match(agent, /linkedin\.com/);
 assert.match(adminRoute, /LINKEDIN_INTENT_POST_ENTITY/);
 assert.match(adminRoute, /LINKEDIN_INTENT_POST_DISCOVERY_RUN_ENTITY/);
 assert.match(adminRoute, /db\.agentTasks\.list/);
+assert.match(adminRoute, /status:\s*'needs_review'/);
 assert.match(adminRoute, /\/api\/admin\/linkedin-intent-posts/);
 assert.match(adminPage, /LinkedIn Intent Posts/);
 assert.match(adminPage, /Daily at 1:00 PM IST/);
