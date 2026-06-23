@@ -15,6 +15,7 @@ for (const file of [
   'app/api/cron/sales-channel/route.ts',
   'app/api/cron/sales-channel-send/route.ts',
   'app/api/automation/lead-discovery/route.ts',
+  'app/api/automation/linkedin-intent-posts/route.ts',
   'app/api/automation/business-opportunities/send/route.ts',
   'app/api/automation/outreach-performance/route.ts',
 ]) {
@@ -25,6 +26,7 @@ const vercel = JSON.parse(read('vercel.json'));
 const salesCron = read('app/api/cron/sales-channel/route.ts');
 const salesSendCron = read('app/api/cron/sales-channel-send/route.ts');
 const leadDiscovery = read('app/api/automation/lead-discovery/route.ts');
+const linkedinIntentPosts = read('app/api/automation/linkedin-intent-posts/route.ts');
 const autoSender = read('app/api/automation/business-opportunities/send/route.ts');
 const performance = read('app/api/automation/outreach-performance/route.ts');
 const scheduledLeadDiscovery = read('app/lib/scheduledLeadDiscovery.ts');
@@ -49,7 +51,7 @@ for (const cron of [
   );
 }
 
-for (const source of [salesCron, salesSendCron, leadDiscovery, autoSender, performance]) {
+for (const source of [salesCron, salesSendCron, leadDiscovery, linkedinIntentPosts, autoSender, performance]) {
   assert.match(source, /requireAutomationAuth\(request\)/);
   assert.match(source, /export const runtime\s*=\s*'nodejs'/);
   assert.match(source, /export const maxDuration\s*=\s*60/);
@@ -73,6 +75,8 @@ assert.match(leadDiscovery, /normalizeLeadDiscoveryRows/);
 assert.match(leadDiscovery, /createBusinessOpportunityTasks/);
 assert.match(leadDiscovery, /upsertLeadDiscoveryTask/);
 assert.match(leadDiscovery, /auto_send/);
+assert.match(linkedinIntentPosts, /runLinkedInIntentPostDiscovery/);
+assert.match(linkedinIntentPosts, /\/api\/automation\/linkedin-intent-posts/);
 assert.match(autoSender, /runBusinessOpportunityAutoSend/);
 assert.match(performance, /summarizeVariantPerformance/);
 assert.match(performance, /outreachPerformanceSnapshots\.create/);
