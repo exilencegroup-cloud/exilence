@@ -23,8 +23,8 @@ assert.match(cronRoute, /runLinkedInIntentPostDiscovery\(\{\s*limit:\s*DAILY_LIN
 assert.match(cronRoute, /\/api\/cron\/linkedin-intent-posts/);
 
 assert.ok(
-  vercel.crons?.some((entry) => entry.path === '/api/cron/linkedin-intent-posts' && entry.schedule === '30 7 * * *'),
-  'vercel.json should schedule LinkedIn intent posts daily at 1 PM IST / 07:30 UTC'
+  !vercel.crons?.some((entry) => entry.path === '/api/cron/linkedin-intent-posts'),
+  'LinkedIn intent posts cron should stay paused until a compliant source is selected'
 );
 
 assert.match(agent, /LINKEDIN_INTENT_POST_DISCOVERY_AGENT\s*=\s*'linkedin_intent_post_discovery_agent'/);

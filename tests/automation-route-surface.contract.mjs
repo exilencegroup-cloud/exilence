@@ -46,7 +46,6 @@ for (const cron of [
   { path: '/api/cron/sales-channel-send', schedule: '0 5 * * *' },
   { path: '/api/cron/sales-channel-send', schedule: '10 5 * * *' },
   { path: '/api/automation/outreach-performance', schedule: '15 5 * * *' },
-  { path: '/api/cron/linkedin-intent-posts', schedule: '30 7 * * *' },
 ]) {
   assert.ok(
     vercel.crons?.some((entry) => entry.path === cron.path && entry.schedule === cron.schedule),
@@ -83,6 +82,10 @@ assert.match(linkedinIntentPosts, /\/api\/automation\/linkedin-intent-posts/);
 assert.match(linkedinIntentPostsCron, /runLinkedInIntentPostDiscovery/);
 assert.match(linkedinIntentPostsCron, /DAILY_LINKEDIN_INTENT_POST_LIMIT\s*=\s*10/);
 assert.match(linkedinIntentPostsCron, /\/api\/cron\/linkedin-intent-posts/);
+assert.ok(
+  !vercel.crons?.some((entry) => entry.path === '/api/cron/linkedin-intent-posts'),
+  'LinkedIn intent posts cron should stay paused until a compliant source is selected'
+);
 assert.match(autoSender, /runBusinessOpportunityAutoSend/);
 assert.match(performance, /summarizeVariantPerformance/);
 assert.match(performance, /outreachPerformanceSnapshots\.create/);
