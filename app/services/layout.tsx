@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     url: "https://exilence.tech/services",
     images: [
       {
-        url: "https://exilence.tech/og-image.svg",
+        url: "https://exilence.tech/exilence-og.png",
         width: 1200,
         height: 630,
         alt: "EXILENCE - AI Development Services",
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "AI Development Services | Exilence",
     description: "AI-powered services including AI product development, automation systems, AI agents, marketing automation, and intelligent analytics.",
-    images: ["https://exilence.tech/twitter-image.svg"],
+    images: ["https://exilence.tech/exilence-twitter.png"],
   },
   alternates: {
     canonical: "https://exilence.tech/services",

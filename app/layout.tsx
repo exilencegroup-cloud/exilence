@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     siteName: "EXILENCE",
     images: [
       {
-        url: "https://exilence.tech/og-image.svg",
+        url: "https://exilence.tech/exilence-og.png",
         width: 1200,
         height: 630,
         alt: "EXILENCE - AI-First Development Company",
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "EXILENCE | AI-First Development Company",
     description: "AI-driven web & app experiences for brands that want to dominate. We engineer growth machines.",
-    images: ["https://exilence.tech/twitter-image.svg"],
+    images: ["https://exilence.tech/exilence-twitter.png"],
   },
   alternates: {
     canonical: "https://exilence.tech",

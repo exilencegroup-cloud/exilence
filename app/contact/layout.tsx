@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     url: "https://exilence.tech/contact",
     images: [
       {
-        url: "https://exilence.tech/og-image.svg",
+        url: "https://exilence.tech/exilence-og.png",
         width: 1200,
         height: 630,
         alt: "EXILENCE - Contact AI Development Company",
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Contact AI Development Company | Exilence",
     description: "Get in touch with Exilence, an AI-first development company. We work with startups, ecommerce brands, and enterprises globally.",
-    images: ["https://exilence.tech/twitter-image.svg"],
+    images: ["https://exilence.tech/exilence-twitter.png"],
   },
   alternates: {
     canonical: "https://exilence.tech/contact",

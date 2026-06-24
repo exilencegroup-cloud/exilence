@@ -53,7 +53,7 @@ export async function generateMetadata({
       type: "article",
       images: [
         {
-          url: `${baseUrl}/og-image.svg`,
+          url: `${baseUrl}/exilence-og.png`,
           width: 1200,
           height: 630,
           alt: `${page.question} - Exilence AI Guide`,
@@ -64,7 +64,7 @@ export async function generateMetadata({
       card: "summary_large_image",
       title: `${page.question} | Exilence AI Guide`,
       description: page.description,
-      images: [`${baseUrl}/twitter-image.svg`],
+      images: [`${baseUrl}/exilence-twitter.png`],
     },
     robots: {
       index: true,

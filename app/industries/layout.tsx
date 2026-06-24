@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     url: "https://exilence.tech/industries",
     images: [
       {
-        url: "https://exilence.tech/og-image.svg",
+        url: "https://exilence.tech/exilence-og.png",
         width: 1200,
         height: 630,
         alt: "EXILENCE - AI Solutions for Industries",
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     title: "AI Solutions for Industries | Exilence",
     description:
       "AI-powered solutions for healthcare, real estate, e-commerce, fitness, logistics, education, manufacturing, professional services, SaaS, startups, agencies, and enterprises.",
-    images: ["https://exilence.tech/twitter-image.svg"],
+    images: ["https://exilence.tech/exilence-twitter.png"],
   },
   alternates: {
     canonical: "https://exilence.tech/industries",

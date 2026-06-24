@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     url: "https://exilence.tech/work",
     images: [
       {
-        url: "https://exilence.tech/og-image.svg",
+        url: "https://exilence.tech/exilence-og.png",
         width: 1200,
         height: 630,
         alt: "EXILENCE - AI Case Studies & Work",
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "AI Case Studies & Work | Exilence",
     description: "Real results from AI-powered systems that increase revenue, automate operations, and scale businesses.",
-    images: ["https://exilence.tech/twitter-image.svg"],
+    images: ["https://exilence.tech/exilence-twitter.png"],
   },
   alternates: {
     canonical: "https://exilence.tech/work",
