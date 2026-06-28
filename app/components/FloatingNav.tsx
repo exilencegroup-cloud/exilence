@@ -9,6 +9,7 @@ const navLinks = [
   { label: "Work", href: "/work", isPage: true },
   { label: "Services", href: "/services", isPage: true },
   { label: "Industries", href: "/industries", isPage: true },
+  { label: "Blog", href: "/blog", isPage: true },
   { label: "About", href: "/about", isPage: true },
 ];
 

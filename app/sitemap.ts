@@ -1,4 +1,5 @@
 import { MetadataRoute } from 'next'
+import { blogPosts } from './data/blogPosts'
 import { caseStudiesData } from './data/caseStudyData'
 import { aiGuidePages, industrySolutionPages } from './data/seoLandingPages'
 
@@ -72,6 +73,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     ...aiGuidePages.map((page) => ({
       url: `${baseUrl}/ai-guides/${page.slug}`,
+      lastModified,
+      changeFrequency: 'monthly' as const,
+      priority: 0.76,
+    })),
+    {
+      url: `${baseUrl}/blog`,
+      lastModified,
+      changeFrequency: 'weekly',
+      priority: 0.78,
+    },
+    ...blogPosts.map((post) => ({
+      url: `${baseUrl}/blog/${post.slug}`,
       lastModified,
       changeFrequency: 'monthly' as const,
       priority: 0.76,
