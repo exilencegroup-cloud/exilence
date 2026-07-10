@@ -163,7 +163,18 @@ export default function FloatingNav() {
             ))}
           </nav>
 
-          {/* CTA Button with neon glow */}
+          {/* CTA Buttons */}
+          <a
+            href="/ai-automation-opportunity-finder"
+            onClick={(e) => {
+              trackButtonClick('AI Opportunity Finder', 'navigation');
+              handleNavClick(e, "/ai-automation-opportunity-finder");
+            }}
+            className="relative flex items-center gap-1.5 px-4 py-2 rounded-lg text-[12.5px] font-medium text-[#D4D4D8] border border-white/[0.2] bg-transparent transition-all duration-300 hover:text-white hover:border-white/40"
+          >
+            <span className="relative z-10">AI Opportunity Finder</span>
+            <ArrowUpRight className="w-3.5 h-3.5 relative z-10" />
+          </a>
           <a
             ref={buttonRef}
             href="/contact"
@@ -249,11 +260,24 @@ export default function FloatingNav() {
                 trackButtonClick('Get in Touch (Mobile Overlay)', 'mobile-menu').catch(() => {});
                 handleNavClick(e, "/contact");
               }}
-              className="mt-4 flex items-center gap-2 px-6 py-3 rounded-full text-sm font-medium text-white bg-gradient-to-br from-[#7C3AED] via-[#4F46E5] to-[#2563EB] cursor-pointer"
-            >
-              Get in Touch
-              <ArrowUpRight className="w-4 h-4" />
-            </a>
+            className="mt-4 flex items-center gap-2 px-6 py-3 rounded-full text-sm font-medium text-white bg-gradient-to-br from-[#7C3AED] via-[#4F46E5] to-[#2563EB] cursor-pointer"
+          >
+            Get in Touch
+            <ArrowUpRight className="w-4 h-4" />
+          </a>
+          <a
+            href="/ai-automation-opportunity-finder"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              trackButtonClick('AI Opportunity Finder (Mobile Overlay)', 'mobile-menu').catch(() => {});
+              handleNavClick(e, "/ai-automation-opportunity-finder");
+            }}
+            className="flex items-center gap-2 px-6 py-3 rounded-full text-sm font-medium text-[#D4D4D8] border border-white/[0.2] bg-transparent cursor-pointer"
+          >
+            AI Opportunity Finder
+            <ArrowUpRight className="w-4 h-4" />
+          </a>
           </div>
         </div>
       )}
