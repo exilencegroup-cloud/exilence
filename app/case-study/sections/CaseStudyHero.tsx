@@ -129,10 +129,13 @@ export default function CaseStudyHero({ data, designHints }: CaseStudyHeroProps)
             </div>
 
             {/* CTA */}
-            <button className="group flex items-center gap-2 px-8 py-4 bg-white text-[#0B0B0C] font-semibold rounded-lg hover:bg-[#A1A1AA] transition-all duration-500 hover:scale-105 mt-4">
-              Read Full Case Study
+            <a
+              href="https://exilence.tech/ai-automation-opportunity-finder"
+              className="group mt-4 flex items-center gap-2 rounded-lg bg-white px-8 py-4 font-semibold text-[#0B0B0C] transition-all duration-500 hover:scale-105 hover:bg-[#A1A1AA]"
+            >
+              Try Calculator
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-            </button>
+            </a>
           </div>
 
           {/* Right: Stats */}
