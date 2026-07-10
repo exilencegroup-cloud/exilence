@@ -48,7 +48,7 @@ export default function CaseStudyProblem({ data, designHints }: CaseStudyProblem
   const issueIcons = [XCircle, Clock, Users, DollarSign];
 
   return (
-    <section ref={sectionRef} className="relative py-32 bg-[#0B0B0C]">
+    <section ref={sectionRef} className="relative bg-[#0B0B0C] py-20 lg:py-24">
       <div className="relative z-10 max-w-[1440px] mx-auto px-6 lg:px-20">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
           {/* Left Content */}

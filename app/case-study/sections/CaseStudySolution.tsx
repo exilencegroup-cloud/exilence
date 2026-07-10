@@ -48,13 +48,13 @@ export default function CaseStudySolution({ data, designHints }: CaseStudySoluti
   }, []);
 
   return (
-    <section ref={sectionRef} className="relative py-32 bg-[#0B0B0C]">
+    <section ref={sectionRef} className="relative bg-[#0B0B0C] py-20 lg:py-24">
       {/* Background Glow */}
       <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-green-500/5 rounded-full blur-[150px] pointer-events-none" />
 
       <div className="relative z-10 max-w-[1440px] mx-auto px-6 lg:px-20">
         {/* Header */}
-        <div className="solution-header text-center mb-16">
+        <div className="solution-header mb-12 text-center lg:mb-14">
           <span className="text-sm tracking-widest uppercase text-green-400">Solution</span>
           <h2 className="mt-4 text-[clamp(2rem,4vw,3rem)] font-bold text-white">{data?.title}</h2>
           <p className="mt-4 text-lg text-[#D4D4D8] max-w-3xl mx-auto">{data?.description}</p>
@@ -84,7 +84,7 @@ export default function CaseStudySolution({ data, designHints }: CaseStudySoluti
         </div>
 
         {/* SEO Keywords */}
-        <div className="mt-16 flex flex-wrap justify-center gap-3">
+        <div className="mt-12 flex flex-wrap justify-center gap-3 lg:mt-14">
           {(data?.keywords || []).map((keyword: string, i: number) => (
             <span key={i} className="px-4 py-2 bg-white/5 border border-white/10 rounded-full text-sm text-white/80">
               {keyword}

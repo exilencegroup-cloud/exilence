@@ -6,9 +6,9 @@ interface CaseStudyResultsProps {
 
 export default function CaseStudyResults({ data }: CaseStudyResultsProps) {
   return (
-    <section className="relative py-32 bg-[#0B0B0C]">
+    <section className="relative bg-[#0B0B0C] py-20 lg:py-24">
       <div className="relative z-10 max-w-[1440px] mx-auto px-6 lg:px-20">
-        <div className="text-center mb-16">
+        <div className="mb-12 text-center lg:mb-14">
           <span className="text-sm tracking-widest uppercase text-green-400">
             Results
           </span>
@@ -20,7 +20,7 @@ export default function CaseStudyResults({ data }: CaseStudyResultsProps) {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+        <div className="mb-12 grid grid-cols-1 gap-8 md:grid-cols-3 lg:mb-14">
           {(data?.metrics || []).map((metric: any, index: number) => (
             <div key={index} className="text-center">
               <div className="text-5xl font-bold text-white mb-2">

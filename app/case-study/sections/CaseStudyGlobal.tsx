@@ -37,7 +37,7 @@ export default function CaseStudyGlobal({ data }: CaseStudyGlobalProps) {
   }, []);
 
   return (
-    <section ref={sectionRef} className="relative py-32 bg-[#0B0B0C] overflow-hidden">
+    <section ref={sectionRef} className="relative overflow-hidden bg-[#0B0B0C] py-20 lg:py-24">
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] opacity-10 pointer-events-none">
         <div className="absolute inset-0 border border-white/20 rounded-full" />
         <div className="absolute inset-8 border border-white/10 rounded-full" />
@@ -45,7 +45,7 @@ export default function CaseStudyGlobal({ data }: CaseStudyGlobalProps) {
       </div>
 
       <div className="relative z-10 max-w-[1440px] mx-auto px-6 lg:px-20">
-        <div className="global-header text-center mb-16">
+        <div className="global-header mb-12 text-center lg:mb-14">
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-full mb-6">
             <Globe className="w-4 h-4 text-white/70" />
             <span className="text-sm text-white/70">Global Impact</span>
@@ -54,7 +54,7 @@ export default function CaseStudyGlobal({ data }: CaseStudyGlobalProps) {
           <p className="text-[#D4D4D8] max-w-2xl mx-auto">{data.description}</p>
         </div>
 
-        <div className="flex flex-wrap justify-center gap-4 lg:gap-6 mb-12">
+        <div className="mb-8 flex flex-wrap justify-center gap-4 lg:mb-10 lg:gap-6">
           {(data.regions || []).map((region: string, i: number) => (
             <div 
               key={i}

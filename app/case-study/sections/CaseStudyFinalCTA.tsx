@@ -31,7 +31,7 @@ export default function CaseStudyFinalCTA({ data }: CaseStudyFinalCTAProps) {
   }, []);
 
   return (
-    <section ref={sectionRef} className="relative py-32 bg-[#0B0B0C] overflow-hidden">
+    <section ref={sectionRef} className="relative overflow-hidden bg-[#0B0B0C] py-20 lg:py-24">
       <div className="absolute inset-0">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-green-500/5 rounded-full blur-[150px] pointer-events-none" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0C] via-transparent to-[#0B0B0C] pointer-events-none" />
@@ -66,7 +66,7 @@ export default function CaseStudyFinalCTA({ data }: CaseStudyFinalCTAProps) {
 
           <p className="text-white/50 text-sm">{data.description}</p>
 
-          <div className="mt-16 pt-16 border-t border-white/10">
+          <div className="mt-12 border-t border-white/10 pt-12 lg:mt-14 lg:pt-14">
             <div className="flex flex-wrap items-center justify-center gap-8 text-sm text-white/50">
               <span className="flex items-center gap-2">
                 <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />

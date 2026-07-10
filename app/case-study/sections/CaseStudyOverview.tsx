@@ -6,9 +6,9 @@ interface CaseStudyOverviewProps {
 
 export default function CaseStudyOverview({ data }: CaseStudyOverviewProps) {
   return (
-    <section className="relative py-32 bg-[#0B0B0C]">
+    <section className="relative bg-[#0B0B0C] py-20 lg:py-24">
       <div className="relative z-10 max-w-[1440px] mx-auto px-6 lg:px-20">
-        <div className="text-center mb-16">
+        <div className="mb-12 text-center lg:mb-14">
           <span className="text-sm tracking-widest uppercase text-[#D4D4D8]">
             Project Overview
           </span>

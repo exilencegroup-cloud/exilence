@@ -36,9 +36,9 @@ export default function CaseStudyImplementation({ data }: CaseStudyImplementatio
   }, []);
 
   return (
-    <section ref={sectionRef} className="relative py-32 bg-[#0B0B0C]">
+    <section ref={sectionRef} className="relative bg-[#0B0B0C] py-20 lg:py-24">
       <div className="relative z-10 max-w-[1440px] mx-auto px-6 lg:px-20">
-        <div className="impl-header text-center mb-16">
+        <div className="impl-header mb-12 text-center lg:mb-14">
           <span className="text-sm tracking-widest uppercase text-[#D4D4D8]">Implementation</span>
           <h2 className="mt-4 text-[clamp(2rem,4vw,3rem)] font-bold text-white">{data.title}</h2>
         </div>
