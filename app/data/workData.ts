@@ -84,6 +84,18 @@ export const workAllCasesData = {
   title: "Featured Casestudies",
   caseStudies: [
     {
+      id: 20,
+      title: "Why We Built an AI Automation Opportunity Finder for Website Audits",
+      category: "Growth Systems",
+      categoryValue: "growth",
+      result: "24/7",
+      resultLabel: "AI Audit Access",
+      description: "Internal Exilence tool for website AI audits, automation opportunity assessment, customer journey analysis, and inbound lead qualification.",
+      region: "Global",
+      slug: "ai-automation-opportunity-finder-website-ai-audit-tool",
+      caseStudyUrl: "/case-study/ai-automation-opportunity-finder-website-ai-audit-tool",
+    },
+    {
       id: 19,
       title: "How We Reduced Customer Support Work by 70% Using AI Agents",
       category: "Agent Systems",

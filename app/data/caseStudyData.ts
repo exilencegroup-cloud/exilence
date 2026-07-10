@@ -1563,6 +1563,217 @@ export const caseStudiesData: Record<number, {
       cta: "Build Your AI Support Agent",
       description: "Exilence can map your customer support workflows and design an AI support automation system around your team, tools, and customer experience goals."
     }
+  },
+  20: {
+    slug: "ai-automation-opportunity-finder-website-ai-audit-tool",
+    seoData: {
+      title: "AI Automation Opportunity Finder Case Study | Website AI Audit Tool",
+      description: "Learn why Exilence built an AI Automation Opportunity Finder to scan public websites, identify automation opportunities, qualify inbound leads, and recommend the best first AI workflow to build.",
+      keywords: [
+        "AI Automation Opportunity Finder",
+        "website AI audit tool",
+        "AI automation audit",
+        "AI business audit tool",
+        "AI opportunity assessment",
+        "website automation audit",
+        "identify automation opportunities",
+        "AI lead qualification tool",
+        "AI automation strategy tool",
+        "business process automation assessment",
+        "customer journey automation analysis",
+        "AI workflow opportunity finder"
+      ]
+    },
+    heroData: {
+      h1: "AI Automation Opportunity Finder Case Study",
+      headline: "Why We Built an AI Automation Opportunity Finder for Website Audits",
+      subtext: "Exilence built an internal AI website audit tool to turn broad inbound interest into a clear automation brief. The product scans a public website, identifies automation opportunities, maps customer journey friction, and recommends the first AI workflow to prioritize.",
+      clientInfo: {
+        type: "Internal Product",
+        industry: "AI Automation and Lead Qualification",
+        location: "Global"
+      },
+      stats: [
+        { value: "24/7", label: "Website AI Audit Access" },
+        { value: "<5 min", label: "First-Pass Opportunity Brief" },
+        { value: "1", label: "Recommended First Automation" }
+      ]
+    },
+    overviewData: {
+      clientInfo: {
+        type: "Internal Exilence Growth System",
+        industry: "AI Automation Discovery",
+        location: "Global"
+      },
+      results: [
+        { value: "24/7", label: "Always-on AI website audit tool" },
+        { value: "<5 min", label: "Fast automation opportunity report" },
+        { value: "1", label: "Prioritized first automation recommendation" }
+      ]
+    },
+    problemData: {
+      title: "The AI Audit and Lead Qualification Challenge",
+      description: "Many inbound visitors understood that AI could improve their business, but they could not clearly identify the right first workflow to automate before booking a strategy call.",
+      challenges: [
+        "Prospects often arrived with broad questions like how AI can automate my business or where to start with AI automation",
+        "Manual discovery required repeated review of the same public website signals before every sales or strategy conversation",
+        "There was no lightweight website AI audit experience to turn curiosity into a structured automation brief",
+        "Leads needed a clearer bridge between public website positioning and a realistic first AI automation recommendation"
+      ]
+    },
+    solutionData: {
+      label: "Solution",
+      title: "AI Website Audit and Automation Opportunity Finder",
+      description: "We designed a product-style AI automation audit tool that accepts a public website URL, scans visible business signals, generates an opportunity report, and recommends the highest-leverage first automation to pursue.",
+      components: [
+        {
+          title: "Public Website Signal Extraction",
+          description: "The tool reviews offer clarity, lead capture paths, customer journey friction, support signals, pricing complexity, and visible workflow clues across the website.",
+          impact: "Creates a structured website automation audit without needing internal system access.",
+          icon: "search"
+        },
+        {
+          title: "AI Opportunity Prioritization",
+          description: "The report ranks likely automation opportunities by business value, operational relevance, and implementation difficulty.",
+          impact: "Users get an AI opportunity assessment instead of a vague list of ideas.",
+          icon: "brain"
+        },
+        {
+          title: "Recommended First Automation",
+          description: "The system highlights one practical workflow to build first, with evidence and ROI logic based on visible website signals.",
+          impact: "Reduces decision friction and improves lead qualification quality.",
+          icon: "target"
+        },
+        {
+          title: "Conversion Path to Strategy Call",
+          description: "After the report, users can move directly into a strategy call with a clearer starting point and a more informed business context.",
+          impact: "Turns an AI business audit tool into a better sales discovery experience.",
+          icon: "workflow"
+        }
+      ],
+      keywords: [
+        "AI automation audit",
+        "website AI audit tool",
+        "AI opportunity assessment",
+        "AI lead qualification tool"
+      ]
+    },
+    implementationData: {
+      title: "Implementation Process",
+      description: "The tool was built as an internal growth and qualification system, combining website analysis, AI report generation, and conversion-focused UX.",
+      phases: [
+        "Mapped the public website signals most useful for AI automation discovery, including offer clarity, CTAs, support patterns, and workflow hints",
+        "Built URL normalization, safe website fetching, and page selection logic for reliable website AI audit coverage",
+        "Created the AI report layer for business summary, customer journey analysis, ranked automation opportunities, and first-step recommendation",
+        "Designed a product-style interface with scan states, structured report cards, and a clear next step into strategy and sales conversations",
+        "Connected analytics, conversion CTAs, and sitemap coverage so the tool also functions as an SEO and demand-capture surface"
+      ]
+    },
+    useCasesData: {
+      label: "Use Cases",
+      title: "Where the Tool Creates Value",
+      description: "The AI Automation Opportunity Finder is most useful where prospects need clarity before a deeper strategy conversation.",
+      cases: [
+        {
+          title: "Website AI Audit",
+          description: "Scans a public business website to generate a first-pass AI automation brief.",
+          impact: "Helps visitors understand where automation can fit their business.",
+          icon: "audit"
+        },
+        {
+          title: "AI Lead Qualification",
+          description: "Turns broad website traffic into more structured, better-informed conversations.",
+          impact: "Improves the quality of inbound discovery before a strategy call.",
+          icon: "filter"
+        },
+        {
+          title: "Automation Roadmap Starter",
+          description: "Highlights one realistic automation to build first instead of presenting an overwhelming list.",
+          impact: "Makes next-step decisions faster and easier.",
+          icon: "roadmap"
+        },
+        {
+          title: "Customer Journey Analysis",
+          description: "Surfaces likely friction in the visible lead capture and conversion flow.",
+          impact: "Connects automation recommendations to real user journey gaps.",
+          icon: "journey"
+        }
+      ]
+    },
+    resultsData: {
+      label: "Results",
+      title: "What the Tool Delivers",
+      description: "This internal product was designed to shorten the distance between website visit, AI discovery, and a qualified next conversation.",
+      metrics: [
+        { value: "24/7", label: "On-demand AI automation discovery" },
+        { value: "<5 min", label: "Fast first-pass AI audit experience" },
+        { value: "1", label: "Clear recommended first automation" },
+        { value: "Structured", label: "Better context for strategy calls" }
+      ],
+      testimonial: {
+        quote: "We built the tool because too many businesses know they need AI but do not know where to start. This product makes the first conversation far more concrete.",
+        author: "Exilence Team",
+        company: "Exilence"
+      }
+    },
+    techStackData: {
+      title: "Technical Architecture",
+      description: "The tool combines website retrieval, signal extraction, AI reasoning, and conversion-focused front-end flows.",
+      technologies: [
+        "Next.js",
+        "TypeScript",
+        "OpenAI",
+        "Zod",
+        "Undici",
+        "Website Fetching",
+        "Signal Extraction",
+        "Structured Opportunity Reports",
+        "Analytics Tracking"
+      ]
+    },
+    globalData: {
+      title: "Why Businesses Need a Website AI Audit Tool",
+      description: "This type of AI automation assessment is useful for service businesses, agencies, SaaS companies, and operators that know AI matters but need help identifying the highest-leverage first workflow.",
+      regions: [
+        "Service Businesses",
+        "SaaS",
+        "Agencies",
+        "B2B Companies"
+      ]
+    },
+    faqData: {
+      label: "FAQ",
+      title: "AI Automation Opportunity Finder FAQ",
+      description: "Answers for teams evaluating a website AI audit tool, AI automation audit process, or AI lead qualification workflow.",
+      faqs: [
+        {
+          question: "What is an AI Automation Opportunity Finder?",
+          answer: "An AI Automation Opportunity Finder is a tool that scans a public business website, summarizes the business model and customer journey, and recommends automation opportunities based on visible signals."
+        },
+        {
+          question: "How is this different from a generic AI audit?",
+          answer: "This tool is focused on practical first-step automation discovery. It prioritizes likely business value, visible workflow friction, and a clear recommendation instead of producing a broad generic audit."
+        },
+        {
+          question: "Why did Exilence build this tool?",
+          answer: "We built it because many inbound prospects were interested in AI but were unclear about the right first workflow to automate. The tool makes that first discovery step faster and more concrete."
+        },
+        {
+          question: "Can the tool analyze private internal processes?",
+          answer: "No. It only uses public website information. It is designed as a first-pass website AI audit and opportunity assessment, not a replacement for deeper operational discovery."
+        },
+        {
+          question: "Who should use a website AI audit tool like this?",
+          answer: "It is best for companies with complex services, manual lead qualification, repetitive customer workflows, or unclear next steps around AI automation."
+        }
+      ]
+    },
+    finalCtaData: {
+      title: "Want a clearer first AI automation for your business?",
+      subtitle: "Use the AI Automation Opportunity Finder to scan your website, surface likely opportunities, and start with the most practical workflow first.",
+      cta: "Try the AI Opportunity Finder",
+      description: "Exilence built this tool to turn broad AI curiosity into a structured automation brief and a better next conversation."
+    }
   }
 };
 
