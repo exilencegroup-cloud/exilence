@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ctaData } from "../../data/aiServiceData";
@@ -79,6 +80,20 @@ export default function AIFinalCTA() {
               <span>Enterprise-Grade Security</span>
             </div>
           </div>
+
+          {ctaData.relatedLinks?.length ? (
+            <div className="mt-10 flex flex-wrap justify-center gap-3">
+              {ctaData.relatedLinks.map((link: { label: string; href: string }) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm text-white/75 transition-colors hover:text-white hover:border-white/25"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+          ) : null}
         </div>
       </div>
     </section>

@@ -798,3 +798,267 @@ export function getIndustrySolutionPage(slug: string) {
 export function getAiGuidePage(slug: string) {
   return aiGuidePages.find((page) => page.slug === slug);
 }
+
+export const additionalIndustrySolutionPages: IndustrySolutionPage[] = [
+  {
+    slug: "saas",
+    keyword: "AI Solutions for SaaS",
+    description:
+      "AI Solutions for SaaS teams focused on lead qualification, onboarding, support automation, churn reduction, and product-driven customer workflows.",
+    audience:
+      "SaaS founders, revenue teams, product teams, and customer success operations",
+    intro:
+      "SaaS teams need AI that improves qualification, onboarding, support, and retention without creating another disconnected tool layer.",
+    painPoints: [
+      "Low-fit leads consume sales time",
+      "Onboarding questions create repetitive support work",
+      "Churn signals arrive too late",
+      "Customer context is scattered across tools",
+    ],
+    systems: [
+      {
+        title: "AI lead qualification and routing",
+        description:
+          "Capture fit, urgency, use case, and buyer context before routing leads to sales.",
+      },
+      {
+        title: "Onboarding and support automation",
+        description:
+          "Answer setup questions, handle FAQs, and route issues with shared context.",
+      },
+      {
+        title: "Churn and lifecycle intelligence",
+        description:
+          "Summarize product signals and trigger retention workflows earlier.",
+      },
+    ],
+    outcomes: [
+      "Higher demo quality",
+      "Faster onboarding support",
+      "Lower support load",
+      "Better retention visibility",
+    ],
+    faqs: [
+      {
+        question: "What AI Solutions for SaaS create the fastest ROI?",
+        answer:
+          "Lead qualification, onboarding support, AI helpdesk workflows, and churn detection are usually the strongest first investments.",
+      },
+      {
+        question: "Can AI Solutions for SaaS work with existing tools?",
+        answer:
+          "Yes. We design around your CRM, helpdesk, analytics, product data, and customer success stack.",
+      },
+    ],
+  },
+  {
+    slug: "agencies",
+    keyword: "AI Solutions for Agencies",
+    description:
+      "AI Solutions for Agencies that automate qualification, proposal support, reporting, client updates, and delivery coordination.",
+    audience:
+      "Marketing agencies, creative agencies, web agencies, and client service teams",
+    intro:
+      "Agencies gain leverage when AI reduces repetitive proposal, reporting, and communication work while leaving strategy and creativity with the team.",
+    painPoints: [
+      "Proposal work consumes senior time",
+      "Reporting creates delivery drag",
+      "Client updates are inconsistent",
+      "Inbound leads are not qualified cleanly",
+    ],
+    systems: [
+      {
+        title: "Lead qualification and discovery support",
+        description:
+          "Capture fit, budget, timeline, and scope before the first strategy call.",
+      },
+      {
+        title: "Proposal and reporting assistance",
+        description:
+          "Accelerate scope drafts, summaries, and recurring reporting tasks.",
+      },
+      {
+        title: "Client service automation",
+        description:
+          "Reduce repetitive updates and workflow-routing overhead.",
+      },
+    ],
+    outcomes: [
+      "Faster proposal turnaround",
+      "Lower delivery admin",
+      "More consistent client communication",
+      "Higher team leverage",
+    ],
+    faqs: [
+      {
+        question: "What AI Solutions for Agencies create the fastest ROI?",
+        answer:
+          "Lead qualification, proposal support, reporting automation, and client communication workflows usually create the fastest return.",
+      },
+      {
+        question: "Can agencies use AI without making delivery generic?",
+        answer:
+          "Yes. AI should remove repetitive operational work while keeping strategy and creative judgement with your team.",
+      },
+    ],
+  },
+  {
+    slug: "staffing-recruitment",
+    keyword: "AI Solutions for Staffing and Recruitment",
+    description:
+      "AI Solutions for Staffing and Recruitment that automate intake, qualification, candidate follow-up, scheduling, CRM hygiene, and reporting.",
+    audience:
+      "Staffing agencies, recruiting firms, and high-volume hiring operations",
+    intro:
+      "Staffing teams lose time on repetitive intake and inconsistent follow-up. Exilence builds AI systems that streamline candidate and client workflows while preserving recruiter judgement.",
+    painPoints: [
+      "Recruiters spend too much time on early qualification",
+      "Candidate follow-up is inconsistent",
+      "CRM hygiene depends on manual work",
+      "Pipeline visibility is weak",
+    ],
+    systems: [
+      {
+        title: "Recruitment lead qualification",
+        description:
+          "Capture role requirements, urgency, budget, and fit signals before routing.",
+      },
+      {
+        title: "Candidate intake support",
+        description:
+          "Automate screening questions, summaries, and follow-up workflows.",
+      },
+      {
+        title: "Pipeline automation and reporting",
+        description:
+          "Handle reminders, updates, and reporting across stages.",
+      },
+    ],
+    outcomes: [
+      "Faster qualification",
+      "Better response consistency",
+      "Cleaner CRM data",
+      "Higher recruiter leverage",
+    ],
+    faqs: [
+      {
+        question: "How can AI Solutions for Staffing and Recruitment help?",
+        answer:
+          "AI can automate early qualification, candidate follow-up, scheduling, and system updates so recruiters spend more time on relationships and placement decisions.",
+      },
+      {
+        question: "Can AI replace recruiters?",
+        answer:
+          "No. It works best removing repetitive admin while recruiters keep ownership of evaluation and hiring judgement.",
+      },
+    ],
+  },
+  {
+    slug: "legal-services",
+    keyword: "AI Solutions for Legal Services",
+    description:
+      "AI Solutions for Legal Services that automate intake, document workflows, matter updates, research support, and legal operations reporting.",
+    audience:
+      "Law firms, legal operations teams, and compliance-focused service organizations",
+    intro:
+      "Legal teams need operational leverage without compromising quality or trust. Exilence builds AI systems for intake, workflow support, and communication while leaving legal judgement with qualified professionals.",
+    painPoints: [
+      "Client intake is slow",
+      "Admin work reduces billable capacity",
+      "Status updates consume senior time",
+      "Document workflows are inconsistent",
+    ],
+    systems: [
+      {
+        title: "Legal intake automation",
+        description:
+          "Collect matter context, documents, and urgency before routing.",
+      },
+      {
+        title: "Document and matter workflow support",
+        description:
+          "Assist with summaries, notes, and communication workflows.",
+      },
+      {
+        title: "Legal operations dashboards",
+        description:
+          "Track intake speed, workload, and matter flow.",
+      },
+    ],
+    outcomes: [
+      "Faster intake",
+      "Lower admin load",
+      "More consistent communication",
+      "Clearer operational visibility",
+    ],
+    faqs: [
+      {
+        question: "Can AI Solutions for Legal Services make legal decisions?",
+        answer:
+          "No. Exilence focuses on operations, intake, workflow support, and documentation assistance while legal advice stays with licensed professionals.",
+      },
+      {
+        question: "What legal workflows are best to automate first?",
+        answer:
+          "Intake, document collection, internal updates, and operational reporting are usually the strongest first workflows.",
+      },
+    ],
+  },
+];
+
+export const allIndustrySolutionPages: IndustrySolutionPage[] = [
+  ...industrySolutionPages,
+  ...additionalIndustrySolutionPages,
+];
+
+export function getAllIndustrySolutionPage(slug: string) {
+  return allIndustrySolutionPages.find((page) => page.slug === slug);
+}
+
+export type AiGuideRelatedResource = {
+  label: string;
+  href: string;
+};
+
+export const aiGuideRelatedResources: Record<string, AiGuideRelatedResource[]> = {
+  "how-can-ai-automate-my-business": [
+    { label: "AI Automation Services", href: "/services/ai-automation" },
+    { label: "AI Automation Opportunity Finder", href: "/ai-automation-opportunity-finder" },
+    { label: "AI Consulting Services", href: "/services/ai-consulting" },
+  ],
+  "how-much-does-ai-automation-cost": [
+    { label: "AI Consulting Services", href: "/services/ai-consulting" },
+    { label: "n8n Automation Services", href: "/services/n8n-automation" },
+    { label: "AI Integration Services", href: "/services/ai-integration" },
+  ],
+  "what-business-processes-should-be-automated": [
+    { label: "AI Automation Services", href: "/services/ai-automation" },
+    { label: "AI Agent Development", href: "/services/autonomous-agent-systems" },
+    { label: "Case Studies", href: "/work" },
+  ],
+  "how-do-ai-agents-work": [
+    { label: "AI Agent Development", href: "/services/autonomous-agent-systems" },
+    { label: "AI Integration Services", href: "/services/ai-integration" },
+    { label: "AI Automation Services", href: "/services/ai-automation" },
+  ],
+  "what-is-agentic-ai": [
+    { label: "AI Agent Development", href: "/services/autonomous-agent-systems" },
+    { label: "Custom AI Software Development", href: "/services/ai-product-architecture" },
+    { label: "AI Consulting Services", href: "/services/ai-consulting" },
+  ],
+  "how-can-ai-increase-sales": [
+    { label: "AI Sales & Marketing Automation", href: "/services/autonomous-growth-systems" },
+    { label: "AI Automation Services", href: "/services/ai-automation" },
+    { label: "AI Opportunity Finder", href: "/ai-automation-opportunity-finder" },
+  ],
+  "how-can-ai-reduce-operational-costs": [
+    { label: "AI Automation Services", href: "/services/ai-automation" },
+    { label: "n8n Automation Services", href: "/services/n8n-automation" },
+    { label: "AI Analytics & Decision Intelligence", href: "/services/intelligence-decision-systems" },
+  ],
+  "best-ai-solutions-for-small-businesses": [
+    { label: "AI Consulting Services", href: "/services/ai-consulting" },
+    { label: "AI Automation Opportunity Finder", href: "/ai-automation-opportunity-finder" },
+    { label: "AI Automation Services", href: "/services/ai-automation" },
+  ],
+};

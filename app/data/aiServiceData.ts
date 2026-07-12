@@ -1,18 +1,18 @@
-// Data file for AI Product Architecture service page
+// Data file for custom AI software development service page
 // SEO-optimized content with AEO/GEO targeting
 
 export const heroData = {
-  h1: "AI Product Development Company for Custom AI Solutions",
-  headline: "We Design and Build AI-Native Products That Scale",
+  h1: "Custom AI Software Development Company for AI Products and Internal Tools",
+  headline: "Custom AI Software Development for Teams Building AI-Native Products",
   subtext:
-    "Custom AI product development for startups, enterprises, and high-growth companies. We build scalable AI SaaS platforms, AI copilots, and intelligent systems using LLMs, automation, and advanced data architecture.",
+    "We design and build custom AI software for startups, enterprises, and high-growth teams. From AI SaaS platforms and copilots to internal tools and workflow systems, we turn product ideas into scalable AI applications.",
   cta1: "Build Your AI Product",
   cta2: "Get AI Architecture Consultation",
 };
 
 export const whatWeBuildData = {
   label: "What We Build",
-  title: "AI Product Development Services",
+  title: "Custom AI Software Development Services",
   cards: [
     {
       title: "AI SaaS Platforms",
@@ -27,7 +27,7 @@ export const whatWeBuildData = {
       icon: "bot",
     },
     {
-      title: "Industry-Specific AI",
+      title: "Industry-Specific AI Applications",
       description:
         "Tailored AI systems for ecommerce, fintech, healthcare, SaaS, and more.",
       icon: "building",
@@ -35,7 +35,7 @@ export const whatWeBuildData = {
     {
       title: "LLM-Based Applications",
       description:
-        "Chatbots, automation systems, knowledge engines powered by GPT, Claude, Gemini.",
+        "Chatbots, workflow tools, knowledge engines, and AI interfaces powered by OpenAI, Claude, or Gemini.",
       icon: "brain",
     },
     {
@@ -65,7 +65,7 @@ export const processData = {
       number: "02",
       title: "Architecture & System Design",
       points: [
-        "AI model selection (OpenAI, Claude, etc.)",
+        "AI model selection",
         "Data flow & infrastructure design",
         "Security & scalability planning",
       ],
@@ -76,7 +76,7 @@ export const processData = {
       title: "MVP Development",
       points: [
         "Rapid prototyping",
-        "AI integration (LLMs, APIs)",
+        "AI integration and tool orchestration",
         "UI/UX for AI interactions",
       ],
       image: "/images/process-mvp.jpg",
@@ -106,7 +106,7 @@ export const processData = {
 
 export const useCasesData = {
   label: "Use Cases",
-  title: "AI Product Use Cases Across Industries",
+  title: "Custom AI Software Use Cases Across Industries",
   cases: [
     {
       title: "Ecommerce AI Assistant",
@@ -117,15 +117,14 @@ export const useCasesData = {
     },
     {
       title: "AI CRM for Sales Teams",
-      description:
-        "Lead scoring, follow-ups, conversation intelligence.",
+      description: "Lead scoring, follow-ups, and conversation intelligence.",
       stat: "3x",
       statLabel: "Pipeline Growth",
     },
     {
       title: "AI Copilot for Operations",
       description:
-        "Internal automation, document processing, workflow acceleration.",
+        "Internal automation, document processing, and workflow acceleration.",
       stat: "60%",
       statLabel: "Time Saved",
     },
@@ -146,7 +145,7 @@ export const useCasesData = {
 
 export const outcomesData = {
   label: "Outcomes",
-  title: "What You Achieve with AI Product Architecture",
+  title: "What You Achieve with Custom AI Software Development",
   outcomes: [
     {
       title: "Launch AI Products Faster",
@@ -163,7 +162,7 @@ export const outcomesData = {
     {
       title: "Build Scalable Infrastructure",
       description: "Enterprise-grade architecture from day one.",
-      metric: "∞",
+      metric: "Infinite",
       metricLabel: "Scalability",
     },
     {
@@ -211,7 +210,7 @@ export const techStackData = {
 
 export const globalData = {
   label: "Global Delivery",
-  title: "AI Product Development Company with Global Reach",
+  title: "Custom AI Software Development Company with Global Reach",
   description:
     "We work with startups and enterprises across major markets, delivering high-performance AI systems with enterprise-grade architecture.",
   countries: ["USA", "UK", "Canada", "UAE", "India"],
@@ -224,27 +223,33 @@ export const faqData = {
     {
       question: "What is AI product development?",
       answer:
-        "AI product development involves building software applications powered by artificial intelligence, such as machine learning models, LLMs, and automation systems. This includes everything from chatbots and recommendation engines to complex enterprise AI platforms.",
+        "AI product development involves building software applications powered by artificial intelligence, including LLM features, copilots, workflow automation, recommendation systems, and internal AI tools.",
+    },
+    {
+      question:
+        "What is the difference between AI product development and AI integration services?",
+      answer:
+        "AI product development is for net-new software products or internal tools built around AI. AI integration services are for adding AI capabilities into systems you already use, such as CRM, support, or reporting platforms.",
     },
     {
       question: "How much does it cost to build an AI product?",
       answer:
-        "Costs vary depending on complexity, features, and integrations. MVP AI products typically start from mid to high-ticket ranges ($50K-$250K+), with enterprise solutions scaling based on requirements. We provide detailed estimates after discovery.",
+        "Costs vary depending on complexity, features, integrations, and data needs. MVP AI products typically start in the mid to high-ticket range, while larger platforms scale based on architecture and rollout scope.",
     },
     {
       question: "How long does it take to build an AI SaaS product?",
       answer:
-        "An MVP can be built in 4–12 weeks, while full-scale platforms take 3-6 months depending on complexity. Our process prioritizes rapid prototyping to get you to market quickly, then iterative improvement.",
+        "An MVP can often be built in 4 to 12 weeks, while larger platforms take longer depending on product complexity, integrations, and security requirements. We prioritize getting to a usable launch quickly, then iterating with real feedback.",
     },
     {
       question: "Which AI models do you use?",
       answer:
-        "We work with OpenAI (GPT-4, GPT-3.5), Anthropic Claude, Google Gemini, and custom models depending on use case. We select the best model for your specific needs based on performance, cost, and capabilities.",
+        "We work with OpenAI, Anthropic Claude, Google Gemini, and other model options depending on the use case. We select the best model mix based on performance, cost, and system requirements.",
     },
     {
       question: "Do you work with startups or enterprises?",
       answer:
-        "Both. We partner with venture-backed startups building AI-first products and enterprises integrating AI into existing systems. Our approach scales from MVP to enterprise deployment.",
+        "Both. We partner with venture-backed startups building AI-first products and enterprises creating internal AI tools or customer-facing software. Our approach scales from MVP to enterprise deployment.",
     },
   ],
 };
@@ -253,4 +258,12 @@ export const ctaData = {
   headline: "Build your AI product with a team that understands scale.",
   cta1: "Book Strategy Call",
   cta2: "Get AI Roadmap",
+  relatedLinks: [
+    { label: "AI Integration Services", href: "/services/ai-integration" },
+    { label: "AI Consulting Services", href: "/services/ai-consulting" },
+    {
+      label: "AI Automation Opportunity Finder",
+      href: "/ai-automation-opportunity-finder",
+    },
+  ],
 };

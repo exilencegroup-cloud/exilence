@@ -98,12 +98,12 @@ export const whatWeDoData = {
   label: "What We Do",
   title: "Our Services",
   services: [
-    { title: "AI Product Architecture", description: "End-to-end AI product development" },
-    { title: "Intelligence & Decision Systems", description: "Data-driven decision automation" },
+    { title: "Custom AI Software Development", description: "End-to-end AI product development" },
+    { title: "AI Analytics & Decision Intelligence", description: "Data-driven decision automation" },
     { title: "Revenue Acceleration Systems", description: "Automated revenue optimization" },
-    { title: "Autonomous Agent Systems", description: "Intelligent AI agents for operations" },
-    { title: "Autonomous Growth Systems", description: "Self-improving growth engines" },
-    { title: "AI-Powered Branding & Digital Experiences", description: "Intelligent brand systems" },
+    { title: "AI Agent Development", description: "Intelligent AI agents for operations" },
+    { title: "AI Sales & Marketing Automation", description: "Self-improving growth engines" },
+    { title: "AI Brand & Digital Experience", description: "Intelligent brand systems" },
   ],
 };
 

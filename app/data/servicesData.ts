@@ -1,10 +1,10 @@
 export const servicesHeroData = {
-  h1: "AI Development Services for Automation, Growth & Intelligent Systems",
-  headline: "AI Systems That Run and Scale Your Business",
+  h1: "AI Automation Services, AI Agent Development, and Custom AI Systems",
+  headline: "AI Automation Services and Intelligent Systems for Modern Teams",
   subtext:
-    "Explore Exilence's AI-powered services including AI product development, automation systems, AI agents, marketing automation, and intelligent analytics designed to increase revenue, reduce operational costs, and scale modern businesses globally.",
+    "Explore Exilence services for AI automation, AI agent development, custom AI software, AI consulting, and intelligent business systems designed to reduce manual work and accelerate growth.",
   primaryCta: "Explore Services",
-  secondaryCta: "Build Your AI System",
+  secondaryCta: "See How AI Fits Your Business",
 };
 
 export const servicesPositioningData = {
@@ -25,9 +25,9 @@ export const servicesGridData = {
   services: [
     {
       id: "ai-product-architecture",
-      name: "AI Product Architecture",
+      name: "Custom AI Software Development",
       description:
-        "Build scalable AI-powered products and SaaS platforms tailored to your business.",
+        "Design and build custom AI software, internal tools, and AI-powered products tailored to your business model.",
       outcome: "Launch faster, scale smarter",
       cta: "Explore →",
       icon: "box",
@@ -35,9 +35,9 @@ export const servicesGridData = {
     },
     {
       id: "intelligence-decision-systems",
-      name: "Intelligence & Decision Systems",
+      name: "AI Analytics & Decision Intelligence",
       description:
-        "Turn your business data into predictive insights and real-time decision systems.",
+        "Turn business data into reporting, predictions, and decision support systems that improve execution.",
       outcome: "Better decisions, higher ROI",
       cta: "Explore →",
       icon: "brain",
@@ -55,9 +55,9 @@ export const servicesGridData = {
     },
     {
       id: "autonomous-agent-systems",
-      name: "Autonomous Agent Systems",
+      name: "AI Agent Development",
       description:
-        "Deploy AI agents that automate workflows, customer support, and business operations.",
+        "Build AI agents for customer support, lead qualification, internal workflows, and business operations.",
       outcome: "Reduced manual work, 24/7 execution",
       cta: "Explore →",
       icon: "bot",
@@ -65,9 +65,9 @@ export const servicesGridData = {
     },
     {
       id: "autonomous-growth-systems",
-      name: "Autonomous Growth Systems",
+      name: "AI Sales & Marketing Automation",
       description:
-        "AI-powered marketing automation that runs and optimizes campaigns automatically.",
+        "Use AI to automate campaigns, follow-up, CRM activity, and growth workflows across the funnel.",
       outcome: "Scalable growth, better performance",
       cta: "Explore →",
       icon: "rocket",
@@ -75,7 +75,7 @@ export const servicesGridData = {
     },
     {
       id: "ai-brand-digital-experience",
-      name: "AI-Powered Brand & Digital Experience Systems",
+      name: "AI Brand & Digital Experience",
       description:
         "Build premium brands and high-converting websites powered by AI insights.",
       outcome: "Higher conversions, stronger positioning",
@@ -203,12 +203,12 @@ export const servicesFaqData = {
     {
       question: "What AI services do you offer?",
       answer:
-        "We offer AI product development, automation systems, AI agents, marketing automation, and data intelligence systems designed to increase revenue and scale businesses globally.",
+        "We offer AI automation services, AI agent development, custom AI software development, AI consulting, AI integration services, marketing automation, and decision intelligence systems.",
     },
     {
       question: "Which AI service should I start with?",
       answer:
-        "Most clients start with revenue systems to immediately impact their bottom line, or automation systems to reduce manual work. We recommend a strategy call to identify your best starting point based on your specific business goals and current infrastructure.",
+        "Most clients start with AI automation services to reduce manual work, AI consulting to define a roadmap, or AI agent development when a workflow needs more autonomous execution. We recommend a strategy call to identify the best starting point for your business.",
     },
     {
       question: "How much do AI services cost?",

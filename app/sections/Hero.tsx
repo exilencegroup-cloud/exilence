@@ -239,17 +239,17 @@ export default function Hero() {
           >
             <div className="inline-flex flex-col items-start text-left">
               <h1 className="animate-in text-[clamp(1.75rem,5.1vw,5.25rem)] 2xl:text-[clamp(2.5rem,5vw,6rem)] font-bold leading-[1.1] tracking-tight">
-                We Build <span className="text-[#D4D4D8]">Digital</span> Powerhouses
+                AI Automation and <span className="text-[#D4D4D8]">AI Agent</span> Development Company
               </h1>
               <p className="animate-in mt-4 lg:mt-6 text-base sm:text-lg lg:text-xl text-[#D4D4D8] leading-relaxed">
-                AI-driven web and app experiences for brands that want to dominate.
+                Exilence designs and deploys custom AI agents, workflow automation, and intelligent business systems that help companies reduce manual work, improve decisions, and accelerate growth.
               </p>
               <button
                 ref={buttonRef}
                 onClick={openChat}
                 className="mt-6 lg:mt-8 inline-flex items-center gap-2 px-6 py-3 md:px-8 md:py-4 rounded-lg bg-white text-[#0B0B0C] font-semibold hover:bg-[#A1A1AA] transition-all duration-500 hover:scale-105 pointer-events-auto relative z-30"
               >
-                <span className="relative z-10">Start a Project</span>
+                <span className="relative z-10">See How AI Fits Your Business</span>
                 <ArrowRight className="w-5 h-5 relative z-10 group-hover:translate-x-1 transition-transform" />
               </button>
             </div>

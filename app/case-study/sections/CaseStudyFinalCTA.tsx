@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight, Calendar } from "lucide-react";
@@ -66,6 +67,18 @@ export default function CaseStudyFinalCTA({ data }: CaseStudyFinalCTAProps) {
 
           <p className="text-white/50 text-sm">{data.description}</p>
 
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <Link href="/ai-automation-opportunity-finder" className="rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-white/80 transition-colors hover:border-white/30 hover:bg-white/5 hover:text-white">
+              Try AI Opportunity Finder
+            </Link>
+            <Link href="/services/ai-automation" className="rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-white/80 transition-colors hover:border-white/30 hover:bg-white/5 hover:text-white">
+              Explore AI Automation Services
+            </Link>
+            <Link href="/work" className="rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-white/80 transition-colors hover:border-white/30 hover:bg-white/5 hover:text-white">
+              See More Case Studies
+            </Link>
+          </div>
+
           <div className="mt-12 border-t border-white/10 pt-12 lg:mt-14 lg:pt-14">
             <div className="flex flex-wrap items-center justify-center gap-8 text-sm text-white/50">
               <span className="flex items-center gap-2">
@@ -83,3 +96,4 @@ export default function CaseStudyFinalCTA({ data }: CaseStudyFinalCTAProps) {
     </section>
   );
 }
+

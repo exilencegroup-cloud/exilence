@@ -1,7 +1,7 @@
 import { MetadataRoute } from 'next'
 import { blogPosts } from './data/blogPosts'
 import { caseStudiesData } from './data/caseStudyData'
-import { aiGuidePages, industrySolutionPages } from './data/seoLandingPages'
+import { aiGuidePages, allIndustrySolutionPages } from './data/seoLandingPages'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://exilence.tech'
@@ -9,10 +9,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const servicePages = [
     'ai-brand-digital-experience',
+    'ai-automation',
+    'ai-consulting',
+    'ai-integration',
     'ai-product-architecture',
     'autonomous-agent-systems',
     'autonomous-growth-systems',
     'intelligence-decision-systems',
+    'n8n-automation',
     'revenue-acceleration',
   ]
 
@@ -47,7 +51,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'weekly',
       priority: 0.9,
     },
-    ...industrySolutionPages.map((page) => ({
+    ...allIndustrySolutionPages.map((page) => ({
       url: `${baseUrl}/industries/${page.slug}`,
       lastModified,
       changeFrequency: 'monthly' as const,
@@ -103,3 +107,4 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ]
 }
+

@@ -16,6 +16,13 @@ const footerLinks = [
   { label: "Contact", href: "/contact" },
 ];
 
+const serviceLinks = [
+  { label: "AI Automation", href: "/services/ai-automation" },
+  { label: "n8n Automation", href: "/services/n8n-automation" },
+  { label: "AI Consulting", href: "/services/ai-consulting" },
+  { label: "AI Integration", href: "/services/ai-integration" },
+];
+
 export default function Footer() {
   return (
     <footer className="relative py-12 sm:py-16 px-6 sm:px-12 lg:px-20 border-t border-white/[0.08]">
@@ -47,6 +54,22 @@ export default function Footer() {
                 </a>
               ))}
             </nav>
+            <div className="mt-5 flex flex-col items-center md:items-start">
+              <h4 className="text-white/70 text-xs uppercase tracking-[0.18em] mb-3">
+                Popular Services
+              </h4>
+              <div className="flex flex-col gap-2">
+                {serviceLinks.map((link) => (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    className="text-[#D4D4D8] hover:text-white transition-colors duration-300 text-xs sm:text-sm"
+                  >
+                    {link.label}
+                  </a>
+                ))}
+              </div>
+            </div>
           </div>
 
           {/* Contact Information (NAP) */}

@@ -205,8 +205,8 @@ export const blogPosts: BlogPost[] = [
       "Before making a decision, define the business process you want to improve, evaluate each provider's experience, and choose a partner that can demonstrate measurable business outcomes rather than simply offering AI technology.",
     ],
     relatedResources: [
-      { label: "AI Automation Services", href: "/services" },
-      { label: "Autonomous Agent Systems", href: "/services/autonomous-agent-systems" },
+      { label: "AI Automation Services", href: "/services/ai-automation" },
+      { label: "AI Agent Development", href: "/services/autonomous-agent-systems" },
       { label: "Revenue Acceleration Systems", href: "/services/revenue-acceleration" },
       { label: "How much does AI automation cost?", href: "/ai-guides/how-much-does-ai-automation-cost" },
       { label: "How do AI agents work?", href: "/ai-guides/how-do-ai-agents-work" },

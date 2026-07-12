@@ -2,123 +2,152 @@ export default function ServiceSchema() {
   const schema = {
     "@context": "https://schema.org",
     "@type": "Service",
-    "name": "AI Development Services",
-    "description": "AI-powered services including AI product development, automation systems, AI agents, marketing automation, and intelligent analytics designed to increase revenue and scale businesses globally.",
-    "provider": {
+    name: "AI Development Services",
+    description:
+      "AI automation services, AI agent development, custom AI software, AI consulting, and intelligent business systems designed to reduce manual work and accelerate growth.",
+    provider: {
       "@type": "Organization",
-      "name": "Exilence",
-      "url": "https://exilence.tech",
-      "logo": "https://exilence.tech/logo.png",
-      "sameAs": [
+      name: "Exilence",
+      url: "https://exilence.tech",
+      logo: "https://exilence.tech/logo.png",
+      sameAs: [
         "https://twitter.com/exilence",
-        "https://linkedin.com/company/exilence"
-      ]
+        "https://linkedin.com/company/exilence",
+      ],
     },
-    "serviceType": [
-      "AI Product Architecture",
-      "Intelligence & Decision Systems",
+    serviceType: [
+      "Custom AI Software Development",
+      "AI Analytics & Decision Intelligence",
+      "AI Automation Services",
+      "n8n Automation Services",
+      "AI Consulting Services",
+      "AI Integration Services",
       "Revenue Acceleration Systems",
-      "Autonomous Agent Systems",
-      "Autonomous Growth Systems",
-      "AI-Powered Brand & Digital Experience Systems"
+      "AI Agent Development",
+      "AI Sales & Marketing Automation",
+      "AI Brand & Digital Experience",
     ],
-    "areaServed": [
-      {
-        "@type": "Country",
-        "name": "United States"
-      },
-      {
-        "@type": "Country",
-        "name": "United Kingdom"
-      },
-      {
-        "@type": "Country",
-        "name": "Canada"
-      },
-      {
-        "@type": "Country",
-        "name": "United Arab Emirates"
-      },
-      {
-        "@type": "Country",
-        "name": "India"
-      }
+    areaServed: [
+      { "@type": "Country", name: "United States" },
+      { "@type": "Country", name: "United Kingdom" },
+      { "@type": "Country", name: "Canada" },
+      { "@type": "Country", name: "United Arab Emirates" },
+      { "@type": "Country", name: "India" },
     ],
-    "availableChannel": {
+    availableChannel: {
       "@type": "ServiceChannel",
-      "name": "Online",
-      "serviceUrl": "https://exilence.tech/services",
-      "serviceLocation": {
-        "@type": "VirtualLocation"
-      }
+      name: "Online",
+      serviceUrl: "https://exilence.tech/services",
+      serviceLocation: {
+        "@type": "VirtualLocation",
+      },
     },
-    "hoursAvailable": "24/7",
-    "hasOfferCatalog": {
+    hoursAvailable: "24/7",
+    hasOfferCatalog: {
       "@type": "OfferCatalog",
-      "name": "AI Services",
-      "itemListElement": [
+      name: "AI Services",
+      itemListElement: [
         {
           "@type": "Offer",
-          "itemOffered": {
+          itemOffered: {
             "@type": "Service",
-            "name": "AI Product Architecture",
-            "description": "Build scalable AI-powered products and SaaS platforms tailored to your business."
+            name: "Custom AI Software Development",
+            description:
+              "Build custom AI software, AI-powered products, and internal tools tailored to your business.",
           },
-          "priceCurrency": "USD",
-          "priceRange": "$5,000-$50,000"
+          priceCurrency: "USD",
+          priceRange: "$5,000-$50,000",
         },
         {
           "@type": "Offer",
-          "itemOffered": {
+          itemOffered: {
             "@type": "Service",
-            "name": "Intelligence & Decision Systems",
-            "description": "Turn your business data into predictive insights and real-time decision systems."
+            name: "AI Analytics & Decision Intelligence",
+            description:
+              "Turn business data into reporting, predictions, and decision support systems.",
           },
-          "priceCurrency": "USD",
-          "priceRange": "$5,000-$50,000"
+          priceCurrency: "USD",
+          priceRange: "$5,000-$50,000",
         },
         {
           "@type": "Offer",
-          "itemOffered": {
+          itemOffered: {
             "@type": "Service",
-            "name": "Revenue Acceleration Systems",
-            "description": "AI-driven systems that optimize acquisition, conversion, and customer lifetime value."
+            name: "AI Automation Services",
+            description:
+              "Build AI automation systems for lead routing, support, operations, and workflow execution.",
           },
-          "priceCurrency": "USD",
-          "priceRange": "$5,000-$50,000"
+          priceCurrency: "USD",
+          priceRange: "$5,000-$50,000",
         },
         {
           "@type": "Offer",
-          "itemOffered": {
+          itemOffered: {
             "@type": "Service",
-            "name": "Autonomous Agent Systems",
-            "description": "Deploy AI agents that automate workflows, customer support, and business operations."
+            name: "n8n Automation Services",
+            description:
+              "Develop n8n workflows, AI orchestration, CRM automation, and integration-heavy operational systems.",
           },
-          "priceCurrency": "USD",
-          "priceRange": "$5,000-$50,000"
+          priceCurrency: "USD",
+          priceRange: "$5,000-$50,000",
         },
         {
           "@type": "Offer",
-          "itemOffered": {
+          itemOffered: {
             "@type": "Service",
-            "name": "Autonomous Growth Systems",
-            "description": "AI-powered marketing automation that runs and optimizes campaigns automatically."
+            name: "AI Consulting Services",
+            description:
+              "Audit workflows, identify opportunities, and create practical AI implementation roadmaps.",
           },
-          "priceCurrency": "USD",
-          "priceRange": "$5,000-$50,000"
+          priceCurrency: "USD",
+          priceRange: "$5,000-$50,000",
         },
         {
           "@type": "Offer",
-          "itemOffered": {
+          itemOffered: {
             "@type": "Service",
-            "name": "AI-Powered Brand & Digital Experience Systems",
-            "description": "Build premium brands and high-converting websites powered by AI insights."
+            name: "AI Integration Services",
+            description:
+              "Connect AI to CRM systems, internal tools, support platforms, and business workflows.",
           },
-          "priceCurrency": "USD",
-          "priceRange": "$5,000-$50,000"
-        }
-      ]
-    }
+          priceCurrency: "USD",
+          priceRange: "$5,000-$50,000",
+        },
+        {
+          "@type": "Offer",
+          itemOffered: {
+            "@type": "Service",
+            name: "AI Agent Development",
+            description:
+              "Build AI agents for support, lead qualification, workflow automation, and operations.",
+          },
+          priceCurrency: "USD",
+          priceRange: "$5,000-$50,000",
+        },
+        {
+          "@type": "Offer",
+          itemOffered: {
+            "@type": "Service",
+            name: "AI Sales & Marketing Automation",
+            description:
+              "Use AI to automate campaigns, follow-up, CRM activity, and growth workflows.",
+          },
+          priceCurrency: "USD",
+          priceRange: "$5,000-$50,000",
+        },
+        {
+          "@type": "Offer",
+          itemOffered: {
+            "@type": "Service",
+            name: "AI Brand & Digital Experience",
+            description:
+              "Build premium brands and high-converting websites powered by AI insights.",
+          },
+          priceCurrency: "USD",
+          priceRange: "$5,000-$50,000",
+        },
+      ],
+    },
   };
 
   return (

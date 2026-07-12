@@ -22,15 +22,22 @@ export const viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://exilence.tech'),
-  title: "EXILENCE | AI-First Development Company",
-  description: "AI-driven web & app experiences for brands that want to dominate. We engineer growth machines with AI-powered systems, automation, and intelligent digital experiences.",
-  keywords: ["AI development company", "AI-first agency", "AI products", "automation systems", "intelligent digital experiences", "web development", "app development"],
+  title: "AI Automation & AI Agent Development Company | Exilence",
+  description: "Exilence designs and deploys custom AI agents, workflow automation, and intelligent business systems that help companies reduce manual work, improve decisions, and accelerate growth.",
+  keywords: [
+    "AI automation company",
+    "AI agent development company",
+    "custom AI development company",
+    "AI automation services",
+    "AI systems development",
+    "business process automation with AI",
+  ],
   icons: {
     icon: "/Exilence Mobile.png",
   },
   openGraph: {
-    title: "EXILENCE | AI-First Development Company",
-    description: "AI-driven web & app experiences for brands that want to dominate. We engineer growth machines.",
+    title: "AI Automation & AI Agent Development Company | Exilence",
+    description: "Custom AI agents, workflow automation, and intelligent business systems built to reduce manual work and drive growth.",
     type: "website",
     url: "https://exilence.tech",
     siteName: "EXILENCE",
@@ -39,14 +46,14 @@ export const metadata: Metadata = {
         url: "https://exilence.tech/exilence-og.png",
         width: 1200,
         height: 630,
-        alt: "EXILENCE - AI-First Development Company",
+        alt: "Exilence AI automation and AI agent development company",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "EXILENCE | AI-First Development Company",
-    description: "AI-driven web & app experiences for brands that want to dominate. We engineer growth machines.",
+    title: "AI Automation & AI Agent Development Company | Exilence",
+    description: "Custom AI agents, workflow automation, and intelligent business systems built for growth.",
     images: ["https://exilence.tech/exilence-twitter.png"],
   },
   alternates: {
@@ -90,7 +97,7 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "Organization",
               "name": "Exilence",
-              "description": "AI-driven web & app experiences for brands that want to dominate. We engineer growth machines with AI-powered systems, automation, and intelligent digital experiences.",
+              "description": "Exilence designs and deploys custom AI agents, workflow automation, and intelligent business systems that help companies reduce manual work, improve decisions, and accelerate growth.",
               "url": "https://exilence.tech",
               "logo": "https://exilence.tech/logo.png",
               "contactPoint": {
@@ -141,7 +148,7 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "ProfessionalService",
               "name": "Exilence",
-              "description": "AI-driven web & app experiences for brands that want to dominate. We engineer growth machines with AI-powered systems, automation, and intelligent digital experiences.",
+              "description": "Exilence designs and deploys custom AI agents, workflow automation, and intelligent business systems that help companies reduce manual work, improve decisions, and accelerate growth.",
               "url": "https://exilence.tech",
               "logo": "https://exilence.tech/logo.png",
               "contactPoint": {
@@ -201,7 +208,7 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "LocalBusiness",
               "name": "Exilence - USA",
-              "description": "AI-driven web & app experiences for brands that want to dominate.",
+              "description": "AI automation company building AI agents, workflow automation, and intelligent business systems.",
               "url": "https://exilence.tech",
               "telephone": "+91-9313020476",
               "email": "exilencegroup@gmail.com",

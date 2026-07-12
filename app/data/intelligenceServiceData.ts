@@ -1,8 +1,8 @@
 export const heroData = {
-  h1: "AI Analytics and Decision Intelligence Systems for Business Growth",
-  headline: "Turn Your Data into Decisions That Drive Growth",
+  h1: "AI Analytics Services and Decision Intelligence for Revenue and Operations",
+  headline: "AI Analytics Services That Turn Data into Better Decisions",
   subtext:
-    "We design and build AI-powered analytics systems that transform raw business data into predictive insights, real-time dashboards, and automated decision-making systems for ecommerce, SaaS, and enterprise companies.",
+    "We build AI analytics services, predictive reporting systems, and decision intelligence dashboards that help ecommerce, SaaS, and enterprise teams understand performance faster and act with more confidence.",
   cta1: "Get AI Analytics System",
   cta2: "Book Data Strategy Call",
 };
@@ -45,9 +45,10 @@ export const whatWeBuildData = {
   ],
   seoKeywords: [
     "AI analytics services",
-    "predictive analytics",
-    "data intelligence systems",
-    "business intelligence AI",
+    "AI business intelligence",
+    "predictive analytics services",
+    "AI dashboard development",
+    "decision intelligence platform",
   ],
 };
 
@@ -192,7 +193,7 @@ export const techStackData = {
 
 export const globalData = {
   label: "Global Delivery",
-  title: "AI Analytics Company Serving Global Businesses",
+  title: "AI Analytics Services for Global Businesses",
   description:
     "We work with companies across USA, UK, Canada, UAE, and India delivering enterprise-grade AI analytics and decision systems.",
   countries: ["USA", "UK", "Canada", "UAE", "India"],
@@ -205,22 +206,22 @@ export const faqData = {
     {
       question: "What is an AI decision system?",
       answer:
-        "An AI decision system uses data, machine learning, and predictive models to help businesses make faster and more accurate decisions.",
+        "An AI decision system combines data pipelines, analytics, predictive models, and workflow logic to help businesses make faster and more consistent decisions.",
     },
     {
       question: "How is AI analytics different from traditional analytics?",
       answer:
-        "Traditional analytics shows past data, while AI analytics predicts future outcomes and recommends actions.",
+        "Traditional analytics explains what happened. AI analytics goes further by predicting what is likely to happen next and surfacing recommended actions for operators or leadership.",
     },
     {
       question: "Can AI improve marketing ROI?",
       answer:
-        "Yes, AI identifies high-performing channels, predicts outcomes, and optimizes campaigns for better ROI.",
+        "Yes. AI analytics helps teams understand channel performance, forecast outcomes, identify waste, and allocate budget with better confidence than manual reporting alone.",
     },
     {
       question: "What data sources can you integrate?",
       answer:
-        "We integrate CRM, ad platforms, websites, product data, and third-party tools into a unified system.",
+        "We integrate CRM platforms, ad platforms, websites, product usage data, payment systems, helpdesks, and third-party tools into a unified intelligence layer.",
     },
   ],
 };
@@ -230,4 +231,9 @@ export const ctaData = {
   cta1: "Build Your Intelligence System",
   cta2: "Book Strategy Call",
   trustElements: ["Free data audit", "Custom architecture plan", "ROI projections"],
+  relatedLinks: [
+    { label: "AI Integration Services", href: "/services/ai-integration" },
+    { label: "AI Solutions for SaaS", href: "/industries/saas" },
+    { label: "AI Opportunity Finder", href: "/ai-automation-opportunity-finder" },
+  ],
 };

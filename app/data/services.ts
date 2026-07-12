@@ -14,9 +14,9 @@ export interface Service {
 export const services: Service[] = [
   {
     id: "ai-product-architecture",
-    title: "AI Product Architecture",
+    title: "Custom AI Software Development",
     category: "",
-    year: "We design and build AI-native products from scratch.",
+    year: "We design and build custom AI software and AI-native products.",
     description:
       "End-to-end AI product strategy and architecture. We design intelligent systems from the ground up, ensuring scalability, performance, and seamless integration with your existing infrastructure.",
     image: "/images/service-ai-architecture.jpg",
@@ -27,7 +27,7 @@ export const services: Service[] = [
   },
   {
     id: "intelligence-decision-systems",
-    title: "Intelligence & Decision Systems",
+    title: "AI Analytics & Decision Intelligence",
     category: "",
     year: "Turn your data into decisions that drive growth.",
     description:
@@ -53,7 +53,7 @@ export const services: Service[] = [
   },
   {
     id: "ai-brand-digital-experience",
-    title: "AI-Powered Branding & Digital Experiences",
+    title: "AI Brand & Digital Experience",
     category: "",
     year: `We Build AI-Driven Brands and
 Award-Winning Digital Experiences.`,
@@ -67,7 +67,7 @@ Award-Winning Digital Experiences.`,
   },
   {
     id: "autonomous-agent-systems",
-    title: "Autonomous Agent Systems",
+    title: "AI Agent Development",
     category: "",
     year: "Deploy AI agents that work like your team.",
     description:
@@ -80,7 +80,7 @@ Award-Winning Digital Experiences.`,
   },
   {
     id: "autonomous-growth-systems",
-    title: "Autonomous Growth Systems",
+    title: "AI Sales & Marketing Automation",
     category: "",
     year: "Marketing that runs itself.",
     description:

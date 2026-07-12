@@ -1,9 +1,9 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Enterprise AI Solutions & AI Business Intelligence Dashboard",
-  description: "Enterprise AI Solutions for decision automation, AI Business Intelligence Dashboard builds, predictive insights, and intelligent decision engines that optimize business operations.",
-  keywords: ["Enterprise AI Solutions", "AI Business Intelligence Dashboard", "decision systems", "AI analytics", "predictive insights", "business intelligence", "data-driven decisions"],
+  title: "AI Analytics Services & Decision Intelligence | Exilence",
+  description: "AI analytics services, predictive reporting, AI dashboards, and decision intelligence systems that help businesses improve ROI, reporting speed, and operational decisions.",
+  keywords: ["AI Analytics Services", "AI Business Intelligence", "Predictive Analytics Services", "AI Dashboard Development", "Decision Intelligence Platform", "Enterprise AI Solutions"],
   openGraph: {
     title: "Enterprise AI Solutions & AI Business Intelligence Dashboard | Exilence",
     description: "AI analytics, business intelligence dashboards, predictive insights, and decision automation for enterprise teams.",
@@ -44,7 +44,7 @@ export default function IntelligenceServiceLayout({
               {
                 "@type": "ListItem",
                 "position": 3,
-                "name": "Intelligence & Decision Systems",
+                "name": "AI Analytics & Decision Intelligence",
                 "item": "https://exilence.tech/services/intelligence-decision-systems"
               }
             ]

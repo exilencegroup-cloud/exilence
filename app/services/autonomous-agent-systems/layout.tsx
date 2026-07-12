@@ -1,9 +1,9 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "AI Agent Development Company | Autonomous Agent Systems",
-  description: "Exilence is an AI Agent Development Company building Agentic AI Development systems, AI Chatbot Development Company workflows, AI Sales Agent systems, AI Customer Service Agent systems, AI Lead Qualification System builds, and AI Appointment Booking System automation.",
-  keywords: ["AI Agent Development Company", "AI Chatbot Development Company", "Agentic AI Development", "AI Sales Agent", "AI Customer Service Agent", "AI Lead Qualification System", "AI Appointment Booking System", "AI agents", "autonomous systems", "AI automation", "intelligent agents", "workflow automation"],
+  title: "AI Agent Development Company & Custom AI Agents | Exilence",
+  description: "Custom AI agent development services for support, lead qualification, sales follow-up, internal workflows, and business operations. Build AI agents that work inside your systems with Exilence.",
+  keywords: ["AI Agent Development Company", "AI Agent Development Services", "Custom AI Agents", "Agentic AI Development", "AI Sales Agent", "AI Customer Service Agent", "AI Lead Qualification System", "AI Appointment Booking System", "AI automation", "workflow automation"],
   openGraph: {
     title: "AI Agent Development Company | Exilence",
     description: "Build intelligent AI agents, chatbot systems, lead qualification agents, appointment booking agents, sales agents, and customer service agents that work 24/7.",
@@ -44,7 +44,7 @@ export default function AgentServiceLayout({
               {
                 "@type": "ListItem",
                 "position": 3,
-                "name": "Autonomous Agent Systems",
+                "name": "AI Agent Development",
                 "item": "https://exilence.tech/services/autonomous-agent-systems"
               }
             ]

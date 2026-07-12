@@ -1,9 +1,9 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "AI Sales Automation & AI Marketing Automation | Exilence",
-  description: "Self-improving growth engines powered by AI Sales Automation, AI Marketing Automation, AI CRM Automation, and AI Revenue Growth System workflows.",
-  keywords: ["AI Sales Automation", "AI Marketing Automation", "AI CRM Automation", "AI Revenue Growth System", "growth systems", "lead generation", "autonomous growth", "scalable marketing"],
+  title: "AI Sales Automation & AI Marketing Automation Services | Exilence",
+  description: "AI sales automation, AI marketing automation, CRM follow-up systems, campaign orchestration, and growth workflows built to improve pipeline and revenue.",
+  keywords: ["AI Sales Automation", "AI Marketing Automation", "AI CRM Automation", "AI Revenue Growth System", "Automated Lead Generation", "Scalable Marketing"],
   openGraph: {
     title: "AI Sales Automation & AI Marketing Automation | Exilence",
     description: "AI-powered sales, CRM, marketing automation, lead generation, and revenue growth systems that scale your business.",
@@ -44,7 +44,7 @@ export default function GrowthServiceLayout({
               {
                 "@type": "ListItem",
                 "position": 3,
-                "name": "Autonomous Growth Systems",
+                "name": "AI Sales & Marketing Automation",
                 "item": "https://exilence.tech/services/autonomous-growth-systems"
               }
             ]

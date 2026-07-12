@@ -1,8 +1,8 @@
 export const heroData = {
-  h1: "AI Agent Development Services for Automation & Business Operations",
-  headline: "Deploy AI Agents That Work Like Your Team",
+  h1: "AI Agent Development Company for Custom AI Agents and Workflow Automation",
+  headline: "Build AI Agents That Work Like an Extension of Your Team",
   subtext:
-    "We design and deploy AI-powered agents that automate customer support, sales, and internal workflows. Our AI agent systems operate 24/7, execute tasks autonomously, and integrate seamlessly with your business tools to improve efficiency and reduce operational costs.",
+    "Exilence is an AI agent development company building custom AI agents for customer support, lead qualification, sales follow-up, and internal workflow automation. Our systems run 24/7, connect to your business tools, and help teams reduce manual work without losing operational control.",
   cta1: "Build AI Agents",
   cta2: "Book Automation Strategy Call",
 };
@@ -45,9 +45,10 @@ export const whatWeBuildData = {
     },
   ],
   seoKeywords: [
-    "AI agent development",
-    "AI automation services",
-    "autonomous agents",
+    "AI agent development company",
+    "AI agent development services",
+    "custom AI agents",
+    "autonomous AI agents",
     "workflow automation AI",
   ],
 };
@@ -200,7 +201,7 @@ export const globalData = {
   label: "Global Delivery",
   title: "AI Agent Development Company for Global Businesses",
   description:
-    "We work with companies across USA, UK, Canada, UAE, and India delivering scalable AI automation and agent systems.",
+    "We work with companies across USA, UK, Canada, UAE, and India delivering scalable AI agent development, AI automation, and multi-step workflow systems.",
   countries: ["USA", "UK", "Canada", "UAE", "India"],
 };
 
@@ -211,22 +212,22 @@ export const faqData = {
     {
       question: "What is an AI agent?",
       answer:
-        "An AI agent is a system that can perform tasks autonomously using artificial intelligence, including decision-making, automation, and communication.",
+        "An AI agent is a software system that can take context, use tools, follow workflow logic, and complete tasks with less manual intervention than a basic chatbot or rules-based automation.",
     },
     {
       question: "How can AI agents help businesses?",
       answer:
-        "AI agents automate repetitive tasks, improve efficiency, reduce costs, and enable 24/7 operations.",
+        "AI agents help businesses automate lead qualification, customer support, scheduling, CRM updates, internal research, and other repetitive workflows while keeping humans involved for approvals and edge cases.",
     },
     {
-      question: "Can AI agents replace human work?",
+      question: "What is the difference between AI agents and chatbots?",
       answer:
-        "AI agents can handle repetitive and rule-based tasks, allowing human teams to focus on higher-value work.",
+        "Chatbots usually answer questions, while AI agents can also take actions, use tools, update systems, and move work through a business process. That makes them better for operational workflows.",
     },
     {
       question: "What tools can AI agents integrate with?",
       answer:
-        "AI agents can integrate with CRMs, websites, APIs, databases, and communication platforms.",
+        "AI agents can integrate with CRMs, websites, internal tools, APIs, knowledge bases, databases, calendars, and communication platforms like email or chat.",
     },
   ],
 };
@@ -236,4 +237,9 @@ export const ctaData = {
   cta1: "Build Your AI Agents",
   cta2: "Book Strategy Call",
   trustElements: ["Free workflow audit", "Agent demo", "ROI projections"],
+  relatedLinks: [
+    { label: "AI Automation Opportunity Finder", href: "/ai-automation-opportunity-finder" },
+    { label: "AI Automation Services", href: "/services/ai-automation" },
+    { label: "Customer Support AI Case Study", href: "/case-study/ai-customer-support-agent-reduced-support-work-70-percent" },
+  ],
 };

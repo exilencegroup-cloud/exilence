@@ -5,7 +5,7 @@ import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { industriesData } from "../../data/industriesData";
-import { industrySolutionPages } from "../../data/seoLandingPages";
+import { allIndustrySolutionPages } from "../../data/seoLandingPages";
 import { ShoppingCart, Cloud, Rocket, Users, Building2 } from "lucide-react";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -106,7 +106,7 @@ export default function IndustriesOverview() {
             </h3>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {industrySolutionPages.map((industry) => (
+            {allIndustrySolutionPages.map((industry) => (
               <Link
                 key={industry.slug}
                 href={`/industries/${industry.slug}`}
@@ -121,3 +121,4 @@ export default function IndustriesOverview() {
     </section>
   );
 }
+
