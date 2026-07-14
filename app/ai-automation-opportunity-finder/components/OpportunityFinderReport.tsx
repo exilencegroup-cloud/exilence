@@ -1,12 +1,21 @@
 type OpportunityReport = {
+  automationReadinessScore: {
+    score: number;
+    label: string;
+    reason: string;
+  };
   businessSummary: string;
   customerJourney: string;
+  frictionPoints: string[];
   opportunities: Array<{
     name: string;
     useCase: string;
     impact: "Low" | "Medium" | "High";
     difficulty: "Low" | "Medium" | "High";
+    journeyStage: string;
+    businessValue: string;
     reason: string;
+    evidence: string[];
   }>;
   recommendedFirstAutomation: {
     name: string;
@@ -47,16 +56,46 @@ export default function OpportunityFinderReport({
   url,
   report,
 }: OpportunityFinderReportProps) {
+  const readinessScore = Math.max(0, Math.min(100, Math.round(report.automationReadinessScore.score)));
+
   return (
     <section className="px-6 py-12 sm:px-10 lg:px-20">
       <div className="mx-auto max-w-6xl space-y-6">
-        <div className="rounded-[24px] border border-white/10 bg-white/[0.03] p-6 sm:p-8">
-          <p className="text-sm uppercase tracking-[0.18em] text-zinc-400">Analysis complete</p>
-          <h2 className="mt-3 text-3xl font-semibold text-white">Automation opportunity report</h2>
-          <p className="mt-3 text-sm leading-6 text-zinc-300 sm:text-base">
-            Based on public signals from {url}, here is the first-pass view of where automation can
-            sharpen the customer journey and reduce manual work.
-          </p>
+        <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+          <div className="rounded-[24px] border border-white/10 bg-white/[0.03] p-6 sm:p-8">
+            <p className="text-sm uppercase tracking-[0.18em] text-zinc-400">Analysis complete</p>
+            <h2 className="mt-3 text-3xl font-semibold text-white">Automation opportunity report</h2>
+            <p className="mt-3 text-sm leading-6 text-zinc-300 sm:text-base">
+              Based on public signals from {url}, here is the first-pass view of where automation can
+              sharpen the customer journey and reduce manual work.
+            </p>
+          </div>
+
+          <aside className="rounded-[24px] border border-cyan-300/20 bg-[linear-gradient(180deg,rgba(34,211,238,0.12),rgba(255,255,255,0.03))] p-6 sm:p-8">
+            <div className="flex items-end justify-between gap-4">
+              <div>
+                <p className="text-sm uppercase tracking-[0.18em] text-cyan-200/80">
+                  Automation readiness
+                </p>
+                <h3 className="mt-3 text-2xl font-semibold text-white">
+                  {report.automationReadinessScore.label}
+                </h3>
+              </div>
+              <div className="text-right">
+                <span className="text-5xl font-semibold text-white">{readinessScore}</span>
+                <span className="text-sm text-zinc-400">/100</span>
+              </div>
+            </div>
+            <div className="mt-5 h-2 overflow-hidden rounded-full bg-white/10">
+              <div
+                className="h-full rounded-full bg-cyan-300"
+                style={{ width: `${readinessScore}%` }}
+              />
+            </div>
+            <p className="mt-4 text-sm leading-6 text-zinc-300">
+              {report.automationReadinessScore.reason}
+            </p>
+          </aside>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-[1.3fr_0.9fr]">
@@ -73,6 +112,20 @@ export default function OpportunityFinderReport({
               <p className="mt-4 text-sm leading-7 text-zinc-300 sm:text-base">
                 {report.customerJourney}
               </p>
+            </article>
+
+            <article className="rounded-[24px] border border-white/10 bg-white/[0.03] p-6 sm:p-8">
+              <h3 className="text-xl font-semibold text-white">Visible friction points</h3>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {report.frictionPoints.map((point, index) => (
+                  <div
+                    key={`${point}-${index}`}
+                    className="rounded-2xl border border-white/8 bg-black/20 px-4 py-3 text-sm leading-6 text-zinc-300"
+                  >
+                    {point}
+                  </div>
+                ))}
+              </div>
             </article>
 
             <article className="rounded-[24px] border border-white/10 bg-white/[0.03] p-6 sm:p-8">
@@ -95,8 +148,26 @@ export default function OpportunityFinderReport({
                           </span>
                           <h4 className="text-base font-semibold text-white">{opportunity.name}</h4>
                         </div>
+                        <div className="mt-3 flex flex-wrap gap-2 text-xs font-medium">
+                          <span className="rounded-full border border-cyan-300/20 bg-cyan-300/10 px-2.5 py-1 text-cyan-100">
+                            {opportunity.journeyStage}
+                          </span>
+                          <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-zinc-200">
+                            {opportunity.businessValue}
+                          </span>
+                        </div>
                         <p className="mt-3 text-sm leading-6 text-zinc-200">{opportunity.useCase}</p>
                         <p className="mt-3 text-sm leading-6 text-zinc-400">{opportunity.reason}</p>
+                        <div className="mt-4 space-y-2">
+                          {opportunity.evidence.map((item, evidenceIndex) => (
+                            <p
+                              key={`${opportunity.name}-evidence-${evidenceIndex}`}
+                              className="rounded-xl border border-white/8 bg-white/[0.03] px-3 py-2 text-xs leading-5 text-zinc-400"
+                            >
+                              Evidence: {item}
+                            </p>
+                          ))}
+                        </div>
                       </div>
                       <div className="flex flex-wrap gap-2 text-xs font-medium">
                         <span
@@ -129,7 +200,8 @@ export default function OpportunityFinderReport({
                   <thead>
                     <tr className="text-left text-xs uppercase tracking-[0.18em] text-zinc-500">
                       <th className="px-6 py-4 font-medium sm:px-8">Opportunity</th>
-                      <th className="px-6 py-4 font-medium">Use case</th>
+                      <th className="px-6 py-4 font-medium">Stage</th>
+                      <th className="px-6 py-4 font-medium">Business value</th>
                       <th className="px-6 py-4 font-medium">Impact</th>
                       <th className="px-6 py-4 font-medium sm:pr-8">Difficulty</th>
                     </tr>
@@ -139,8 +211,12 @@ export default function OpportunityFinderReport({
                       <tr key={`${opportunity.name}-row-${index}`} className="align-top">
                         <td className="px-6 py-4 sm:px-8">
                           <div className="font-medium text-white">{opportunity.name}</div>
+                          <div className="mt-2 max-w-xs text-xs leading-5 text-zinc-500">
+                            {opportunity.useCase}
+                          </div>
                         </td>
-                        <td className="px-6 py-4 text-zinc-400">{opportunity.useCase}</td>
+                        <td className="px-6 py-4 text-zinc-400">{opportunity.journeyStage}</td>
+                        <td className="px-6 py-4 text-zinc-400">{opportunity.businessValue}</td>
                         <td className="px-6 py-4">
                           <span
                             className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-medium ${impactStyles[opportunity.impact]}`}

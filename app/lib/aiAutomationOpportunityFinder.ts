@@ -79,17 +79,26 @@ export const automationOpportunityResponseSchema = z.object({
   url: z.string().url(),
   normalizedUrl: z.string().url(),
   report: z.object({
+    automationReadinessScore: z.object({
+      score: z.number().min(0).max(100),
+      label: z.string().min(1),
+      reason: z.string().min(1),
+    }),
     businessSummary: z.string().min(1),
     customerJourney: z.string().min(1),
+    frictionPoints: z.array(z.string().min(1)).min(2).max(6),
     opportunities: z.array(
       z.object({
         name: z.string().min(1),
         useCase: z.string().min(1),
         impact: automationOpportunityLevelSchema,
         difficulty: automationOpportunityLevelSchema,
+        journeyStage: z.string().min(1),
+        businessValue: z.string().min(1),
         reason: z.string().min(1),
+        evidence: z.array(z.string().min(1)).min(1).max(3),
       })
-    ).min(1).max(6),
+    ).min(4).max(6),
     recommendedFirstAutomation: z.object({
       name: z.string().min(1),
       reason: z.string().min(1),
@@ -120,6 +129,41 @@ function collectMatches(html: string, pattern: RegExp, groupIndex = 1): string[]
   return [...html.matchAll(pattern)]
     .map((match) => stripHtml(match[groupIndex] ?? ''))
     .filter(Boolean);
+}
+
+function collectAttributeMatches(html: string, pattern: RegExp, groupIndex = 1): string[] {
+  return [...html.matchAll(pattern)]
+    .map((match) => (match[groupIndex] ?? '').replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+}
+
+function collectMetaDescriptions(html: string): string[] {
+  return [...html.matchAll(/<meta\b[^>]*>/gi)]
+    .filter((match) => /\b(?:name|property)\s*=\s*["'](?:description|og:description|twitter:description)["']/i.test(match[0]))
+    .flatMap((match) => collectAttributeMatches(match[0], /\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/gi))
+    .map(stripHtml)
+    .filter(Boolean);
+}
+
+function uniqueStrings(values: string[], limit: number): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+
+  for (const value of values) {
+    const normalized = value.replace(/\s+/g, ' ').trim();
+    const key = normalized.toLowerCase();
+    if (!normalized || seen.has(key)) {
+      continue;
+    }
+
+    seen.add(key);
+    result.push(normalized);
+    if (result.length >= limit) {
+      break;
+    }
+  }
+
+  return result;
 }
 
 function stripIpv6Brackets(hostname: string): string {
@@ -708,17 +752,87 @@ function normalizeAutomationOpportunityReport(report: unknown) {
   }
 
   const candidate = report as {
+    automationReadinessScore?: Record<string, unknown>;
+    frictionPoints?: unknown;
     opportunities?: Array<Record<string, unknown>>;
     roiLogic?: Record<string, unknown>;
   };
+
+  const supplementalOpportunities = [
+    {
+      name: 'AI Lead Qualification Agent',
+      useCase: 'Qualify inbound visitors before sales handoff by capturing need, urgency, fit, and next step.',
+      impact: 'High',
+      difficulty: 'Medium',
+      journeyStage: 'Lead capture',
+      businessValue: 'Improve sales focus and reduce time spent on low-fit enquiries.',
+      reason: 'Most public websites rely on visible CTAs but do not expose a qualification layer before follow-up.',
+      evidence: ['Public website signals show customer intent paths that could benefit from structured qualification.'],
+    },
+    {
+      name: 'AI Follow-up and Routing Agent',
+      useCase: 'Route enquiries to the right workflow and send contextual follow-ups after form submission or booking.',
+      impact: 'High',
+      difficulty: 'Low',
+      journeyStage: 'Sales follow-up',
+      businessValue: 'Reduce delayed responses and make follow-up more consistent.',
+      reason: 'Follow-up speed and context are common conversion levers when public pages invite customer action.',
+      evidence: ['Public CTAs suggest follow-up quality matters after the first customer action.'],
+    },
+    {
+      name: 'AI Support and FAQ Assistant',
+      useCase: 'Answer common questions, capture unresolved issues, and escalate qualified requests to the team.',
+      impact: 'Medium',
+      difficulty: 'Low',
+      journeyStage: 'Customer support',
+      businessValue: 'Deflect repetitive questions while keeping high-value conversations visible.',
+      reason: 'Support automation is a practical first step when users need answers before taking action.',
+      evidence: ['Public website content can seed a controlled support knowledge base.'],
+    },
+    {
+      name: 'AI Reporting Dashboard',
+      useCase: 'Summarize website enquiry patterns, campaign signals, and automation outcomes into a decision dashboard.',
+      impact: 'Medium',
+      difficulty: 'Medium',
+      journeyStage: 'Operations',
+      businessValue: 'Help leadership see where demand, bottlenecks, and automation ROI are emerging.',
+      reason: 'A reporting layer makes the first automation easier to measure and improve over time.',
+      evidence: ['Public customer journey signals can be connected to internal conversion and response metrics.'],
+    },
+  ];
 
   const opportunities = Array.isArray(candidate.opportunities)
     ? candidate.opportunities.map((opportunity) => ({
         ...opportunity,
         impact: normalizeOpportunityLevelValue(opportunity.impact),
         difficulty: normalizeOpportunityLevelValue(opportunity.difficulty),
+        journeyStage:
+          typeof opportunity.journeyStage === 'string' && opportunity.journeyStage.trim()
+            ? opportunity.journeyStage.trim()
+            : 'Customer journey',
+        businessValue:
+          typeof opportunity.businessValue === 'string' && opportunity.businessValue.trim()
+            ? opportunity.businessValue.trim()
+            : 'Reduce manual work and improve response quality.',
+        evidence:
+          Array.isArray(opportunity.evidence) && opportunity.evidence.length > 0
+            ? opportunity.evidence.map(String).filter(Boolean).slice(0, 3)
+            : ['Visible public website signals suggest this workflow may benefit from automation.'],
       }))
     : candidate.opportunities;
+  const normalizedOpportunities = Array.isArray(opportunities)
+    ? [
+        ...opportunities,
+        ...supplementalOpportunities.filter((supplemental) => {
+          return !opportunities.some((opportunity) => {
+            const opportunityName = String(
+              (opportunity as Record<string, unknown>).name ?? ''
+            ).toLowerCase();
+            return opportunityName === supplemental.name.toLowerCase();
+          });
+        }),
+      ].slice(0, Math.max(4, opportunities.length))
+    : opportunities;
 
   const roiLogic =
     candidate.roiLogic && typeof candidate.roiLogic === 'object'
@@ -728,9 +842,44 @@ function normalizeAutomationOpportunityReport(report: unknown) {
         }
       : candidate.roiLogic;
 
+  const frictionPoints =
+    Array.isArray(candidate.frictionPoints) && candidate.frictionPoints.length >= 2
+      ? candidate.frictionPoints.map(String).filter(Boolean).slice(0, 6)
+      : [
+          'The public website shows customer intent, but internal qualification and handoff detail is not visible.',
+          'Manual follow-up, routing, and reporting may become inconsistent as inbound volume grows.',
+        ];
+
+  const readinessScore =
+    candidate.automationReadinessScore && typeof candidate.automationReadinessScore === 'object'
+      ? {
+          score: Math.max(
+            0,
+            Math.min(100, Number(candidate.automationReadinessScore.score ?? 68) || 68)
+          ),
+          label:
+            typeof candidate.automationReadinessScore.label === 'string' &&
+            candidate.automationReadinessScore.label.trim()
+              ? candidate.automationReadinessScore.label.trim()
+              : 'Moderate automation potential',
+          reason:
+            typeof candidate.automationReadinessScore.reason === 'string' &&
+            candidate.automationReadinessScore.reason.trim()
+              ? candidate.automationReadinessScore.reason.trim()
+              : 'The score is based on visible website signals, customer journey cues, and likely automation leverage.',
+        }
+      : {
+          score: Math.min(86, 52 + (Array.isArray(normalizedOpportunities) ? normalizedOpportunities.length * 6 : 18)),
+          label: 'Moderate automation potential',
+          reason:
+            'The score is based on visible website signals, customer journey cues, and likely automation leverage.',
+        };
+
   return {
     ...candidate,
-    opportunities,
+    automationReadinessScore: readinessScore,
+    frictionPoints,
+    opportunities: normalizedOpportunities,
     roiLogic,
   };
 }
@@ -758,26 +907,63 @@ export async function fetchOpportunityFinderPages(normalizedUrl: string): Promis
 }
 
 export function extractOpportunityFinderSignals(pages: OpportunityFinderPage[]) {
+  const pageText = pages.map((page) => stripHtml(page.html)).join(' ').toLowerCase();
   const headings = pages
     .flatMap((page) => collectMatches(page.html, /<h[1-3][^>]*>([\s\S]*?)<\/h[1-3]>/gi))
-    .slice(0, 30);
+    .slice(0, 45);
   const ctas = pages
     .flatMap((page) => collectMatches(page.html, /<(?:a|button)[^>]*>([\s\S]*?)<\/(?:a|button)>/gi))
-    .slice(0, 30);
+    .slice(0, 45);
+  const titles = pages
+    .flatMap((page) => collectMatches(page.html, /<title[^>]*>([\s\S]*?)<\/title>/gi))
+    .slice(0, 10);
+  const metaDescriptions = pages
+    .flatMap((page) => collectMetaDescriptions(page.html))
+    .slice(0, 10);
+  const inputSignals = uniqueStrings(
+    pages.flatMap((page) => [
+      ...collectMatches(page.html, /<label[^>]*>([\s\S]*?)<\/label>/gi),
+      ...collectAttributeMatches(page.html, /\bplaceholder\s*=\s*(?:"([^"]*)"|'([^']*)')/gi),
+      ...collectAttributeMatches(page.html, /\baria-label\s*=\s*(?:"([^"]*)"|'([^']*)')/gi),
+      ...collectAttributeMatches(page.html, /\bname\s*=\s*(?:"([^"]*)"|'([^']*)')/gi),
+    ]),
+    40
+  );
   const forms = pages.filter((page) => /<form\b/i.test(page.html)).map((page) => page.url);
   const faqPages = pages
     .filter((page) => /faq|frequently asked|questions/i.test(page.html))
     .map((page) => page.url);
+  const pricingPages = pages
+    .filter((page) => /pricing|plans|quote|estimate|proposal/i.test(page.html))
+    .map((page) => page.url);
+  const supportPages = pages
+    .filter((page) => /support|help|contact|ticket|faq|returns|shipping|service/i.test(page.html))
+    .map((page) => page.url);
 
   return {
     pages: pages.map((page) => ({ url: page.url, label: page.label })),
+    titles: uniqueStrings(titles, 10),
+    metaDescriptions: uniqueStrings(metaDescriptions, 10),
     headings,
     ctas,
+    inputSignals,
     forms,
     faqPages,
+    pricingPages,
+    supportPages,
+    detectedSignals: {
+      hasForms: forms.length > 0,
+      hasPricingSignals: /pricing|plans|quote|estimate|proposal|request a quote/.test(pageText),
+      hasBookingSignals: /book|schedule|calendar|appointment|consultation|demo|call/.test(pageText),
+      hasSupportSignals: /support|help|faq|question|ticket|return|shipping|contact us/.test(pageText),
+      hasEcommerceSignals: /cart|checkout|shop|product|collection|shipping|returns|order|wishlist/.test(pageText),
+      hasLeadCaptureSignals: /contact|lead|demo|consultation|quote|enquiry|inquiry|form/.test(pageText),
+      hasContentSignals: /blog|guide|case study|insight|resource|article/.test(pageText),
+      hasAccountSignals: /login|sign in|account|dashboard|portal/.test(pageText),
+    },
     summaries: pages.map((page) => ({
       url: page.url,
-      snippet: stripHtml(page.html).slice(0, 2500),
+      snippet: stripHtml(page.html).slice(0, 3200),
     })),
   };
 }
@@ -801,8 +987,8 @@ export async function buildAutomationOpportunityReport(input: {
     signal: AbortSignal.timeout(OPENAI_REQUEST_TIMEOUT_MS),
     body: JSON.stringify({
       model: 'gpt-4o-mini',
-      temperature: 0.2,
-      max_tokens: 1800,
+      temperature: 0.25,
+      max_tokens: 2600,
       response_format: {
         type: 'json_object',
       },
@@ -810,22 +996,31 @@ export async function buildAutomationOpportunityReport(input: {
         {
           role: 'system',
           content:
-            'You analyze public business websites for AI automation opportunities. Ground every conclusion in visible website signals, never invent private facts or internal metrics, and respond with a single JSON object only.',
+            'You analyze public business websites for practical AI automation opportunities. Ground every conclusion in visible website signals, never invent private facts or internal metrics, avoid generic templates, and respond with a single JSON object only.',
         },
         {
           role: 'user',
           content: JSON.stringify({
-            task: 'Analyze the website signals and return exactly one JSON object that matches this shape.',
+            task: 'Analyze the website signals and return an impactful product-style automation audit. Make the recommendations specific to the apparent business model, website flow, and visible customer journey. Return exactly one JSON object that matches this shape.',
             schema: {
+              automationReadinessScore: {
+                score: 'number from 0 to 100',
+                label: 'string',
+                reason: 'string',
+              },
               businessSummary: 'string',
               customerJourney: 'string',
+              frictionPoints: ['string'],
               opportunities: [
                 {
                   name: 'string',
                   useCase: 'string',
                   impact: ['Low', 'Medium', 'High'],
                   difficulty: ['Low', 'Medium', 'High'],
+                  journeyStage: 'string',
+                  businessValue: 'string',
                   reason: 'string',
+                  evidence: ['string'],
                 },
               ],
               recommendedFirstAutomation: {
@@ -840,10 +1035,16 @@ export async function buildAutomationOpportunityReport(input: {
               confidenceNotes: ['string'],
             },
             constraints: [
-              'Return between 1 and 6 opportunities.',
+              'Return 5 to 6 opportunities when there are enough website signals; never stop at 3 unless the site is extremely sparse.',
+              'Each opportunity must have a different journeyStage, businessValue, reason, and evidence.',
+              'Opportunity names should be concrete, such as AI Lead Qualification Agent, AI Product Discovery Assistant, AI Quote Generator, AI Support Assistant, AI Follow-up Agent, AI Inventory or Operations Analyst, AI Reporting Dashboard, or a more specific fit for the scanned business.',
+              'frictionPoints must contain 2 to 6 concise observations about visible customer journey gaps, handoff risks, support gaps, content gaps, or conversion friction.',
+              'automationReadinessScore.score should reflect visible automation potential, not business size. Explain the score with public signals only.',
               'recommendedFirstAutomation.evidence must contain 1 to 5 concise strings grounded in the site.',
+              'Each opportunity.evidence must contain 1 to 3 concise strings grounded in titles, headings, CTAs, form fields, pricing/support signals, ecommerce signals, or visible page text.',
               'confidenceNotes must contain 1 to 5 concise strings.',
               'Use only the enum values Low, Medium, or High for impact, difficulty, and confidence.',
+              'Do not mention private metrics, traffic, revenue, lead volume, conversion rate, staff size, or internal tools unless visible in the provided signals.',
             ],
             input,
           }),

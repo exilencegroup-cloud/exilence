@@ -16,14 +16,23 @@ type OpportunityFinderResponse = {
   url: string;
   normalizedUrl: string;
   report: {
+    automationReadinessScore: {
+      score: number;
+      label: string;
+      reason: string;
+    };
     businessSummary: string;
     customerJourney: string;
+    frictionPoints: string[];
     opportunities: Array<{
       name: string;
       useCase: string;
       impact: "Low" | "Medium" | "High";
       difficulty: "Low" | "Medium" | "High";
+      journeyStage: string;
+      businessValue: string;
       reason: string;
+      evidence: string[];
     }>;
     recommendedFirstAutomation: {
       name: string;
