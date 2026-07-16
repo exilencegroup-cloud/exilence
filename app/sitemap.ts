@@ -64,6 +64,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
+      url: `${baseUrl}/profile`,
+      lastModified,
+      changeFrequency: 'monthly',
+      priority: 0.66,
+    },
+    {
       url: `${baseUrl}/ai-automation-opportunity-finder`,
       lastModified,
       changeFrequency: 'weekly',
