@@ -23,6 +23,7 @@ export default function Template({ children }: { children: React.ReactNode }) {
 
   return (
     <AIConsultantProvider>
+      {children}
       <WebsiteLoader
         key={isHomePage ? 'home-loader' : 'site-loader'}
         enabled={showGlobalChrome}
@@ -32,7 +33,6 @@ export default function Template({ children }: { children: React.ReactNode }) {
       {showGlobalChrome && <PageDurationTracker />}
       {showGlobalChrome && <ScrollToTop />}
       {showGlobalChrome && <FloatingNav />}
-      {children}
       {showGlobalChrome && (
         <Suspense fallback={null}>
           <AIConsultantChat />

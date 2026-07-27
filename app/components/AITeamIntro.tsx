@@ -18,6 +18,7 @@ function IntroShield() {
   return (
     <div
       className="fixed inset-0 z-[9997] flex min-h-screen items-center justify-center overflow-hidden bg-[#050607] text-white"
+      data-nosnippet
       aria-label="Preparing Exilence AI team intro"
     >
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(89,255,241,0.11),transparent_34%),linear-gradient(180deg,rgba(255,255,255,0.035)_0%,rgba(5,6,7,0.72)_100%)]" />
@@ -115,7 +116,7 @@ export default function AITeamIntro() {
   if (phase === "done") return null;
 
   return (
-    <div data-ai-team-intro-root suppressHydrationWarning>
+    <div data-ai-team-intro-root data-nosnippet suppressHydrationWarning>
       <IntroShield />
       {phase === "intro" ? <AITeamIntroScene onComplete={() => setPhase("done")} /> : null}
     </div>

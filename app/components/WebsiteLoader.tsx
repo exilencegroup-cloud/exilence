@@ -96,6 +96,7 @@ export default function WebsiteLoader({ enabled = true, oncePerSession = false }
       className={`fixed inset-0 z-[9998] flex min-h-screen items-center justify-center overflow-hidden bg-[#050607] text-white transition-opacity duration-[400ms] ease-out ${
         isVisible ? "opacity-100" : "opacity-0"
       }`}
+      data-nosnippet
       aria-live="polite"
       aria-label="Website loading"
     >
