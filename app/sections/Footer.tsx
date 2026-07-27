@@ -23,6 +23,13 @@ const serviceLinks = [
   { label: "AI Integration", href: "/services/ai-integration" },
 ];
 
+const insightLinks = [
+  { label: "AI Automation Agency", href: "/ai-automation-agency" },
+  { label: "Opportunity Finder", href: "/ai-automation-opportunity-finder" },
+  { label: "AI Guides", href: "/ai-guides" },
+  { label: "Blog", href: "/blog" },
+];
+
 export default function Footer() {
   return (
     <footer className="relative py-12 sm:py-16 px-6 sm:px-12 lg:px-20 border-t border-white/[0.08]">
@@ -60,6 +67,22 @@ export default function Footer() {
               </h4>
               <div className="flex flex-col gap-2">
                 {serviceLinks.map((link) => (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    className="text-[#D4D4D8] hover:text-white transition-colors duration-300 text-xs sm:text-sm"
+                  >
+                    {link.label}
+                  </a>
+                ))}
+              </div>
+            </div>
+            <div className="mt-5 flex flex-col items-center md:items-start">
+              <h4 className="text-white/70 text-xs uppercase tracking-[0.18em] mb-3">
+                Insights
+              </h4>
+              <div className="flex flex-col gap-2">
+                {insightLinks.map((link) => (
                   <a
                     key={link.label}
                     href={link.href}
