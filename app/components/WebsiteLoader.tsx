@@ -117,9 +117,7 @@ export default function WebsiteLoader({ enabled = true, oncePerSession = false }
           <span className="absolute right-8 top-[32%] z-20 h-3 w-3 rounded-full bg-[#59FFF1] shadow-[0_0_24px_rgba(89,255,241,0.95)] website-loader-ping" />
         </div>
 
-        <div className="mt-2">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-white/45">Atom online</p>
-          <p className="mt-3 text-base font-semibold text-white sm:text-xl">Preparing your AI team</p>
+        <div className="mt-2" aria-hidden="true">
           <div className="mx-auto mt-5 h-[3px] w-40 overflow-hidden rounded-full bg-white/10 sm:w-48">
             <span className="block h-full w-1/2 rounded-full bg-[#59FFF1] website-loader-progress" />
           </div>

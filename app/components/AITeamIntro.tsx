@@ -19,7 +19,7 @@ function IntroShield() {
     <div
       className="fixed inset-0 z-[9997] flex min-h-screen items-center justify-center overflow-hidden bg-[#050607] text-white"
       data-nosnippet
-      aria-label="Preparing Exilence AI team intro"
+      aria-label="Exilence intro loading"
     >
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(89,255,241,0.11),transparent_34%),linear-gradient(180deg,rgba(255,255,255,0.035)_0%,rgba(5,6,7,0.72)_100%)]" />
       <div className="relative z-10 flex flex-col items-center px-6 text-center">
@@ -28,9 +28,6 @@ function IntroShield() {
           alt="EXILENCE"
           className="h-auto w-[min(12rem,48vw)] object-contain opacity-90"
         />
-        <p className="mt-5 text-xs font-semibold uppercase tracking-[0.28em] text-white/42">
-          Preparing your AI team
-        </p>
       </div>
     </div>
   );
