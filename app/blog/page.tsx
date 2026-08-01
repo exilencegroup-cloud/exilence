@@ -42,7 +42,10 @@ export const metadata: Metadata = {
 };
 
 export default function BlogIndexPage() {
-  const featured = blogPosts[0];
+  const sortedPosts = [...blogPosts].sort(
+    (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
+  );
+  const featured = sortedPosts[0];
 
   return (
     <main className="min-h-screen bg-[#0B0B0C] text-white">
@@ -77,7 +80,7 @@ export default function BlogIndexPage() {
               </p>
               <h2 className="mt-3 text-3xl font-semibold">Latest article</h2>
             </div>
-            <p className="text-sm text-white/45">{blogPosts.length} article published</p>
+            <p className="text-sm text-white/45">{blogPosts.length} articles published</p>
           </div>
 
           <Link
@@ -120,7 +123,7 @@ export default function BlogIndexPage() {
           </Link>
 
           <div className="mt-8 grid gap-5 md:grid-cols-2">
-            {blogPosts.slice(1).map((post) => (
+            {sortedPosts.slice(1).map((post) => (
               <Link
                 key={post.slug}
                 href={`/blog/${post.slug}`}
