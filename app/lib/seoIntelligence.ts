@@ -514,16 +514,31 @@ async function readSearchConsolePerformance(): Promise<SearchConsoleRow[]> {
 function readGoogleCredentials() {
   const json = process.env.GOOGLE_SERVICE_ACCOUNT_JSON || process.env.GSC_SERVICE_ACCOUNT_JSON;
   if (json) {
-    try {
-      return JSON.parse(json.replace(/\n/g, '\\n'));
-    } catch {
-      return null;
-    }
+    const parsed = parseGoogleServiceAccountJson(json);
+    if (parsed) return parsed;
   }
   const clientEmail = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
   const privateKey = process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY?.replace(/\\n/g, '\n');
   if (!clientEmail || !privateKey) return null;
   return { client_email: clientEmail, private_key: privateKey };
+}
+
+function parseGoogleServiceAccountJson(json: string) {
+  const candidates = [
+    json,
+    json.trim(),
+    json.replace(/\\n/g, '\n'),
+  ];
+
+  for (const candidate of candidates) {
+    try {
+      return JSON.parse(candidate);
+    } catch {
+      // Try the next common Vercel/CLI secret format.
+    }
+  }
+
+  return null;
 }
 
 function mergePageSnapshots(existingPages: ReturnType<typeof getKnownSeoPages>, rows: SearchConsoleRow[]): SeoPageSnapshot[] {

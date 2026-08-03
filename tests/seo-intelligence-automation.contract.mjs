@@ -16,6 +16,8 @@ assert.match(seoLib, /SEO_TECHNICAL_CRAWL_AGENT/, 'technical crawl agent must ex
 assert.match(seoLib, /SEO_INDEXING_AGENT/, 'indexing workflow agent must exist');
 assert.match(seoLib, /runSeoIntelligence/, 'SEO orchestrator must be callable');
 assert.match(seoLib, /runTechnicalCrawl/, 'technical crawl must run inside SEO intelligence');
+assert.match(seoLib, /parseGoogleServiceAccountJson/, 'Search Console credentials must parse downloaded Google JSON');
+assert.doesNotMatch(seoLib, /JSON\.parse\(json\.replace\(\/\\n\/g, '\\\\n'\)\)/, 'Search Console parser must not corrupt pretty-printed JSON');
 assert.match(seoLib, /Missing title tag/, 'technical crawl must audit title tags');
 assert.match(seoLib, /Missing meta description/, 'technical crawl must audit meta descriptions');
 assert.match(seoLib, /Missing canonical URL/, 'technical crawl must audit canonical tags');
