@@ -17,7 +17,11 @@ assert.match(seoLib, /SEO_INDEXING_AGENT/, 'indexing workflow agent must exist')
 assert.match(seoLib, /runSeoIntelligence/, 'SEO orchestrator must be callable');
 assert.match(seoLib, /runTechnicalCrawl/, 'technical crawl must run inside SEO intelligence');
 assert.match(seoLib, /parseGoogleServiceAccountJson/, 'Search Console credentials must parse downloaded Google JSON');
+assert.match(seoLib, /interface SearchConsolePerformance/, 'Search Console status must distinguish connection from returned rows');
+assert.match(seoLib, /search_console_rows/, 'SEO run output must report Search Console row count separately');
+assert.match(seoLib, /search_console_not_configured/, 'SEO run should only flag Search Console when credentials or API fail');
 assert.doesNotMatch(seoLib, /JSON\.parse\(json\.replace\(\/\\n\/g, '\\\\n'\)\)/, 'Search Console parser must not corrupt pretty-printed JSON');
+assert.doesNotMatch(seoLib, /searchConsoleRows\.length > 0 \? \[\] : \['search_console_not_configured_or_no_data'\]/, 'Search Console connection must not require nonzero rows');
 assert.match(seoLib, /Missing title tag/, 'technical crawl must audit title tags');
 assert.match(seoLib, /Missing meta description/, 'technical crawl must audit meta descriptions');
 assert.match(seoLib, /Missing canonical URL/, 'technical crawl must audit canonical tags');

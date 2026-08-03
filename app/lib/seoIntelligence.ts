@@ -109,6 +109,12 @@ interface SearchConsoleRow {
   position: number;
 }
 
+interface SearchConsolePerformance {
+  connected: boolean;
+  rows: SearchConsoleRow[];
+  error?: string;
+}
+
 interface CrawlPageReport {
   url: string;
   status: number;
@@ -149,7 +155,8 @@ export async function runSeoIntelligence(options?: { source?: string; limit?: nu
 
   try {
     const existingPages = getKnownSeoPages();
-    const searchConsoleRows = await readSearchConsolePerformance();
+    const searchConsolePerformance = await readSearchConsolePerformance();
+    const searchConsoleRows = searchConsolePerformance.rows;
     const pageSnapshots = mergePageSnapshots(existingPages, searchConsoleRows);
     const discoveredTopics = scoreTopics([
       ...discoverKeywordOpportunities(existingPages),
@@ -159,7 +166,7 @@ export async function runSeoIntelligence(options?: { source?: string; limit?: nu
 
     const issues = [
       ...detectMetadataIssues(existingPages),
-      ...detectSearchConsoleIssues(searchConsoleRows),
+      ...detectSearchConsoleIssues(searchConsolePerformance),
     ];
 
     if (options?.checkLinks !== false) {
@@ -190,7 +197,8 @@ export async function runSeoIntelligence(options?: { source?: string; limit?: nu
         phase: 'completed',
         requested_at: requestedAt.toISOString(),
         completed_at: new Date().toISOString(),
-        search_console_connected: searchConsoleRows.length > 0,
+        search_console_connected: searchConsolePerformance.connected,
+        search_console_rows: searchConsoleRows.length,
         topics_found: discoveredTopics.length,
         pages_tracked: pageSnapshots.length,
         issues_found: issues.length,
@@ -200,7 +208,7 @@ export async function runSeoIntelligence(options?: { source?: string; limit?: nu
       },
       confidence: 0.9,
       quality_score: issues.some((issue) => issue.severity === 'critical') ? 0.65 : 0.9,
-      quality_flags: searchConsoleRows.length > 0 ? [] : ['search_console_not_configured_or_no_data'],
+      quality_flags: searchConsolePerformance.connected ? [] : ['search_console_not_configured'],
       manager_decision: 'seo_intelligence_completed_manual_content_mode',
       requires_human_approval: false,
       completed_at: new Date().toISOString(),
@@ -213,7 +221,7 @@ export async function runSeoIntelligence(options?: { source?: string; limit?: nu
       issues,
       recommendations,
       pages: pageSnapshots,
-      search_console_connected: searchConsoleRows.length > 0,
+      search_console_connected: searchConsolePerformance.connected,
     };
   } catch (error) {
     const message = error instanceof Error ? error.message : 'SEO intelligence failed';
@@ -471,10 +479,10 @@ function scoreTopics(topics: SeoTopic[]) {
   return [...unique.values()].sort((a, b) => b.opportunity_score - a.opportunity_score);
 }
 
-async function readSearchConsolePerformance(): Promise<SearchConsoleRow[]> {
+async function readSearchConsolePerformance(): Promise<SearchConsolePerformance> {
   const siteUrl = process.env.GOOGLE_SEARCH_CONSOLE_SITE_URL || process.env.SEO_GSC_SITE_URL || BASE_URL;
   const credentials = readGoogleCredentials();
-  if (!credentials) return [];
+  if (!credentials) return { connected: false, rows: [], error: 'missing_credentials' };
 
   try {
     const { google } = await import('googleapis');
@@ -497,7 +505,7 @@ async function readSearchConsolePerformance(): Promise<SearchConsoleRow[]> {
       },
     });
 
-    return (response.data.rows || []).map((row) => ({
+    const rows = (response.data.rows || []).map((row) => ({
       page: String(row.keys?.[0] || ''),
       query: String(row.keys?.[1] || ''),
       clicks: Number(row.clicks || 0),
@@ -505,9 +513,15 @@ async function readSearchConsolePerformance(): Promise<SearchConsoleRow[]> {
       ctr: Number(row.ctr || 0),
       position: Number(row.position || 0),
     })).filter((row) => row.page.startsWith(BASE_URL));
+
+    return { connected: true, rows };
   } catch (error) {
     console.warn('Search Console read failed:', error);
-    return [];
+    return {
+      connected: false,
+      rows: [],
+      error: error instanceof Error ? error.message : 'search_console_read_failed',
+    };
   }
 }
 
@@ -584,8 +598,8 @@ function detectMetadataIssues(existingPages: ReturnType<typeof getKnownSeoPages>
     }));
 }
 
-function detectSearchConsoleIssues(rows: SearchConsoleRow[]): SeoIssue[] {
-  if (rows.length === 0) {
+function detectSearchConsoleIssues(performance: SearchConsolePerformance): SeoIssue[] {
+  if (!performance.connected) {
     return [makeIssue({
       title: 'Search Console data not connected',
       url: BASE_URL,
@@ -594,10 +608,13 @@ function detectSearchConsoleIssues(rows: SearchConsoleRow[]): SeoIssue[] {
       details: 'Add Google Search Console service account credentials so the SEO agents can learn from impressions, clicks, CTR, and ranking movement.',
       evidence: {
         required_env: ['GOOGLE_SEARCH_CONSOLE_SITE_URL', 'GOOGLE_SERVICE_ACCOUNT_JSON'],
+        error: performance.error,
       },
     })];
   }
-  return rows
+  if (performance.rows.length === 0) return [];
+
+  return performance.rows
     .filter((row) => row.impressions >= 100 && row.ctr < 0.01)
     .slice(0, 20)
     .map((row) => makeIssue({
