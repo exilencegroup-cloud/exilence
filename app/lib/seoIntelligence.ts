@@ -13,6 +13,7 @@ export const SEO_CONTENT_REFRESH_AGENT = 'seo_content_refresh_agent';
 export const SEO_BROKEN_LINK_AGENT = 'seo_broken_link_monitor_agent';
 export const SEO_TECHNICAL_CRAWL_AGENT = 'seo_technical_crawl_agent';
 export const SEO_INDEXING_AGENT = 'seo_indexing_submission_agent';
+export const SEO_DIRECTORY_SUBMISSION_AGENT = 'seo_directory_submission_agent';
 
 export const SEO_RUN_ENTITY = 'seo_intelligence_run';
 export const SEO_TOPIC_ENTITY = 'seo_topic';
@@ -21,6 +22,7 @@ export const SEO_ISSUE_ENTITY = 'seo_issue';
 export const SEO_RECOMMENDATION_ENTITY = 'seo_recommendation';
 export const SEO_INDEXING_ENTITY = 'seo_indexing_item';
 export const SEO_TECHNICAL_CRAWL_ENTITY = 'seo_technical_crawl_snapshot';
+export const SEO_DIRECTORY_ENTITY = 'seo_directory_submission';
 
 const BASE_URL = 'https://exilence.tech';
 
@@ -61,12 +63,51 @@ export interface SeoRecommendation {
   id: string;
   title: string;
   priority: SeoPriority;
-  category: 'keyword' | 'content_gap' | 'refresh' | 'technical' | 'internal_linking' | 'performance';
+  category: 'keyword' | 'content_gap' | 'refresh' | 'technical' | 'internal_linking' | 'performance' | 'off_page';
   summary: string;
   action: string;
   target_url?: string;
   expected_impact: string;
   created_at: string;
+}
+
+type DirectorySubmissionStatus = 'not_started' | 'ready_to_submit' | 'submitted' | 'needs_verification' | 'live' | 'rejected' | 'paid_decision_needed';
+
+export interface SeoDirectoryProspect {
+  id: string;
+  name: string;
+  category: 'agency_directory' | 'review_platform' | 'startup_directory' | 'local_citation' | 'ai_directory';
+  url: string;
+  submission_url: string;
+  listing_url?: string;
+  status: DirectorySubmissionStatus;
+  authority_score: number;
+  relevance_score: number;
+  review_value_score: number;
+  lead_potential_score: number;
+  backlink_quality_score: number;
+  priority_score: number;
+  pricing: 'free' | 'paid' | 'free_plus_paid' | 'unknown';
+  regions: string[];
+  services: string[];
+  next_action: string;
+  profile_package: {
+    company_name: string;
+    website: string;
+    description: string;
+    tagline: string;
+    services: string[];
+    industries: string[];
+    locations: string[];
+    portfolio_links: string[];
+    case_studies: string[];
+    contact_email: string;
+    calendly_url: string;
+    logo_asset: string;
+  };
+  last_checked_at: string;
+  live_status_code?: number;
+  notes: string;
 }
 
 export interface SeoPageSnapshot {
@@ -93,11 +134,15 @@ export interface SeoDashboard {
     pages_tracked: number;
     recommendations: number;
     search_console_connected: boolean;
+    directory_prospects: number;
+    directory_ready: number;
+    directory_live: number;
   };
   topics: SeoTopic[];
   issues: SeoIssue[];
   recommendations: SeoRecommendation[];
   pages: SeoPageSnapshot[];
+  directories: SeoDirectoryProspect[];
 }
 
 interface SearchConsoleRow {
@@ -179,7 +224,8 @@ export async function runSeoIntelligence(options?: { source?: string; limit?: nu
     });
     issues.push(...technicalCrawl.issues);
 
-    const recommendations = buildRecommendations(discoveredTopics, issues, pageSnapshots);
+    const directoryProspects = await runDirectorySubmissionAgent();
+    const recommendations = buildRecommendations(discoveredTopics, issues, pageSnapshots, directoryProspects);
     const indexingItems = buildIndexingQueue(existingPages);
 
     await Promise.all([
@@ -188,6 +234,7 @@ export async function runSeoIntelligence(options?: { source?: string; limit?: nu
       ...pageSnapshots.map((page) => storePageSnapshot(page)),
       ...recommendations.map((recommendation) => storeRecommendation(recommendation)),
       ...indexingItems.map((item) => storeIndexingItem(item)),
+      ...directoryProspects.map((prospect) => storeDirectoryProspect(prospect)),
       storeTechnicalCrawlSnapshot(technicalCrawl),
     ]);
 
@@ -205,6 +252,9 @@ export async function runSeoIntelligence(options?: { source?: string; limit?: nu
         technical_crawl: technicalCrawl.summary,
         recommendations: recommendations.length,
         indexing_items: indexingItems.length,
+        directory_prospects: directoryProspects.length,
+        directory_ready: directoryProspects.filter((item) => item.status === 'ready_to_submit').length,
+        directory_live: directoryProspects.filter((item) => item.status === 'live').length,
       },
       confidence: 0.9,
       quality_score: issues.some((issue) => issue.severity === 'critical') ? 0.65 : 0.9,
@@ -221,6 +271,7 @@ export async function runSeoIntelligence(options?: { source?: string; limit?: nu
       issues,
       recommendations,
       pages: pageSnapshots,
+      directories: directoryProspects,
       search_console_connected: searchConsolePerformance.connected,
     };
   } catch (error) {
@@ -241,18 +292,20 @@ export async function runSeoIntelligence(options?: { source?: string; limit?: nu
 }
 
 export async function getSeoDashboard(): Promise<SeoDashboard> {
-  const [runs, topicTasks, issueTasks, recommendationTasks, pageTasks] = await Promise.all([
+  const [runs, topicTasks, issueTasks, recommendationTasks, pageTasks, directoryTasks] = await Promise.all([
     db.agentTasks.list({ agentName: SEO_INTELLIGENCE_AGENT, entityType: SEO_RUN_ENTITY, limit: 1 }),
     db.agentTasks.list({ entityType: SEO_TOPIC_ENTITY, limit: 250 }),
     db.agentTasks.list({ entityType: SEO_ISSUE_ENTITY, limit: 250 }),
     db.agentTasks.list({ entityType: SEO_RECOMMENDATION_ENTITY, limit: 100 }),
     db.agentTasks.list({ entityType: SEO_PAGE_ENTITY, limit: 250 }),
+    db.agentTasks.list({ entityType: SEO_DIRECTORY_ENTITY, limit: 120 }),
   ]);
 
   const topics = topicTasks.map(topicFromTask).filter(Boolean) as SeoTopic[];
   const issues = issueTasks.map(issueFromTask).filter(Boolean) as SeoIssue[];
   const recommendations = recommendationTasks.map(recommendationFromTask).filter(Boolean) as SeoRecommendation[];
   const pages = pageTasks.map(pageFromTask).filter(Boolean) as SeoPageSnapshot[];
+  const directories = directoryTasks.map(directoryFromTask).filter(Boolean) as SeoDirectoryProspect[];
   const openIssues = issues.filter((issue) => issue.status === 'open');
   const latestRun = formatRunTask(runs[0]);
   const searchConsoleConnected = Boolean(runs[0]?.output?.search_console_connected);
@@ -265,6 +318,7 @@ export async function getSeoDashboard(): Promise<SeoDashboard> {
       topics,
       recommendations,
       pages,
+      directories,
     }),
     latest_run: latestRun,
     stats: {
@@ -275,11 +329,15 @@ export async function getSeoDashboard(): Promise<SeoDashboard> {
       pages_tracked: pages.length,
       recommendations: recommendations.length,
       search_console_connected: searchConsoleConnected,
+      directory_prospects: directories.length,
+      directory_ready: directories.filter((directory) => directory.status === 'ready_to_submit').length,
+      directory_live: directories.filter((directory) => directory.status === 'live').length,
     },
     topics: topics.sort((a, b) => b.opportunity_score - a.opportunity_score).slice(0, 80),
     issues: openIssues.sort((a, b) => severityRank(b.severity) - severityRank(a.severity)).slice(0, 80),
     recommendations: recommendations.slice(0, 40),
     pages: pages.slice(0, 80),
+    directories: directories.sort((a, b) => b.priority_score - a.priority_score).slice(0, 80),
   };
 }
 
@@ -881,7 +939,248 @@ function crawlIssue(page: CrawlPageReport, title: string, severity: SeoPriority,
   });
 }
 
-function buildRecommendations(topics: SeoTopic[], issues: SeoIssue[], pages: SeoPageSnapshot[]): SeoRecommendation[] {
+async function runDirectorySubmissionAgent(): Promise<SeoDirectoryProspect[]> {
+  const prospects = buildDirectoryProspects();
+  return Promise.all(prospects.map(async (prospect) => {
+    if (prospect.status !== 'live' || !prospect.listing_url) return prospect;
+    const liveStatusCode = await probeUrl(prospect.listing_url);
+    return {
+      ...prospect,
+      live_status_code: liveStatusCode,
+      status: liveStatusCode >= 200 && liveStatusCode < 400 ? 'live' : 'needs_verification',
+      next_action: liveStatusCode >= 200 && liveStatusCode < 400
+        ? 'Live listing verified. Keep profile fresh and request new client reviews.'
+        : 'Listing URL did not verify. Recheck directory approval or update the listing URL.',
+    };
+  }));
+}
+
+function buildDirectoryProspects(): SeoDirectoryProspect[] {
+  const nowIso = new Date().toISOString();
+  const profilePackage = buildDirectoryProfilePackage();
+  const directories = [
+    {
+      name: 'Clutch',
+      category: 'review_platform',
+      url: 'https://clutch.co',
+      submission_url: 'https://clutch.co/get-listed',
+      pricing: 'free_plus_paid',
+      authority_score: 94,
+      relevance_score: 92,
+      review_value_score: 98,
+      lead_potential_score: 94,
+      backlink_quality_score: 86,
+      regions: ['USA', 'UK', 'Canada', 'Australia', 'UAE', 'Europe'],
+      services: ['AI automation', 'software development', 'business process automation'],
+      notes: 'High-buyer-intent review platform. Strongest citation priority because reviews can influence both rankings and conversions.',
+    },
+    {
+      name: 'GoodFirms',
+      category: 'review_platform',
+      url: 'https://www.goodfirms.co',
+      submission_url: 'https://www.goodfirms.co/get-listed',
+      pricing: 'free_plus_paid',
+      authority_score: 88,
+      relevance_score: 90,
+      review_value_score: 92,
+      lead_potential_score: 86,
+      backlink_quality_score: 82,
+      regions: ['USA', 'UK', 'Canada', 'Australia', 'UAE', 'Europe'],
+      services: ['AI development', 'software development', 'automation services'],
+      notes: 'Useful agency validation and review source for software and AI service buyers.',
+    },
+    {
+      name: 'DesignRush',
+      category: 'agency_directory',
+      url: 'https://www.designrush.com',
+      submission_url: 'https://www.designrush.com/contact-us',
+      pricing: 'free_plus_paid',
+      authority_score: 86,
+      relevance_score: 84,
+      review_value_score: 86,
+      lead_potential_score: 84,
+      backlink_quality_score: 80,
+      regions: ['USA', 'UK', 'Canada', 'Australia', 'UAE', 'Europe'],
+      services: ['AI automation agency', 'digital experience', 'software development'],
+      notes: 'Good agency-listing fit for services, portfolio, and reputation coverage.',
+    },
+    {
+      name: 'Sortlist',
+      category: 'agency_directory',
+      url: 'https://www.sortlist.com',
+      submission_url: 'https://www.sortlist.com/agency/register',
+      pricing: 'free_plus_paid',
+      authority_score: 82,
+      relevance_score: 80,
+      review_value_score: 76,
+      lead_potential_score: 84,
+      backlink_quality_score: 74,
+      regions: ['Europe', 'UK', 'UAE', 'Canada'],
+      services: ['automation agency', 'software development', 'digital strategy'],
+      notes: 'Useful for European and international agency discovery.',
+    },
+    {
+      name: 'The Manifest',
+      category: 'agency_directory',
+      url: 'https://themanifest.com',
+      submission_url: 'https://themanifest.com/get-listed',
+      pricing: 'free_plus_paid',
+      authority_score: 84,
+      relevance_score: 86,
+      review_value_score: 82,
+      lead_potential_score: 82,
+      backlink_quality_score: 78,
+      regions: ['USA', 'UK', 'Canada', 'Australia', 'UAE', 'Europe'],
+      services: ['software development', 'AI consulting', 'business automation'],
+      notes: 'Complements Clutch-style visibility with B2B service lists.',
+    },
+    {
+      name: 'SelectedFirms',
+      category: 'agency_directory',
+      url: 'https://selectedfirms.co',
+      submission_url: 'https://selectedfirms.co/agencies/signup',
+      pricing: 'unknown',
+      authority_score: 70,
+      relevance_score: 78,
+      review_value_score: 66,
+      lead_potential_score: 70,
+      backlink_quality_score: 68,
+      regions: ['USA', 'UK', 'Canada', 'Australia', 'UAE'],
+      services: ['software development', 'AI development', 'web development'],
+      notes: 'Secondary citation opportunity after higher-authority profiles are complete.',
+    },
+    {
+      name: 'TechBehemoths',
+      category: 'agency_directory',
+      url: 'https://techbehemoths.com',
+      submission_url: 'https://techbehemoths.com/company-registration',
+      pricing: 'free_plus_paid',
+      authority_score: 78,
+      relevance_score: 82,
+      review_value_score: 72,
+      lead_potential_score: 78,
+      backlink_quality_score: 74,
+      regions: ['USA', 'UK', 'Canada', 'Australia', 'UAE', 'Europe'],
+      services: ['AI development', 'software development', 'IT services'],
+      notes: 'Good category fit for IT services and software development discoverability.',
+    },
+    {
+      name: 'G2',
+      category: 'review_platform',
+      url: 'https://www.g2.com',
+      submission_url: 'https://sell.g2.com',
+      pricing: 'paid',
+      authority_score: 92,
+      relevance_score: 68,
+      review_value_score: 90,
+      lead_potential_score: 76,
+      backlink_quality_score: 74,
+      regions: ['USA', 'UK', 'Canada', 'Australia', 'Europe'],
+      services: ['AI agents', 'automation software', 'sales automation'],
+      notes: 'High authority, but best fit only if Exilence packages a productized software/agent offer.',
+    },
+    {
+      name: 'Product Hunt',
+      category: 'startup_directory',
+      url: 'https://www.producthunt.com',
+      submission_url: 'https://www.producthunt.com/launch',
+      pricing: 'free',
+      authority_score: 90,
+      relevance_score: 70,
+      review_value_score: 70,
+      lead_potential_score: 78,
+      backlink_quality_score: 78,
+      regions: ['USA', 'UK', 'Canada', 'Australia', 'Europe'],
+      services: ['AI automation product', 'AI agents', 'growth systems'],
+      notes: 'Useful when launching a productized AI agent or automation assessment tool, not a generic services profile.',
+    },
+    {
+      name: 'Google Business Profile',
+      category: 'local_citation',
+      url: 'https://www.google.com/business',
+      submission_url: 'https://www.google.com/business',
+      pricing: 'free',
+      authority_score: 96,
+      relevance_score: 74,
+      review_value_score: 96,
+      lead_potential_score: 82,
+      backlink_quality_score: 70,
+      regions: ['India', 'USA', 'UK', 'Canada', 'Australia', 'UAE'],
+      services: ['AI automation company', 'software company', 'business consulting'],
+      notes: 'Important for branded trust, reviews, and local/entity validation.',
+    },
+  ] as const;
+
+  return directories.map((directory) => {
+    const priorityScore = Math.round(
+      directory.authority_score * 0.24 +
+      directory.relevance_score * 0.28 +
+      directory.review_value_score * 0.18 +
+      directory.lead_potential_score * 0.2 +
+      directory.backlink_quality_score * 0.1
+    );
+    const status: DirectorySubmissionStatus = directory.pricing === 'paid' ? 'paid_decision_needed' : 'ready_to_submit';
+    return {
+      id: `seo_directory_${slugify(directory.name)}`,
+      ...directory,
+      regions: [...directory.regions],
+      services: [...directory.services],
+      status,
+      priority_score: priorityScore,
+      profile_package: profilePackage,
+      last_checked_at: nowIso,
+      next_action: status === 'paid_decision_needed'
+        ? 'Evaluate paid profile/product fit before submitting.'
+        : 'Use the prepared profile package to submit or update this directory profile.',
+    };
+  }).sort((a, b) => b.priority_score - a.priority_score);
+}
+
+function buildDirectoryProfilePackage() {
+  return {
+    company_name: 'Exilence',
+    website: BASE_URL,
+    description: 'Exilence builds AI automation systems, autonomous agents, workflow automation, and revenue growth systems for businesses that want measurable operational and sales outcomes.',
+    tagline: 'AI automation systems for revenue, operations, and intelligent business growth.',
+    services: [
+      'AI automation strategy',
+      'Autonomous agent systems',
+      'AI sales automation',
+      'Business process automation',
+      'AI workflow integration',
+      'Revenue acceleration systems',
+      'AI product architecture',
+      'AI brand and digital experience',
+    ],
+    industries: [
+      'Healthcare',
+      'Real estate',
+      'Ecommerce',
+      'Financial services',
+      'Education',
+      'SaaS',
+      'Professional services',
+      'Logistics',
+    ],
+    locations: ['India', 'USA', 'UK', 'Canada', 'Australia', 'UAE', 'Europe'],
+    portfolio_links: [
+      `${BASE_URL}/work`,
+      `${BASE_URL}/case-study/ai-revenue-systems`,
+      `${BASE_URL}/case-study/ai-operational-automation`,
+      `${BASE_URL}/case-study/ai-churn-reduction`,
+    ],
+    case_studies: [
+      `${BASE_URL}/case-study/ai-revenue-systems`,
+      `${BASE_URL}/case-study/ai-operational-automation`,
+      `${BASE_URL}/case-study/ai-churn-reduction`,
+    ],
+    contact_email: 'exilencegroup@gmail.com',
+    calendly_url: 'https://calendly.com/exilence/30min',
+    logo_asset: `${BASE_URL}/icon-512.png`,
+  };
+}
+
+function buildRecommendations(topics: SeoTopic[], issues: SeoIssue[], pages: SeoPageSnapshot[], directories: SeoDirectoryProspect[] = []): SeoRecommendation[] {
   const recommendations: SeoRecommendation[] = [];
   const topTopic = topics[0];
   if (topTopic) {
@@ -924,6 +1223,21 @@ function buildRecommendations(topics: SeoTopic[], issues: SeoIssue[], pages: Seo
       action: 'Improve title/description, add clearer sections, refresh examples, and add internal links from related service pages.',
       target_url: page.url,
       expected_impact: 'Can lift CTR and recover rankings without publishing a new article.',
+      created_at: new Date().toISOString(),
+    });
+  }
+
+  const topDirectory = directories.find((item) => item.status === 'ready_to_submit');
+  if (topDirectory) {
+    recommendations.push({
+      id: `seo_recommendation_directory_${slugify(topDirectory.name)}`,
+      title: `Submit Exilence to ${topDirectory.name}`,
+      priority: topDirectory.priority_score >= 88 ? 'high' : 'medium',
+      category: 'off_page',
+      summary: `${topDirectory.name} is a high-priority off-page SEO and trust-building opportunity.`,
+      action: `Use the prepared Exilence profile package and submit through ${topDirectory.submission_url}.`,
+      target_url: topDirectory.submission_url,
+      expected_impact: 'Improves brand authority, citation coverage, review visibility, and buyer trust outside the website.',
       created_at: new Date().toISOString(),
     });
   }
@@ -1045,6 +1359,27 @@ async function storeIndexingItem(item: Record<string, unknown>) {
   });
 }
 
+async function storeDirectoryProspect(prospect: SeoDirectoryProspect) {
+  return upsertAgentTask({
+    agent_name: SEO_DIRECTORY_SUBMISSION_AGENT,
+    entity_type: SEO_DIRECTORY_ENTITY,
+    entity_id: prospect.id,
+    status: prospect.status === 'live' ? 'completed' : prospect.status === 'rejected' ? 'cancelled' : 'needs_review',
+    input: {
+      directory: prospect.name,
+      submission_url: prospect.submission_url,
+      category: prospect.category,
+    },
+    output: { directory: prospect },
+    confidence: 0.82,
+    quality_score: prospect.priority_score / 100,
+    quality_flags: prospect.status === 'paid_decision_needed' ? ['paid_directory_decision_needed'] : [],
+    manager_decision: `directory_submission_${prospect.status}`,
+    requires_human_approval: false,
+    completed_at: new Date().toISOString(),
+  });
+}
+
 async function upsertAgentTask(data: Partial<AgentTask> & Pick<AgentTask, 'agent_name' | 'entity_type' | 'entity_id'>) {
   const existing = (await db.agentTasks.list({
     entityType: data.entity_type,
@@ -1088,6 +1423,16 @@ function pageFromTask(task: AgentTask): SeoPageSnapshot | null {
   return task.output?.page || null;
 }
 
+function directoryFromTask(task: AgentTask): SeoDirectoryProspect | null {
+  const directory = task.output?.directory;
+  if (!directory) return null;
+  return {
+    ...directory,
+    id: task.id,
+    last_checked_at: directory.last_checked_at || task.updated_at || task.created_at,
+  };
+}
+
 function formatRunTask(task?: AgentTask) {
   if (!task) return null;
   return {
@@ -1107,6 +1452,7 @@ function scoreSeoAutomation(input: {
   topics: SeoTopic[];
   recommendations: SeoRecommendation[];
   pages: SeoPageSnapshot[];
+  directories: SeoDirectoryProspect[];
 }) {
   let score = 2;
   if (input.latestRunExists) score += 1.5;
@@ -1114,6 +1460,8 @@ function scoreSeoAutomation(input: {
   if (input.recommendations.length > 0) score += 1;
   if (input.pages.length > 0) score += 1;
   if (input.searchConsoleConnected) score += 1.5;
+  if (input.directories.length > 0) score += 0.8;
+  if (input.directories.some((directory) => directory.status === 'live')) score += 0.7;
   if (input.openIssues.some((issue) => issue.category === 'broken_link')) score += 0.5;
   if (!input.openIssues.some((issue) => issue.severity === 'critical')) score += 1;
   return Math.min(10, Number(score.toFixed(1)));

@@ -9,6 +9,7 @@ import {
   CheckCircle,
   Clock,
   ExternalLink,
+  Globe2,
   Link2Off,
   Lightbulb,
   RefreshCw,
@@ -65,6 +66,19 @@ interface SeoPage {
   needs_refresh: boolean;
 }
 
+interface SeoDirectory {
+  id: string;
+  name: string;
+  category: string;
+  submission_url: string;
+  listing_url?: string;
+  status: string;
+  priority_score: number;
+  pricing: string;
+  next_action: string;
+  notes: string;
+}
+
 interface DashboardData {
   score: number;
   latest_run: {
@@ -81,11 +95,15 @@ interface DashboardData {
     pages_tracked: number;
     recommendations: number;
     search_console_connected: boolean;
+    directory_prospects: number;
+    directory_ready: number;
+    directory_live: number;
   };
   topics: SeoTopic[];
   issues: SeoIssue[];
   recommendations: SeoRecommendation[];
   pages: SeoPage[];
+  directories: SeoDirectory[];
 }
 
 export default function AIGrowthDashboard() {
@@ -110,6 +128,7 @@ export default function AIGrowthDashboard() {
   const topTopics = useMemo(() => dashboard?.topics.slice(0, 5) || [], [dashboard]);
   const urgentIssues = useMemo(() => dashboard?.issues.slice(0, 5) || [], [dashboard]);
   const recommendations = useMemo(() => dashboard?.recommendations.slice(0, 5) || [], [dashboard]);
+  const directories = useMemo(() => dashboard?.directories.slice(0, 5) || [], [dashboard]);
 
   if (loading) {
     return (
@@ -162,7 +181,7 @@ export default function AIGrowthDashboard() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
         <MetricCard
           icon={TrendingUp}
           label="Automation Score"
@@ -191,6 +210,13 @@ export default function AIGrowthDashboard() {
           detail={`${dashboard.stats.recommendations} recommendations`}
           tone="gray"
         />
+        <MetricCard
+          icon={Globe2}
+          label="Directory SEO"
+          value={dashboard.stats.directory_prospects}
+          detail={`${dashboard.stats.directory_ready} ready, ${dashboard.stats.directory_live} live`}
+          tone={dashboard.stats.directory_live > 0 ? 'green' : 'cyan'}
+        />
       </div>
 
       <div className="mt-6 rounded-lg border border-white/10 bg-[#111] p-5">
@@ -206,6 +232,7 @@ export default function AIGrowthDashboard() {
           <div className="flex flex-wrap gap-2 text-xs">
             <StatusPill active={Boolean(dashboard.latest_run)} label="Daily cron wired" />
             <StatusPill active={dashboard.stats.search_console_connected} label="Search Console data" />
+            <StatusPill active={dashboard.stats.directory_prospects > 0} label="Directory agent" />
             <StatusPill active={dashboard.stats.open_issues === 0} label="No open issues" />
           </div>
         </div>
@@ -270,6 +297,37 @@ export default function AIGrowthDashboard() {
                 </div>
                 <p className="mt-2 text-xs text-gray-400">{item.action}</p>
                 <p className="mt-2 text-xs text-gray-500">{item.expected_impact}</p>
+              </div>
+            ))}
+          </div>
+        </Panel>
+      </div>
+
+      <div className="mt-8">
+        <Panel title="Off-Page Directory Queue" href="/admin/ai-growth/analytics">
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3">
+            {directories.length === 0 ? (
+              <EmptyState text="Run the SEO intelligence agent to build directory prospects." />
+            ) : directories.map((directory) => (
+              <div key={directory.id} className="rounded-lg border border-white/10 bg-white/[0.03] p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-semibold text-white">{directory.name}</p>
+                    <p className="mt-1 text-xs text-gray-400">{directory.notes}</p>
+                  </div>
+                  <span className="rounded-full bg-[#40e0d0]/10 px-2 py-1 text-xs font-medium text-[#40e0d0]">
+                    {directory.priority_score}
+                  </span>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2 text-xs text-gray-400">
+                  <span>{directory.category.replace('_', ' ')}</span>
+                  <span>{directory.pricing.replace('_', ' ')}</span>
+                  <span>{directory.status.replace(/_/g, ' ')}</span>
+                </div>
+                <p className="mt-3 text-xs text-gray-500">{directory.next_action}</p>
+                <a href={directory.submission_url} target="_blank" className="mt-3 inline-flex items-center gap-1 text-xs text-[#40e0d0]">
+                  Submission page <ExternalLink className="h-3 w-3" />
+                </a>
               </div>
             ))}
           </div>
