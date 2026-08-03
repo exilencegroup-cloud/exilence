@@ -11,6 +11,7 @@ export const SEO_SEARCH_CONSOLE_AGENT = 'seo_search_console_agent';
 export const SEO_PERFORMANCE_LEARNING_AGENT = 'seo_performance_learning_agent';
 export const SEO_CONTENT_REFRESH_AGENT = 'seo_content_refresh_agent';
 export const SEO_BROKEN_LINK_AGENT = 'seo_broken_link_monitor_agent';
+export const SEO_TECHNICAL_CRAWL_AGENT = 'seo_technical_crawl_agent';
 export const SEO_INDEXING_AGENT = 'seo_indexing_submission_agent';
 
 export const SEO_RUN_ENTITY = 'seo_intelligence_run';
@@ -19,6 +20,7 @@ export const SEO_PAGE_ENTITY = 'seo_page_snapshot';
 export const SEO_ISSUE_ENTITY = 'seo_issue';
 export const SEO_RECOMMENDATION_ENTITY = 'seo_recommendation';
 export const SEO_INDEXING_ENTITY = 'seo_indexing_item';
+export const SEO_TECHNICAL_CRAWL_ENTITY = 'seo_technical_crawl_snapshot';
 
 const BASE_URL = 'https://exilence.tech';
 
@@ -48,7 +50,7 @@ export interface SeoIssue {
   title: string;
   url: string;
   severity: SeoPriority;
-  category: 'broken_link' | 'metadata' | 'content_refresh' | 'indexing' | 'search_console' | 'internal_linking';
+  category: 'broken_link' | 'metadata' | 'content_refresh' | 'indexing' | 'search_console' | 'internal_linking' | 'technical_crawl';
   status: 'open' | 'resolved' | 'ignored';
   details: string;
   evidence?: Record<string, unknown>;
@@ -107,6 +109,23 @@ interface SearchConsoleRow {
   position: number;
 }
 
+interface CrawlPageReport {
+  url: string;
+  status: number;
+  depth: number;
+  title: string;
+  metaDescription: string;
+  canonical: string;
+  h1s: string[];
+  robots: string;
+  schemaTypes: string[];
+  internalLinks: string[];
+  missingAltImages: number;
+  totalImages: number;
+  inboundCount: number;
+  responseTimeMs: number;
+}
+
 export async function runSeoIntelligence(options?: { source?: string; limit?: number; checkLinks?: boolean }) {
   const requestedAt = new Date();
   const runId = `seo-${istDateKey(requestedAt)}`;
@@ -147,6 +166,12 @@ export async function runSeoIntelligence(options?: { source?: string; limit?: nu
       issues.push(...await monitorBrokenLinks(existingPages.slice(0, 30)));
     }
 
+    const technicalCrawl = await runTechnicalCrawl(existingPages, {
+      maxPages: Number(process.env.SEO_TECHNICAL_CRAWL_MAX_PAGES || 45),
+      maxDepth: Number(process.env.SEO_TECHNICAL_CRAWL_MAX_DEPTH || 3),
+    });
+    issues.push(...technicalCrawl.issues);
+
     const recommendations = buildRecommendations(discoveredTopics, issues, pageSnapshots);
     const indexingItems = buildIndexingQueue(existingPages);
 
@@ -156,6 +181,7 @@ export async function runSeoIntelligence(options?: { source?: string; limit?: nu
       ...pageSnapshots.map((page) => storePageSnapshot(page)),
       ...recommendations.map((recommendation) => storeRecommendation(recommendation)),
       ...indexingItems.map((item) => storeIndexingItem(item)),
+      storeTechnicalCrawlSnapshot(technicalCrawl),
     ]);
 
     const completed = await db.agentTasks.update(runTask.id, {
@@ -168,6 +194,7 @@ export async function runSeoIntelligence(options?: { source?: string; limit?: nu
         topics_found: discoveredTopics.length,
         pages_tracked: pageSnapshots.length,
         issues_found: issues.length,
+        technical_crawl: technicalCrawl.summary,
         recommendations: recommendations.length,
         indexing_items: indexingItems.length,
       },
@@ -622,6 +649,206 @@ async function monitorBrokenLinks(pages: ReturnType<typeof getKnownSeoPages>): P
   return issues;
 }
 
+async function runTechnicalCrawl(
+  knownPages: ReturnType<typeof getKnownSeoPages>,
+  options: { maxPages: number; maxDepth: number }
+): Promise<{ summary: Record<string, unknown>; pages: CrawlPageReport[]; issues: SeoIssue[] }> {
+  const maxPages = Math.min(Math.max(options.maxPages || 45, 10), 100);
+  const maxDepth = Math.min(Math.max(options.maxDepth || 3, 1), 4);
+  const seeds = dedupeBy([
+    BASE_URL,
+    ...knownPages.map((page) => page.url),
+  ], normalizeCrawlUrl).slice(0, 25);
+  const queue = seeds.map((url) => ({ url, depth: 0 }));
+  const visited = new Set<string>();
+  const discovered = new Set(seeds.map(normalizeCrawlUrl));
+  const inbound = new Map<string, number>();
+  const pages: CrawlPageReport[] = [];
+  const issues: SeoIssue[] = [];
+
+  while (queue.length > 0 && visited.size < maxPages) {
+    const next = queue.shift()!;
+    const normalized = normalizeCrawlUrl(next.url);
+    if (visited.has(normalized)) continue;
+    visited.add(normalized);
+
+    const report = await crawlPage(next.url, next.depth);
+    pages.push(report);
+
+    for (const link of report.internalLinks) {
+      const normalizedLink = normalizeCrawlUrl(link);
+      inbound.set(normalizedLink, (inbound.get(normalizedLink) || 0) + 1);
+      if (next.depth < maxDepth && !visited.has(normalizedLink) && !discovered.has(normalizedLink) && queue.length + visited.size < maxPages) {
+        discovered.add(normalizedLink);
+        queue.push({ url: link, depth: next.depth + 1 });
+      }
+    }
+  }
+
+  const titleCounts = countBy(pages.map((page) => page.title).filter(Boolean));
+  const descriptionCounts = countBy(pages.map((page) => page.metaDescription).filter(Boolean));
+  for (const page of pages) {
+    page.inboundCount = inbound.get(normalizeCrawlUrl(page.url)) || (page.url === BASE_URL ? 1 : 0);
+    issues.push(...auditCrawlPage(page, titleCounts, descriptionCounts));
+  }
+
+  return {
+    summary: {
+      crawled_pages: pages.length,
+      max_depth: maxDepth,
+      max_pages: maxPages,
+      pages_with_issues: new Set(issues.map((issue) => issue.url)).size,
+      issues: issues.length,
+      critical_issues: issues.filter((issue) => issue.severity === 'critical').length,
+      high_issues: issues.filter((issue) => issue.severity === 'high').length,
+      generated_at: new Date().toISOString(),
+    },
+    pages,
+    issues,
+  };
+}
+
+async function crawlPage(url: string, depth: number): Promise<CrawlPageReport> {
+  const started = Date.now();
+  try {
+    const response = await fetchWithTimeout(url, 8000);
+    const contentType = response.headers.get('content-type') || '';
+    const html = contentType.includes('text/html') ? await response.text() : '';
+    return {
+      url: response.url || url,
+      status: response.status,
+      depth,
+      title: extractFirst(html, /<title[^>]*>([\s\S]*?)<\/title>/i),
+      metaDescription: extractMetaContent(html, 'description'),
+      canonical: extractLinkHref(html, 'canonical'),
+      h1s: extractAll(html, /<h1[^>]*>([\s\S]*?)<\/h1>/gi).map(cleanText).filter(Boolean),
+      robots: extractMetaContent(html, 'robots'),
+      schemaTypes: extractSchemaTypes(html),
+      internalLinks: dedupeBy(extractLinks(html).map(absolutizeUrl).filter((value): value is string => Boolean(value)), normalizeCrawlUrl)
+        .filter((link) => isInternalPageUrl(link)),
+      missingAltImages: countMissingImageAlt(html),
+      totalImages: countMatches(html, /<img\b/gi),
+      inboundCount: 0,
+      responseTimeMs: Date.now() - started,
+    };
+  } catch {
+    return {
+      url,
+      status: 599,
+      depth,
+      title: '',
+      metaDescription: '',
+      canonical: '',
+      h1s: [],
+      robots: '',
+      schemaTypes: [],
+      internalLinks: [],
+      missingAltImages: 0,
+      totalImages: 0,
+      inboundCount: 0,
+      responseTimeMs: Date.now() - started,
+    };
+  }
+}
+
+function auditCrawlPage(
+  page: CrawlPageReport,
+  titleCounts: Map<string, number>,
+  descriptionCounts: Map<string, number>
+): SeoIssue[] {
+  const issues: SeoIssue[] = [];
+  const path = safePath(page.url);
+
+  if (page.status >= 400) {
+    issues.push(makeIssue({
+      title: 'Technical crawl found inaccessible page',
+      url: page.url,
+      severity: page.status === 404 || page.status >= 500 ? 'critical' : 'high',
+      category: 'technical_crawl',
+      details: `Crawl returned HTTP ${page.status}.`,
+      evidence: { status: page.status, depth: page.depth },
+    }));
+    return issues;
+  }
+
+  if (!page.title) {
+    issues.push(crawlIssue(page, 'Missing title tag', 'high', 'Page has no HTML title tag.'));
+  } else if (page.title.length < 30 || page.title.length > 68) {
+    issues.push(crawlIssue(page, 'Title length needs review', 'medium', `Title is ${page.title.length} characters.`));
+  }
+
+  if (page.title && (titleCounts.get(page.title) || 0) > 1) {
+    issues.push(crawlIssue(page, 'Duplicate title tag', 'high', 'Multiple crawled pages share the same title tag.'));
+  }
+
+  if (!page.metaDescription) {
+    issues.push(crawlIssue(page, 'Missing meta description', 'high', 'Page has no meta description.'));
+  } else if (page.metaDescription.length < 70 || page.metaDescription.length > 165) {
+    issues.push(crawlIssue(page, 'Meta description length needs review', 'medium', `Meta description is ${page.metaDescription.length} characters.`));
+  }
+
+  if (page.metaDescription && (descriptionCounts.get(page.metaDescription) || 0) > 1) {
+    issues.push(crawlIssue(page, 'Duplicate meta description', 'medium', 'Multiple crawled pages share the same meta description.'));
+  }
+
+  if (!page.canonical) {
+    issues.push(crawlIssue(page, 'Missing canonical URL', 'medium', 'Page has no canonical link tag.'));
+  } else if (normalizeCrawlUrl(page.canonical) !== normalizeCrawlUrl(page.url)) {
+    issues.push(crawlIssue(page, 'Canonical does not match page URL', 'medium', `Canonical points to ${page.canonical}.`));
+  }
+
+  if (page.h1s.length === 0) {
+    issues.push(crawlIssue(page, 'Missing H1', 'high', 'Page has no H1 heading.'));
+  } else if (page.h1s.length > 1) {
+    issues.push(crawlIssue(page, 'Multiple H1 headings', 'medium', `Page has ${page.h1s.length} H1 headings.`));
+  }
+
+  if (/\bnoindex\b/i.test(page.robots)) {
+    issues.push(crawlIssue(page, 'Page is marked noindex', 'critical', 'Robots meta contains noindex.'));
+  }
+
+  if (isImportantPublicPath(path) && page.schemaTypes.length === 0) {
+    issues.push(crawlIssue(page, 'Missing structured data', 'medium', 'Important public page has no detected JSON-LD schema type.'));
+  }
+
+  if (page.totalImages > 0 && page.missingAltImages > 0) {
+    issues.push(crawlIssue(page, 'Images missing alt text', 'medium', `${page.missingAltImages} of ${page.totalImages} images are missing alt text.`));
+  }
+
+  if (isImportantPublicPath(path) && page.internalLinks.length < 3) {
+    issues.push(crawlIssue(page, 'Low internal link depth', 'medium', 'Important page has fewer than 3 crawlable internal links.'));
+  }
+
+  if (page.url !== BASE_URL && page.depth > 0 && page.inboundCount === 0) {
+    issues.push(crawlIssue(page, 'Orphan-like crawl signal', 'medium', 'Page was seeded but not found through internal links during this crawl.'));
+  }
+
+  if (page.responseTimeMs > 3500) {
+    issues.push(crawlIssue(page, 'Slow crawl response', 'medium', `Page took ${page.responseTimeMs}ms to respond during crawl.`));
+  }
+
+  return issues;
+}
+
+function crawlIssue(page: CrawlPageReport, title: string, severity: SeoPriority, details: string): SeoIssue {
+  return makeIssue({
+    title,
+    url: page.url,
+    severity,
+    category: 'technical_crawl',
+    details,
+    evidence: {
+      depth: page.depth,
+      status: page.status,
+      title: page.title,
+      h1_count: page.h1s.length,
+      internal_links: page.internalLinks.length,
+      inbound_count: page.inboundCount,
+      response_time_ms: page.responseTimeMs,
+    },
+  });
+}
+
 function buildRecommendations(topics: SeoTopic[], issues: SeoIssue[], pages: SeoPageSnapshot[]): SeoRecommendation[] {
   const recommendations: SeoRecommendation[] = [];
   const topTopic = topics[0];
@@ -701,7 +928,7 @@ async function storeTopic(topic: SeoTopic) {
 
 async function storeIssue(issue: SeoIssue) {
   return upsertAgentTask({
-    agent_name: issue.category === 'broken_link' ? SEO_BROKEN_LINK_AGENT : SEO_CONTENT_REFRESH_AGENT,
+    agent_name: resolveIssueAgent(issue.category),
     entity_type: SEO_ISSUE_ENTITY,
     entity_id: issue.id,
     status: issue.severity === 'critical' ? 'needs_review' : 'completed',
@@ -712,6 +939,29 @@ async function storeIssue(issue: SeoIssue) {
     quality_flags: issue.severity === 'critical' ? ['critical_seo_issue'] : [],
     manager_decision: 'seo_issue_detected',
     requires_human_approval: issue.severity === 'critical',
+  });
+}
+
+async function storeTechnicalCrawlSnapshot(crawl: { summary: Record<string, unknown>; pages: CrawlPageReport[]; issues: SeoIssue[] }) {
+  return upsertAgentTask({
+    agent_name: SEO_TECHNICAL_CRAWL_AGENT,
+    entity_type: SEO_TECHNICAL_CRAWL_ENTITY,
+    entity_id: `seo-technical-crawl-${istDateKey(new Date())}`,
+    status: crawl.issues.some((issue) => issue.severity === 'critical') ? 'needs_review' : 'completed',
+    input: {
+      base_url: BASE_URL,
+      source: 'seo_intelligence_daily_crawl',
+    },
+    output: {
+      summary: crawl.summary,
+      sample_pages: crawl.pages.slice(0, 25),
+    },
+    confidence: 0.84,
+    quality_score: crawl.issues.some((issue) => issue.severity === 'critical') ? 0.55 : 0.86,
+    quality_flags: crawl.issues.some((issue) => issue.severity === 'critical') ? ['critical_technical_seo_issue'] : [],
+    manager_decision: 'technical_crawl_completed',
+    requires_human_approval: crawl.issues.some((issue) => issue.severity === 'critical'),
+    completed_at: new Date().toISOString(),
   });
 }
 
@@ -880,6 +1130,145 @@ function absolutizeUrl(href: string) {
   }
 }
 
+function isInternalPageUrl(url: string) {
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname !== 'exilence.tech') return false;
+    if (parsed.pathname.startsWith('/api/') || parsed.pathname.startsWith('/admin/')) return false;
+    if (parsed.pathname.startsWith('/_next/') || parsed.pathname.includes('.')) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function fetchWithTimeout(url: string, timeoutMs: number) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, {
+      cache: 'no-store',
+      redirect: 'follow',
+      signal: controller.signal,
+      headers: {
+        'user-agent': 'Exilence SEO Technical Crawl Agent/1.0',
+      },
+    });
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function extractFirst(html: string, pattern: RegExp) {
+  const match = html.match(pattern);
+  return cleanText(match?.[1] || '');
+}
+
+function extractAll(html: string, pattern: RegExp) {
+  return Array.from(html.matchAll(pattern)).map((match) => match[1] || '');
+}
+
+function extractMetaContent(html: string, name: string) {
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return extractAttribute(
+    html,
+    new RegExp(`<meta\\b(?=[^>]*(?:name|property)=["']${escaped}["'])[^>]*>`, 'i'),
+    'content'
+  );
+}
+
+function extractLinkHref(html: string, rel: string) {
+  const escaped = rel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return extractAttribute(
+    html,
+    new RegExp(`<link\\b(?=[^>]*rel=["']${escaped}["'])[^>]*>`, 'i'),
+    'href'
+  );
+}
+
+function extractAttribute(html: string, tagPattern: RegExp, attribute: string) {
+  const tag = html.match(tagPattern)?.[0] || '';
+  const match = tag.match(new RegExp(`${attribute}=["']([^"']+)["']`, 'i'));
+  return cleanText(match?.[1] || '');
+}
+
+function extractSchemaTypes(html: string) {
+  const types = new Set<string>();
+  for (const script of extractAll(html, /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+    try {
+      collectSchemaTypes(JSON.parse(script), types);
+    } catch {
+      // Ignore malformed JSON-LD here; the page can still be reported by schema validators later.
+    }
+  }
+  return [...types];
+}
+
+function collectSchemaTypes(value: unknown, types: Set<string>) {
+  if (!value || typeof value !== 'object') return;
+  if (Array.isArray(value)) {
+    value.forEach((item) => collectSchemaTypes(item, types));
+    return;
+  }
+  const record = value as Record<string, unknown>;
+  const type = record['@type'];
+  if (typeof type === 'string') types.add(type);
+  if (Array.isArray(type)) type.filter((item): item is string => typeof item === 'string').forEach((item) => types.add(item));
+  Object.values(record).forEach((item) => collectSchemaTypes(item, types));
+}
+
+function countMissingImageAlt(html: string) {
+  return Array.from(html.matchAll(/<img\b[^>]*>/gi))
+    .filter((match) => !/\balt=["'][^"']*["']/i.test(match[0]))
+    .length;
+}
+
+function countMatches(html: string, pattern: RegExp) {
+  return Array.from(html.matchAll(pattern)).length;
+}
+
+function countBy(values: string[]) {
+  const counts = new Map<string, number>();
+  for (const value of values) counts.set(value, (counts.get(value) || 0) + 1);
+  return counts;
+}
+
+function normalizeCrawlUrl(url: string) {
+  try {
+    const parsed = new URL(url, BASE_URL);
+    parsed.hash = '';
+    if (parsed.pathname.length > 1) parsed.pathname = parsed.pathname.replace(/\/+$/, '');
+    return parsed.toString();
+  } catch {
+    return url;
+  }
+}
+
+function safePath(url: string) {
+  try {
+    return new URL(url).pathname;
+  } catch {
+    return '/';
+  }
+}
+
+function cleanText(value: string) {
+  return value.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function isImportantPublicPath(path: string) {
+  return path === '/' ||
+    path === '/services' ||
+    path === '/industries' ||
+    path === '/work' ||
+    path === '/blog' ||
+    path.startsWith('/services/') ||
+    path.startsWith('/industries/') ||
+    path.startsWith('/blog/') ||
+    path.startsWith('/ai-guides/') ||
+    path.startsWith('/case-study/');
+}
+
 async function probeUrl(url: string) {
   try {
     const response = await fetch(url, { method: 'HEAD', cache: 'no-store' });
@@ -927,10 +1316,16 @@ function severityRank(severity: SeoPriority) {
 }
 
 function mapIssueCategoryToRecommendationCategory(issueCategory: SeoIssue['category']): SeoRecommendation['category'] {
-  if (issueCategory === 'broken_link' || issueCategory === 'metadata' || issueCategory === 'indexing') return 'technical';
+  if (issueCategory === 'broken_link' || issueCategory === 'metadata' || issueCategory === 'indexing' || issueCategory === 'technical_crawl') return 'technical';
   if (issueCategory === 'content_refresh') return 'refresh';
   if (issueCategory === 'internal_linking') return 'internal_linking';
   return 'performance';
+}
+
+function resolveIssueAgent(issueCategory: SeoIssue['category']) {
+  if (issueCategory === 'broken_link') return SEO_BROKEN_LINK_AGENT;
+  if (issueCategory === 'technical_crawl') return SEO_TECHNICAL_CRAWL_AGENT;
+  return SEO_CONTENT_REFRESH_AGENT;
 }
 
 function dedupeBy<T>(items: T[], key: (item: T) => string) {

@@ -12,8 +12,14 @@ assert.match(seoLib, /SEO_KEYWORD_DISCOVERY_AGENT/, 'keyword discovery agent mus
 assert.match(seoLib, /SEO_COMPETITOR_GAP_AGENT/, 'competitor gap agent must exist');
 assert.match(seoLib, /SEO_SEARCH_CONSOLE_AGENT/, 'Search Console agent must exist');
 assert.match(seoLib, /SEO_BROKEN_LINK_AGENT/, 'broken link monitor must exist');
+assert.match(seoLib, /SEO_TECHNICAL_CRAWL_AGENT/, 'technical crawl agent must exist');
 assert.match(seoLib, /SEO_INDEXING_AGENT/, 'indexing workflow agent must exist');
 assert.match(seoLib, /runSeoIntelligence/, 'SEO orchestrator must be callable');
+assert.match(seoLib, /runTechnicalCrawl/, 'technical crawl must run inside SEO intelligence');
+assert.match(seoLib, /Missing title tag/, 'technical crawl must audit title tags');
+assert.match(seoLib, /Missing meta description/, 'technical crawl must audit meta descriptions');
+assert.match(seoLib, /Missing canonical URL/, 'technical crawl must audit canonical tags');
+assert.match(seoLib, /Orphan-like crawl signal/, 'technical crawl must detect orphan-like pages');
 assert.match(seoLib, /manual_content_topic_recommended/, 'topics must stay in manual content mode');
 
 assert.ok(
