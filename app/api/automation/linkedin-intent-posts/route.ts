@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { runLinkedInIntentPostDiscovery } from '../../../lib/linkedinIntentPostDiscovery';
+import { isSalesAutomationPaused, SALES_AUTOMATION_PAUSE_REASON, skippedAutomation } from '../../../lib/salesAutomationMode';
 import { addSecurityHeaders, requireAutomationAuth } from '../../../lib/security';
 
 export const dynamic = 'force-dynamic';
@@ -16,6 +17,7 @@ interface RequestOptions {
 export async function GET(request: NextRequest) {
   const auth = requireAutomationAuth(request);
   if (!auth.ok) return addSecurityHeaders(auth.error);
+  if (isSalesAutomationPaused()) return json(skippedAutomation('linkedin_intent_post_discovery', SALES_AUTOMATION_PAUSE_REASON));
 
   return handleRequest(readOptionsFromUrl(request));
 }
@@ -23,6 +25,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const auth = requireAutomationAuth(request);
   if (!auth.ok) return addSecurityHeaders(auth.error);
+  if (isSalesAutomationPaused()) return json(skippedAutomation('linkedin_intent_post_discovery', SALES_AUTOMATION_PAUSE_REASON));
 
   let body: Record<string, unknown> = {};
   try {

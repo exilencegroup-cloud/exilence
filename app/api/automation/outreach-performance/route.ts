@@ -5,6 +5,7 @@ import {
   type OutreachOutcomeInput,
   type VariantPerformanceSummary,
 } from '../../../lib/outreachPerformanceLearning';
+import { isSalesAutomationPaused, SALES_AUTOMATION_PAUSE_REASON, skippedAutomation } from '../../../lib/salesAutomationMode';
 import { addSecurityHeaders, requireAutomationAuth } from '../../../lib/security';
 
 export const dynamic = 'force-dynamic';
@@ -24,6 +25,7 @@ interface PerformanceRequestOptions {
 export async function GET(request: NextRequest) {
   const auth = requireAutomationAuth(request);
   if (!auth.ok) return addSecurityHeaders(auth.error);
+  if (isSalesAutomationPaused()) return json(skippedAutomation('outreach_performance_learning', SALES_AUTOMATION_PAUSE_REASON));
 
   return handleOutreachPerformance(request, readOptionsFromUrl(request));
 }
@@ -31,6 +33,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const auth = requireAutomationAuth(request);
   if (!auth.ok) return addSecurityHeaders(auth.error);
+  if (isSalesAutomationPaused()) return json(skippedAutomation('outreach_performance_learning', SALES_AUTOMATION_PAUSE_REASON));
 
   let body: Record<string, unknown> = {};
   try {

@@ -1,6 +1,12 @@
 # https://www.robotstxt.org/robotstxt.html
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /login
+Disallow: /email-preview/
+Disallow: /meet/
+Disallow: /quote/
 
 # Sitemap
 Sitemap: https://exilence.tech/sitemap.xml

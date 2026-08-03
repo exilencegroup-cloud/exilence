@@ -1,0 +1,29 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = (path) => readFileSync(path, 'utf8');
+
+const seoLib = read('app/lib/seoIntelligence.ts');
+const vercel = JSON.parse(read('vercel.json'));
+const dashboard = read('app/admin/ai-growth/page.tsx');
+const topics = read('app/admin/ai-growth/topics/page.tsx');
+
+assert.match(seoLib, /SEO_KEYWORD_DISCOVERY_AGENT/, 'keyword discovery agent must exist');
+assert.match(seoLib, /SEO_COMPETITOR_GAP_AGENT/, 'competitor gap agent must exist');
+assert.match(seoLib, /SEO_SEARCH_CONSOLE_AGENT/, 'Search Console agent must exist');
+assert.match(seoLib, /SEO_BROKEN_LINK_AGENT/, 'broken link monitor must exist');
+assert.match(seoLib, /SEO_INDEXING_AGENT/, 'indexing workflow agent must exist');
+assert.match(seoLib, /runSeoIntelligence/, 'SEO orchestrator must be callable');
+assert.match(seoLib, /manual_content_topic_recommended/, 'topics must stay in manual content mode');
+
+assert.ok(
+  vercel.crons.some((cron) => cron.path === '/api/cron/seo-intelligence' && cron.schedule === '30 5 * * *'),
+  'daily SEO cron must be configured'
+);
+
+assert.match(dashboard, /SEO Intelligence Dashboard/, 'admin dashboard must show SEO intelligence');
+assert.match(dashboard, /Manual content mode/, 'dashboard must show manual content mode');
+assert.match(topics, /Select/, 'topics page must allow selecting manual topics');
+assert.doesNotMatch(topics, /Generate case study/i, 'topics page must not auto-generate content');
+
+console.log('seo-intelligence-automation contract passed');

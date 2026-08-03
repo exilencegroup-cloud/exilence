@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { runBusinessOpportunityAutoSend } from '../../../../lib/businessOpportunityAutoSender';
+import { isSalesAutomationPaused, SALES_AUTOMATION_PAUSE_REASON, skippedAutomation } from '../../../../lib/salesAutomationMode';
 import { addSecurityHeaders, requireAutomationAuth } from '../../../../lib/security';
 
 export const dynamic = 'force-dynamic';
@@ -17,6 +18,7 @@ interface AutoSendRequestOptions {
 export async function GET(request: NextRequest) {
   const auth = requireAutomationAuth(request);
   if (!auth.ok) return addSecurityHeaders(auth.error);
+  if (isSalesAutomationPaused()) return json(skippedAutomation('business_opportunity_auto_send', SALES_AUTOMATION_PAUSE_REASON));
 
   return handleAutoSend(request, readOptionsFromUrl(request));
 }
@@ -24,6 +26,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const auth = requireAutomationAuth(request);
   if (!auth.ok) return addSecurityHeaders(auth.error);
+  if (isSalesAutomationPaused()) return json(skippedAutomation('business_opportunity_auto_send', SALES_AUTOMATION_PAUSE_REASON));
 
   let body: Record<string, unknown> = {};
   try {

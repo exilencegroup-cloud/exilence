@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { runBusinessOpportunityAutoSend } from '../../../lib/businessOpportunityAutoSender';
+import { isSalesAutomationPaused, SALES_AUTOMATION_PAUSE_REASON, skippedAutomation } from '../../../lib/salesAutomationMode';
 import { addSecurityHeaders, requireAutomationAuth } from '../../../lib/security';
 
 export const dynamic = 'force-dynamic';
@@ -11,6 +12,7 @@ const DEFAULT_CRON_SEND_LIMIT = 10;
 export async function GET(request: NextRequest) {
   const auth = requireAutomationAuth(request);
   if (!auth.ok) return addSecurityHeaders(auth.error);
+  if (isSalesAutomationPaused()) return json(skippedAutomation('sales_channel_sender_cron', SALES_AUTOMATION_PAUSE_REASON));
 
   try {
     const requestedAt = new Date();

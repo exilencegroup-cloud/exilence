@@ -1,6 +1,9 @@
-export const DEFAULT_SALES_AUTOMATION_MODE = 'core_outbound';
+export const DEFAULT_SALES_AUTOMATION_MODE = 'paused';
 export const CORE_OUTBOUND_MODE = 'core_outbound';
 export const FULL_AUTOMATION_MODE = 'full';
+export const PAUSED_AUTOMATION_MODE = 'paused';
+export const SALES_AUTOMATION_PAUSE_REASON = 'sales_automation_fully_paused_until_next_update';
+export const SALES_AUTOMATION_PAUSE_ENFORCED = true;
 
 export type SkippedAutomationResult = {
   success: true;
@@ -18,6 +21,11 @@ export function getSalesAutomationMode() {
 
 export function isCoreOutboundOnlyMode() {
   return getSalesAutomationMode() !== FULL_AUTOMATION_MODE;
+}
+
+export function isSalesAutomationPaused() {
+  if (SALES_AUTOMATION_PAUSE_ENFORCED) return true;
+  return getSalesAutomationMode() === PAUSED_AUTOMATION_MODE;
 }
 
 export function skippedAutomation(name: string, reason = 'core_outbound_mode'): SkippedAutomationResult {

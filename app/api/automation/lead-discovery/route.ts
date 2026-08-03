@@ -7,6 +7,7 @@ import {
   normalizeLeadDiscoveryRows,
   summarizeLeadDiscoveryRows,
 } from '../../../lib/leadDiscoveryStorage';
+import { isSalesAutomationPaused, SALES_AUTOMATION_PAUSE_REASON, skippedAutomation } from '../../../lib/salesAutomationMode';
 import { runScheduledLeadDiscoveryImport } from '../../../lib/scheduledLeadDiscovery';
 import { addSecurityHeaders, requireAutomationAuth } from '../../../lib/security';
 
@@ -24,6 +25,7 @@ interface LeadDiscoveryRequestOptions {
 export async function GET(request: NextRequest) {
   const auth = requireAutomationAuth(request);
   if (!auth.ok) return addSecurityHeaders(auth.error);
+  if (isSalesAutomationPaused()) return json(skippedAutomation('lead_discovery_automation', SALES_AUTOMATION_PAUSE_REASON));
 
   return handleLeadDiscovery(request, readOptionsFromUrl(request));
 }
@@ -31,6 +33,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const auth = requireAutomationAuth(request);
   if (!auth.ok) return addSecurityHeaders(auth.error);
+  if (isSalesAutomationPaused()) return json(skippedAutomation('lead_discovery_automation', SALES_AUTOMATION_PAUSE_REASON));
 
   let body: Record<string, unknown> = {};
   try {

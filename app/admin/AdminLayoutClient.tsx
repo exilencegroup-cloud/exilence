@@ -133,6 +133,7 @@ export default function AdminLayoutClient({
                   { href: "/admin/agent-tasks", label: "Agent Tasks" },
                   { href: "/admin/inbound-readiness-test", label: "Readiness Test" },
                   { href: "/admin/outbound-automation", label: "Outbound" },
+                  { href: "/admin/ai-growth", label: "AI Growth" },
                   { href: "/admin/sequences", label: "Sequences" },
                   { href: "/admin/analytics", label: "Analytics" },
                   { href: "/admin/settings", label: "Settings" },

@@ -2,32 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "crons": [
     {
-      "path": "/api/cron/sales-channel",
-      "schedule": "15 4 * * *"
-    },
-    {
-      "path": "/api/cron/sales-channel-send",
-      "schedule": "30 4 * * *"
-    },
-    {
-      "path": "/api/cron/sales-channel-send",
-      "schedule": "40 4 * * *"
-    },
-    {
-      "path": "/api/cron/sales-channel-send",
-      "schedule": "50 4 * * *"
-    },
-    {
-      "path": "/api/cron/sales-channel-send",
-      "schedule": "0 5 * * *"
-    },
-    {
-      "path": "/api/cron/sales-channel-send",
-      "schedule": "10 5 * * *"
-    },
-    {
-      "path": "/api/automation/outreach-performance",
-      "schedule": "15 5 * * *"
+      "path": "/api/cron/seo-intelligence",
+      "schedule": "30 5 * * *"
     }
   ]
 }

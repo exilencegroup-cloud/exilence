@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { runScheduledLeadDiscoveryImport } from '../../../lib/scheduledLeadDiscovery';
+import { isSalesAutomationPaused, SALES_AUTOMATION_PAUSE_REASON, skippedAutomation } from '../../../lib/salesAutomationMode';
 import { addSecurityHeaders, requireAutomationAuth } from '../../../lib/security';
 
 export const dynamic = 'force-dynamic';
@@ -9,6 +10,7 @@ export const maxDuration = 60;
 export async function GET(request: NextRequest) {
   const auth = requireAutomationAuth(request);
   if (!auth.ok) return addSecurityHeaders(auth.error);
+  if (isSalesAutomationPaused()) return json(skippedAutomation('sales_channel_cron', SALES_AUTOMATION_PAUSE_REASON));
 
   try {
     const requestedAt = new Date();
