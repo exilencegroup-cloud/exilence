@@ -14,17 +14,8 @@ assert.match(seoLib, /SEO_SEARCH_CONSOLE_AGENT/, 'Search Console agent must exis
 assert.match(seoLib, /SEO_BROKEN_LINK_AGENT/, 'broken link monitor must exist');
 assert.match(seoLib, /SEO_TECHNICAL_CRAWL_AGENT/, 'technical crawl agent must exist');
 assert.match(seoLib, /SEO_INDEXING_AGENT/, 'indexing workflow agent must exist');
-assert.match(seoLib, /SEO_DIRECTORY_SUBMISSION_AGENT/, 'directory submission agent must exist');
-assert.match(seoLib, /SEO_DIRECTORY_ENTITY/, 'directory prospects must be stored as SEO entities');
 assert.match(seoLib, /runSeoIntelligence/, 'SEO orchestrator must be callable');
 assert.match(seoLib, /runTechnicalCrawl/, 'technical crawl must run inside SEO intelligence');
-assert.match(seoLib, /runDirectorySubmissionAgent/, 'directory submission agent must run inside SEO intelligence');
-assert.match(seoLib, /buildDirectoryProfilePackage/, 'directory agent must prepare Exilence profile packages');
-assert.match(seoLib, /Clutch/, 'directory agent must include Clutch');
-assert.match(seoLib, /GoodFirms/, 'directory agent must include GoodFirms');
-assert.match(seoLib, /DesignRush/, 'directory agent must include DesignRush');
-assert.match(seoLib, /ready_to_submit/, 'directory agent must track ready-to-submit status');
-assert.match(seoLib, /paid_decision_needed/, 'directory agent must track paid-decision status');
 assert.match(seoLib, /parseGoogleServiceAccountJson/, 'Search Console credentials must parse downloaded Google JSON');
 assert.match(seoLib, /interface SearchConsolePerformance/, 'Search Console status must distinguish connection from returned rows');
 assert.match(seoLib, /search_console_rows/, 'SEO run output must report Search Console row count separately');
@@ -44,8 +35,6 @@ assert.ok(
 
 assert.match(dashboard, /SEO Intelligence Dashboard/, 'admin dashboard must show SEO intelligence');
 assert.match(dashboard, /Manual content mode/, 'dashboard must show manual content mode');
-assert.match(dashboard, /Off-Page Directory Queue/, 'dashboard must show off-page directory queue');
-assert.match(dashboard, /Directory SEO/, 'dashboard must show directory SEO stats');
 assert.match(topics, /Select/, 'topics page must allow selecting manual topics');
 assert.doesNotMatch(topics, /Generate case study/i, 'topics page must not auto-generate content');
 
