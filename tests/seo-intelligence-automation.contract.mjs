@@ -7,6 +7,7 @@ const seoLib = read('app/lib/seoIntelligence.ts');
 const vercel = JSON.parse(read('vercel.json'));
 const dashboard = read('app/admin/ai-growth/page.tsx');
 const topics = read('app/admin/ai-growth/topics/page.tsx');
+const aiAutomationAgencyPage = read('app/ai-automation-agency/page.tsx');
 
 assert.match(seoLib, /SEO_KEYWORD_DISCOVERY_AGENT/, 'keyword discovery agent must exist');
 assert.match(seoLib, /SEO_COMPETITOR_GAP_AGENT/, 'competitor gap agent must exist');
@@ -37,5 +38,9 @@ assert.match(dashboard, /SEO Intelligence Dashboard/, 'admin dashboard must show
 assert.match(dashboard, /Manual content mode/, 'dashboard must show manual content mode');
 assert.match(topics, /Select/, 'topics page must allow selecting manual topics');
 assert.doesNotMatch(topics, /Generate case study/i, 'topics page must not auto-generate content');
+assert.doesNotMatch(aiAutomationAgencyPage, /\/case-study\/ai-lead-qualification-staffing-company/, 'AI automation agency page must not link to removed staffing case study slug');
+assert.doesNotMatch(aiAutomationAgencyPage, /\/case-study\/ai-automation-opportunity-finder"/, 'AI automation agency page must not link to removed opportunity finder case study slug');
+assert.match(aiAutomationAgencyPage, /\/case-study\/ai-lead-generation/, 'AI automation agency page must link to the existing lead generation case study');
+assert.match(aiAutomationAgencyPage, /\/case-study\/ai-automation-opportunity-finder-website-ai-audit-tool/, 'AI automation agency page must link to the existing opportunity finder case study');
 
 console.log('seo-intelligence-automation contract passed');

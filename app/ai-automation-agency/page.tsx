@@ -166,13 +166,13 @@ const caseStudies = [
   },
   {
     title: "How AI Qualified Leads Automatically for a Staffing Company",
-    href: "/case-study/ai-lead-qualification-staffing-company",
+    href: "/case-study/ai-lead-generation",
     description:
       "A lead qualification workflow that helped a staffing business prioritize better-fit opportunities faster.",
   },
   {
     title: "AI Automation Opportunity Finder",
-    href: "/case-study/ai-automation-opportunity-finder",
+    href: "/case-study/ai-automation-opportunity-finder-website-ai-audit-tool",
     description:
       "Why Exilence built a public tool to help businesses identify where AI automation can create leverage.",
   },
