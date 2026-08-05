@@ -7,6 +7,7 @@ const LOADER_FINISHED_EVENT = "exilence:website-loader-finished";
 const LOADER_SESSION_KEY = "exilence-website-loader-seen-v1";
 const MIN_LOADER_DURATION_MS = 650;
 const LOADER_EXIT_DURATION_MS = 420;
+const MAX_LOADER_DURATION_MS = 3000;
 
 type WebsiteLoaderProps = {
   enabled?: boolean;
@@ -59,8 +60,13 @@ export default function WebsiteLoader({ enabled = true, oncePerSession = false }
     const startedAt = window.performance.now();
     let hideTimer: number | undefined;
     let removeTimer: number | undefined;
+    let fallbackTimer: number | undefined;
+    let didExit = false;
 
     const exitLoader = () => {
+      if (didExit) return;
+      didExit = true;
+
       const elapsed = window.performance.now() - startedAt;
       const remainingDuration = Math.max(0, MIN_LOADER_DURATION_MS - elapsed);
 
@@ -78,12 +84,14 @@ export default function WebsiteLoader({ enabled = true, oncePerSession = false }
       exitLoader();
     } else {
       window.addEventListener("load", exitLoader, { once: true });
+      fallbackTimer = window.setTimeout(exitLoader, MAX_LOADER_DURATION_MS);
     }
 
     return () => {
       window.removeEventListener("load", exitLoader);
       if (hideTimer) window.clearTimeout(hideTimer);
       if (removeTimer) window.clearTimeout(removeTimer);
+      if (fallbackTimer) window.clearTimeout(fallbackTimer);
       setIsVisible(false);
       setShouldRender(false);
     };
