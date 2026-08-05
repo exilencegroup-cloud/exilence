@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { servicesGridData } from "../../data/servicesData";
-import { ArrowRight, Box, Brain, TrendingUp, Bot, Rocket, Palette } from "lucide-react";
+import { ArrowRight, Box, Brain, Layers3, TrendingUp, Bot, Rocket, Palette } from "lucide-react";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -13,6 +13,7 @@ const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 const iconMap: Record<string, React.ReactNode> = {
   box: <Box className="w-6 h-6 text-[#D4D4D8]" />,
   brain: <Brain className="w-6 h-6 text-[#D4D4D8]" />,
+  layers: <Layers3 className="w-6 h-6 text-[#D4D4D8]" />,
   trending: <TrendingUp className="w-6 h-6 text-[#D4D4D8]" />,
   bot: <Bot className="w-6 h-6 text-[#D4D4D8]" />,
   rocket: <Rocket className="w-6 h-6 text-[#D4D4D8]" />,

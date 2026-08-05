@@ -322,6 +322,7 @@ function getKnownSeoPages() {
     ['/services/ai-automation', 'AI Automation Services', 'AI automation services'],
     ['/services/ai-integration', 'AI Integration Services', 'AI integration services'],
     ['/services/autonomous-agent-systems', 'Autonomous Agent Systems', 'AI agent systems'],
+    ['/services/mobile-app-development-company', 'Mobile App Development Company', 'mobile app development company'],
     ['/services/revenue-acceleration', 'Revenue Acceleration', 'AI revenue acceleration'],
     ['/industries', 'Industries', 'AI solutions for industries'],
     ['/work', 'Work', 'AI case studies'],

@@ -8,6 +8,10 @@ const vercel = JSON.parse(read('vercel.json'));
 const dashboard = read('app/admin/ai-growth/page.tsx');
 const topics = read('app/admin/ai-growth/topics/page.tsx');
 const aiAutomationAgencyPage = read('app/ai-automation-agency/page.tsx');
+const servicesData = read('app/data/servicesData.ts');
+const serviceSeoPages = read('app/data/serviceSeoPages.ts');
+const sitemap = read('app/sitemap.ts');
+const mobileAppPage = read('app/services/mobile-app-development-company/page.tsx');
 
 assert.match(seoLib, /SEO_KEYWORD_DISCOVERY_AGENT/, 'keyword discovery agent must exist');
 assert.match(seoLib, /SEO_COMPETITOR_GAP_AGENT/, 'competitor gap agent must exist');
@@ -27,6 +31,7 @@ assert.match(seoLib, /Missing title tag/, 'technical crawl must audit title tags
 assert.match(seoLib, /Missing meta description/, 'technical crawl must audit meta descriptions');
 assert.match(seoLib, /Missing canonical URL/, 'technical crawl must audit canonical tags');
 assert.match(seoLib, /Orphan-like crawl signal/, 'technical crawl must detect orphan-like pages');
+assert.match(seoLib, /mobile app development company/, 'SEO intelligence must track the mobile app development company page');
 assert.match(seoLib, /manual_content_topic_recommended/, 'topics must stay in manual content mode');
 
 assert.ok(
@@ -42,5 +47,11 @@ assert.doesNotMatch(aiAutomationAgencyPage, /\/case-study\/ai-lead-qualification
 assert.doesNotMatch(aiAutomationAgencyPage, /\/case-study\/ai-automation-opportunity-finder"/, 'AI automation agency page must not link to removed opportunity finder case study slug');
 assert.match(aiAutomationAgencyPage, /\/case-study\/ai-lead-generation/, 'AI automation agency page must link to the existing lead generation case study');
 assert.match(aiAutomationAgencyPage, /\/case-study\/ai-automation-opportunity-finder-website-ai-audit-tool/, 'AI automation agency page must link to the existing opportunity finder case study');
+assert.match(servicesData, /mobile-app-development-company/, 'services grid must include mobile app development service');
+assert.match(serviceSeoPages, /Mobile App Development Company/, 'mobile app service page config must target the keyword');
+assert.match(serviceSeoPages, /AI-powered mobile apps/, 'mobile app service page must include AI app positioning');
+assert.match(sitemap, /mobile-app-development-company/, 'sitemap must include mobile app development service page');
+assert.match(mobileAppPage, /MobileAppDevelopmentCompanyPage/, 'mobile app service route must render');
+assert.match(mobileAppPage, /canonical: `https:\/\/exilence\.tech\/services\/\$\{config\.slug\}`/, 'mobile app service route must set canonical metadata');
 
 console.log('seo-intelligence-automation contract passed');

@@ -16,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     'autonomous-agent-systems',
     'autonomous-growth-systems',
     'intelligence-decision-systems',
+    'mobile-app-development-company',
     'n8n-automation',
     'revenue-acceleration',
   ]

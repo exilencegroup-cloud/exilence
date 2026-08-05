@@ -34,6 +34,16 @@ export const servicesGridData = {
       color: "purple",
     },
     {
+      id: "mobile-app-development-company",
+      name: "Mobile App Development",
+      description:
+        "Design and build mobile apps, cross-platform products, and AI-powered app experiences for growth-focused businesses.",
+      outcome: "Launch polished mobile products",
+      cta: "Explore →",
+      icon: "layers",
+      color: "cyan",
+    },
+    {
       id: "intelligence-decision-systems",
       name: "AI Analytics & Decision Intelligence",
       description:

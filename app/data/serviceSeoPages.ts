@@ -45,6 +45,179 @@ export interface ServiceSeoPageConfig {
 }
 
 export const serviceSeoPages: Record<string, ServiceSeoPageConfig> = {
+  "mobile-app-development-company": {
+    slug: "mobile-app-development-company",
+    metaTitle: "Mobile App Development Company for iOS, Android & AI Apps | Exilence",
+    metaDescription:
+      "Exilence is a mobile app development company building iOS, Android, cross-platform, and AI-powered mobile apps for startups, businesses, and growth teams.",
+    keywords: [
+      "mobile app development company",
+      "mobile app development services",
+      "app development company",
+      "iOS app development company",
+      "Android app development company",
+      "AI mobile app development",
+      "cross platform app development",
+    ],
+    eyebrow: "Mobile App Development Company",
+    title: "Mobile App Development Company for AI-Powered Digital Products",
+    description:
+      "We design and build mobile apps for businesses that need polished user experiences, reliable product architecture, and intelligent features that can scale across iOS, Android, and the web.",
+    heroPoints: [
+      "iOS, Android, and cross-platform apps",
+      "AI-powered product features and workflows",
+      "Product strategy, UX, build, launch, and iteration",
+    ],
+    overviewTitle: "Mobile apps built around business outcomes",
+    overviewDescription:
+      "A strong mobile app is not only screens and code. It needs clear user journeys, stable architecture, fast performance, secure data flow, and a roadmap that connects product usage to revenue, retention, or operational leverage.",
+    capabilities: [
+      {
+        title: "iOS and Android app development",
+        description:
+          "Build production-ready mobile applications with the right native or cross-platform approach for your budget, timeline, and product goals.",
+        icon: "layers",
+      },
+      {
+        title: "AI-powered mobile features",
+        description:
+          "Add AI chat, recommendations, summaries, image analysis, automation, or decision support directly into the mobile user experience.",
+        icon: "bot",
+      },
+      {
+        title: "UX and product design",
+        description:
+          "Shape onboarding, navigation, core flows, dashboards, and conversion moments so users understand the app quickly and keep coming back.",
+        icon: "workflow",
+      },
+      {
+        title: "Backend and API development",
+        description:
+          "Design the server logic, databases, authentication, integrations, and admin workflows that keep the app useful after launch.",
+        icon: "plug",
+      },
+      {
+        title: "MVP and product iteration",
+        description:
+          "Launch the first useful version fast, learn from real usage, and improve the app with clear product and engineering priorities.",
+        icon: "settings",
+      },
+      {
+        title: "Security and scalability",
+        description:
+          "Plan authentication, permissions, data protection, analytics, and infrastructure so the app can grow without fragile rewrites.",
+        icon: "shield",
+      },
+    ],
+    workflows: [
+      {
+        title: "Startup MVP app development",
+        description:
+          "Turn an idea into a usable app with focused scope, clean onboarding, core feature delivery, analytics, and a roadmap for the next version.",
+      },
+      {
+        title: "Business mobile apps",
+        description:
+          "Build customer portals, booking apps, loyalty experiences, internal tools, field apps, and mobile workflows connected to real operations.",
+      },
+      {
+        title: "AI mobile app experiences",
+        description:
+          "Use AI to personalize journeys, answer questions, summarize data, automate repetitive actions, and make the app more useful over time.",
+      },
+      {
+        title: "Web and mobile product systems",
+        description:
+          "Create connected web dashboards, admin panels, APIs, and mobile apps so the product works as one system instead of isolated screens.",
+      },
+    ],
+    deliverySteps: [
+      {
+        title: "Product discovery",
+        description:
+          "We define users, goals, core workflows, launch scope, technical risks, and the fastest path to a mobile product people can actually use.",
+      },
+      {
+        title: "UX and architecture",
+        description:
+          "We map the app structure, data model, integrations, AI features, admin needs, and the technical architecture behind the experience.",
+      },
+      {
+        title: "Design and development",
+        description:
+          "We build the app, backend, integrations, analytics, and AI features with iterative demos so the product stays aligned with business goals.",
+      },
+      {
+        title: "Launch and optimization",
+        description:
+          "We prepare for store submission or web distribution, test important flows, monitor performance, and prioritize improvements after launch.",
+      },
+    ],
+    integrations: [
+      "React Native",
+      "Next.js",
+      "Node.js",
+      "Supabase",
+      "Firebase",
+      "Stripe",
+      "OpenAI",
+      "Claude",
+      "Gemini",
+      "CRM systems",
+      "Analytics tools",
+      "Custom APIs",
+    ],
+    outcomes: [
+      {
+        title: "Faster product launch",
+        description:
+          "Move from concept to a usable mobile app with a clear build plan and less wasted engineering effort.",
+      },
+      {
+        title: "Better user adoption",
+        description:
+          "Give users a focused, polished experience that makes the core value clear from the first session.",
+      },
+      {
+        title: "AI-enabled differentiation",
+        description:
+          "Use AI features where they make the app more useful, personal, or operationally valuable instead of adding AI as a gimmick.",
+      },
+      {
+        title: "Scalable product foundation",
+        description:
+          "Build the backend, data flows, integrations, and app architecture in a way that can support future releases.",
+      },
+    ],
+    fit: [
+      "Startups building a mobile app MVP",
+      "Businesses turning web workflows into mobile experiences",
+      "Teams that want AI features inside a practical app",
+      "Companies needing mobile, backend, and web systems built together",
+    ],
+    faqs: [
+      {
+        question: "What does a mobile app development company do?",
+        answer:
+          "A mobile app development company helps plan, design, build, launch, and improve mobile applications for iOS, Android, or cross-platform use. Exilence also connects apps with backend systems, AI features, APIs, and analytics.",
+      },
+      {
+        question: "Can Exilence build AI-powered mobile apps?",
+        answer:
+          "Yes. We can add AI chat, recommendations, summarization, automation, image analysis, data-driven insights, and workflow intelligence inside mobile app experiences.",
+      },
+      {
+        question: "Should we build native or cross-platform?",
+        answer:
+          "It depends on performance needs, product complexity, budget, and timeline. Many business apps can launch well with a cross-platform approach, while some products need native implementation for deeper device capabilities.",
+      },
+      {
+        question: "Do you build the backend and admin dashboard too?",
+        answer:
+          "Yes. Most mobile apps need a backend, database, APIs, authentication, analytics, and admin workflows. We can build the full product system around the app.",
+      },
+    ],
+  },
   "ai-automation": {
     slug: "ai-automation",
     metaTitle: "AI Automation Services & Workflow Automation Company | Exilence",
@@ -736,6 +909,7 @@ export const serviceSeoPages: Record<string, ServiceSeoPageConfig> = {
 };
 
 export const serviceSeoPageOrder = [
+  "mobile-app-development-company",
   "ai-automation",
   "n8n-automation",
   "ai-consulting",
