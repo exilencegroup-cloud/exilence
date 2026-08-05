@@ -33,6 +33,22 @@ export interface ServiceSeoPageConfig {
     description: string;
   }>;
   integrations: string[];
+  integrationGroups?: Array<{
+    title: string;
+    description: string;
+    items: string[];
+  }>;
+  visualMap?: {
+    eyebrow: string;
+    title: string;
+    description: string;
+    primaryLabel: string;
+    supportingLabels: string[];
+    layers: Array<{
+      title: string;
+      items: string[];
+    }>;
+  };
   outcomes: Array<{
     title: string;
     description: string;
@@ -167,6 +183,59 @@ export const serviceSeoPages: Record<string, ServiceSeoPageConfig> = {
       "Analytics tools",
       "Custom APIs",
     ],
+    integrationGroups: [
+      {
+        title: "Mobile experience",
+        description: "The customer-facing app layer for iOS and Android.",
+        items: ["React Native"],
+      },
+      {
+        title: "Web and backend foundation",
+        description: "The app backend, admin panels, APIs, and operational web surfaces.",
+        items: ["Next.js", "Node.js", "Custom APIs"],
+      },
+      {
+        title: "Data and authentication",
+        description: "User accounts, app data, permissions, realtime features, and storage.",
+        items: ["Supabase", "Firebase"],
+      },
+      {
+        title: "Payments and business systems",
+        description: "Revenue flows, customer records, reporting, and internal operations.",
+        items: ["Stripe", "CRM systems", "Analytics tools"],
+      },
+      {
+        title: "AI intelligence layer",
+        description: "Model-powered chat, summaries, recommendations, and automation features.",
+        items: ["OpenAI", "Claude", "Gemini"],
+      },
+    ],
+    visualMap: {
+      eyebrow: "Product Architecture",
+      title: "A complete mobile app system, not just screens",
+      description:
+        "The mobile experience connects to secure data, payments, AI capabilities, analytics, and the admin tools your team needs to operate the product after launch.",
+      primaryLabel: "Mobile App",
+      supportingLabels: ["iOS", "Android", "AI features"],
+      layers: [
+        {
+          title: "User experience",
+          items: ["Onboarding", "Core app flows", "Push-ready journeys"],
+        },
+        {
+          title: "Product backend",
+          items: ["Authentication", "Database", "APIs"],
+        },
+        {
+          title: "Business systems",
+          items: ["Payments", "CRM", "Analytics"],
+        },
+        {
+          title: "AI layer",
+          items: ["Chat", "Recommendations", "Workflow automation"],
+        },
+      ],
+    },
     outcomes: [
       {
         title: "Faster product launch",

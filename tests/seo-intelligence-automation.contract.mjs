@@ -50,6 +50,8 @@ assert.match(aiAutomationAgencyPage, /\/case-study\/ai-automation-opportunity-fi
 assert.match(servicesData, /mobile-app-development-company/, 'services grid must include mobile app development service');
 assert.match(serviceSeoPages, /Mobile App Development Company/, 'mobile app service page config must target the keyword');
 assert.match(serviceSeoPages, /AI-powered mobile apps/, 'mobile app service page must include AI app positioning');
+assert.match(serviceSeoPages, /visualMap/, 'mobile app service page must define a visual product architecture map');
+assert.match(serviceSeoPages, /integrationGroups/, 'mobile app service page must group the integration stack by purpose');
 assert.match(sitemap, /mobile-app-development-company/, 'sitemap must include mobile app development service page');
 assert.match(mobileAppPage, /MobileAppDevelopmentCompanyPage/, 'mobile app service route must render');
 assert.match(mobileAppPage, /canonical: `https:\/\/exilence\.tech\/services\/\$\{config\.slug\}`/, 'mobile app service route must set canonical metadata');

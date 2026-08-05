@@ -3,11 +3,14 @@ import type { ReactNode } from "react";
 import {
   Bot,
   ChartNoAxesColumn,
+  Check,
+  ChevronRight,
   MessageSquare,
   PlugZap,
   Settings2,
   ShieldCheck,
   Sparkles,
+  Smartphone,
   Workflow,
 } from "lucide-react";
 
@@ -159,6 +162,111 @@ export default function ServiceSeoPage({ config }: ServiceSeoPageProps) {
           </div>
         </section>
 
+        {config.visualMap ? (
+          <section className="border-b border-white/[0.08] py-20 lg:py-24">
+            <div className="mx-auto max-w-[1440px] px-6 lg:px-20">
+              <div className="grid gap-12 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] xl:items-center">
+                <div>
+                  <p className="text-sm font-medium uppercase tracking-[0.18em] text-white/45">
+                    {config.visualMap.eyebrow}
+                  </p>
+                  <h2 className="mt-4 max-w-3xl text-3xl font-bold tracking-tight sm:text-4xl">
+                    {config.visualMap.title}
+                  </h2>
+                  <p className="mt-5 max-w-2xl text-sm leading-7 text-[#D4D4D8] sm:text-base">
+                    {config.visualMap.description}
+                  </p>
+
+                  <div className="mt-8 grid gap-4 sm:grid-cols-2">
+                    {config.visualMap.layers.map((layer) => (
+                      <div
+                        key={layer.title}
+                        className="rounded-2xl border border-white/10 bg-white/[0.04] p-5"
+                      >
+                        <h3 className="text-base font-semibold text-white">{layer.title}</h3>
+                        <div className="mt-4 space-y-3">
+                          {layer.items.map((item) => (
+                            <div key={item} className="flex items-center gap-3 text-sm text-[#D4D4D8]">
+                              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#111111]">
+                                <Check className="h-3 w-3 text-white/70" />
+                              </span>
+                              {item}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="relative min-h-[520px] overflow-hidden rounded-2xl border border-white/10 bg-[#101012] p-6 sm:p-8">
+                  <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.08),transparent_42%),linear-gradient(315deg,rgba(255,255,255,0.04),transparent_45%)]" />
+                  <div className="relative grid h-full gap-8 lg:grid-cols-[minmax(190px,0.78fr)_minmax(0,1fr)] lg:items-center">
+                    <div className="mx-auto w-full max-w-[230px] rounded-[2rem] border border-white/15 bg-[#050506] p-3 shadow-2xl shadow-black/30">
+                      <div className="rounded-[1.5rem] border border-white/10 bg-[#151518] p-4">
+                        <div className="mx-auto h-1.5 w-16 rounded-full bg-white/20" />
+                        <div className="mt-6 flex items-center gap-3">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#0B0B0C]">
+                            <Smartphone className="h-5 w-5" />
+                          </div>
+                          <div>
+                            <div className="h-2.5 w-20 rounded-full bg-white/70" />
+                            <div className="mt-2 h-2 w-14 rounded-full bg-white/25" />
+                          </div>
+                        </div>
+
+                        <div className="mt-7 space-y-3">
+                          {config.visualMap.supportingLabels.map((label, index) => (
+                            <div
+                              key={label}
+                              className="rounded-xl border border-white/10 bg-white/[0.04] p-3"
+                            >
+                              <div className="flex items-center justify-between gap-3">
+                                <span className="text-xs font-medium text-white/75">{label}</span>
+                                <span className="h-2 w-2 rounded-full bg-white/50" />
+                              </div>
+                              <div className="mt-3 h-2 rounded-full bg-white/10">
+                                <div
+                                  className="h-2 rounded-full bg-white/60"
+                                  style={{ width: `${78 - index * 14}%` }}
+                                />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+
+                        <div className="mt-8 rounded-xl bg-white px-4 py-3 text-center text-sm font-semibold text-[#0B0B0C]">
+                          {config.visualMap.primaryLabel}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="grid gap-4">
+                      {config.visualMap.layers.map((layer, index) => (
+                        <div
+                          key={layer.title}
+                          className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4"
+                        >
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#0B0B0C] text-sm font-semibold text-white/70">
+                            {String(index + 1).padStart(2, "0")}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <h3 className="text-base font-semibold text-white">{layer.title}</h3>
+                            <p className="mt-1 truncate text-sm text-[#D4D4D8]">
+                              {layer.items.join(" / ")}
+                            </p>
+                          </div>
+                          <ChevronRight className="h-5 w-5 shrink-0 text-white/35" />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        ) : null}
+
         <section className="border-b border-white/[0.08] py-20 lg:py-24">
           <div className="mx-auto max-w-[1440px] px-6 lg:px-20">
             <div className="max-w-3xl">
@@ -262,16 +370,42 @@ export default function ServiceSeoPage({ config }: ServiceSeoPageProps) {
                 </p>
               </div>
 
-              <div className="flex flex-wrap gap-3">
-                {config.integrations.map((item) => (
-                  <span
-                    key={item}
-                    className="rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm text-white/80"
-                  >
-                    {item}
-                  </span>
-                ))}
-              </div>
+              {config.integrationGroups ? (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {config.integrationGroups.map((group) => (
+                    <div
+                      key={group.title}
+                      className="rounded-2xl border border-white/10 bg-white/[0.04] p-5"
+                    >
+                      <h3 className="text-base font-semibold text-white">{group.title}</h3>
+                      <p className="mt-2 text-sm leading-6 text-[#D4D4D8]">
+                        {group.description}
+                      </p>
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        {group.items.map((item) => (
+                          <span
+                            key={item}
+                            className="rounded-full border border-white/10 bg-[#111111] px-3 py-1.5 text-xs font-medium text-white/75"
+                          >
+                            {item}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="flex flex-wrap gap-3">
+                  {config.integrations.map((item) => (
+                    <span
+                      key={item}
+                      className="rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm text-white/80"
+                    >
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </section>
