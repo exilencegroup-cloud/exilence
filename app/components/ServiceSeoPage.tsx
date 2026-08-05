@@ -186,7 +186,10 @@ export default function ServiceSeoPage({ config }: ServiceSeoPageProps) {
                         <h3 className="text-base font-semibold text-white">{layer.title}</h3>
                         <div className="mt-4 space-y-3">
                           {layer.items.map((item) => (
-                            <div key={item} className="flex items-center gap-3 text-sm text-[#D4D4D8]">
+                            <div
+                              key={item}
+                              className="flex items-center gap-3 text-sm text-[#D4D4D8]"
+                            >
                               <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#111111]">
                                 <Check className="h-3 w-3 text-white/70" />
                               </span>
@@ -381,14 +384,17 @@ export default function ServiceSeoPage({ config }: ServiceSeoPageProps) {
                       <p className="mt-2 text-sm leading-6 text-[#D4D4D8]">
                         {group.description}
                       </p>
-                      <div className="mt-4 flex flex-wrap gap-2">
+                      <div className="mt-5 space-y-3">
                         {group.items.map((item) => (
-                          <span
-                            key={item}
-                            className="rounded-full border border-white/10 bg-[#111111] px-3 py-1.5 text-xs font-medium text-white/75"
+                          <div
+                            key={item.name}
+                            className="rounded-xl border border-white/10 bg-[#111111] p-4"
                           >
-                            {item}
-                          </span>
+                            <div className="text-sm font-semibold text-white">{item.name}</div>
+                            <p className="mt-1 text-xs leading-5 text-white/60">
+                              {item.detail}
+                            </p>
+                          </div>
                         ))}
                       </div>
                     </div>

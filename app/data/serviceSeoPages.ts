@@ -36,7 +36,10 @@ export interface ServiceSeoPageConfig {
   integrationGroups?: Array<{
     title: string;
     description: string;
-    items: string[];
+    items: Array<{
+      name: string;
+      detail: string;
+    }>;
   }>;
   visualMap?: {
     eyebrow: string;
@@ -185,29 +188,82 @@ export const serviceSeoPages: Record<string, ServiceSeoPageConfig> = {
     ],
     integrationGroups: [
       {
-        title: "Mobile experience",
-        description: "The customer-facing app layer for iOS and Android.",
-        items: ["React Native"],
+        title: "Mobile app layer",
+        description: "The customer-facing app experience across iOS and Android.",
+        items: [
+          {
+            name: "React Native",
+            detail: "Cross-platform mobile app development for iOS and Android.",
+          },
+        ],
       },
       {
-        title: "Web and backend foundation",
-        description: "The app backend, admin panels, APIs, and operational web surfaces.",
-        items: ["Next.js", "Node.js", "Custom APIs"],
+        title: "Product backend and web layer",
+        description: "The API, admin, web, and server foundation behind the app.",
+        items: [
+          {
+            name: "Next.js",
+            detail: "Web app, admin dashboard, landing pages, and server-rendered product surfaces.",
+          },
+          {
+            name: "Node.js",
+            detail: "Backend logic, APIs, jobs, integrations, and secure service orchestration.",
+          },
+          {
+            name: "Custom APIs",
+            detail: "Purpose-built API connections for internal systems, partner tools, and app features.",
+          },
+        ],
       },
       {
-        title: "Data and authentication",
-        description: "User accounts, app data, permissions, realtime features, and storage.",
-        items: ["Supabase", "Firebase"],
+        title: "Data, auth, and realtime foundation",
+        description: "The layer that manages accounts, permissions, app data, and realtime behavior.",
+        items: [
+          {
+            name: "Supabase",
+            detail: "Postgres database, authentication, storage, realtime features, and admin workflows.",
+          },
+          {
+            name: "Firebase",
+            detail: "Mobile-friendly auth, notifications, analytics, and realtime app capabilities where useful.",
+          },
+        ],
       },
       {
-        title: "Payments and business systems",
-        description: "Revenue flows, customer records, reporting, and internal operations.",
-        items: ["Stripe", "CRM systems", "Analytics tools"],
+        title: "Revenue and business operations",
+        description: "The systems that connect the mobile app to business outcomes.",
+        items: [
+          {
+            name: "Stripe",
+            detail: "Payments, subscriptions, checkout flows, billing, and revenue events.",
+          },
+          {
+            name: "CRM systems",
+            detail: "Lead, customer, sales, support, and lifecycle data connected to the product.",
+          },
+          {
+            name: "Analytics tools",
+            detail: "User behavior, funnels, activation, retention, and product performance tracking.",
+          },
+        ],
       },
       {
         title: "AI intelligence layer",
-        description: "Model-powered chat, summaries, recommendations, and automation features.",
-        items: ["OpenAI", "Claude", "Gemini"],
+        description: "The model layer for smarter app experiences and automated workflows.",
+        items: [
+          {
+            name: "OpenAI",
+            detail: "AI chat, assistants, summarization, classification, and workflow intelligence.",
+          },
+          {
+            name: "Claude",
+            detail: "Long-context reasoning, content workflows, support logic, and document-heavy use cases.",
+          },
+          {
+            name: "Gemini",
+            detail: "Multimodal AI features, Google ecosystem fit, and model routing options.",
+          },
+        ],
       },
     ],
     visualMap: {

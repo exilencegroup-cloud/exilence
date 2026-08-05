@@ -52,6 +52,8 @@ assert.match(serviceSeoPages, /Mobile App Development Company/, 'mobile app serv
 assert.match(serviceSeoPages, /AI-powered mobile apps/, 'mobile app service page must include AI app positioning');
 assert.match(serviceSeoPages, /visualMap/, 'mobile app service page must define a visual product architecture map');
 assert.match(serviceSeoPages, /integrationGroups/, 'mobile app service page must group the integration stack by purpose');
+assert.match(serviceSeoPages, /Cross-platform mobile app development for iOS and Android/, 'React Native must explain its role in the mobile app stack');
+assert.match(serviceSeoPages, /Payments, subscriptions, checkout flows/, 'Stripe must explain its role in the mobile app stack');
 assert.match(sitemap, /mobile-app-development-company/, 'sitemap must include mobile app development service page');
 assert.match(mobileAppPage, /MobileAppDevelopmentCompanyPage/, 'mobile app service route must render');
 assert.match(mobileAppPage, /canonical: `https:\/\/exilence\.tech\/services\/\$\{config\.slug\}`/, 'mobile app service route must set canonical metadata');
