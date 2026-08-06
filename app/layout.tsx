@@ -35,6 +35,7 @@ export const metadata: Metadata = {
   icons: {
     icon: "/Exilence Mobile.png",
   },
+  manifest: "/manifest.json",
   openGraph: {
     title: "AI Automation & AI Agent Development Company | Exilence",
     description: "Custom AI agents, workflow automation, and intelligent business systems built to reduce manual work and drive growth.",

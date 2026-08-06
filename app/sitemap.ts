@@ -46,6 +46,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'weekly',
       priority: 0.94,
     },
+    {
+      url: `${baseUrl}/ai-sales-automation-agency`,
+      lastModified,
+      changeFrequency: 'weekly',
+      priority: 0.91,
+    },
     ...servicePages.map((slug) => ({
       url: `${baseUrl}/services/${slug}`,
       lastModified,

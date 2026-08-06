@@ -93,6 +93,18 @@ const nextConfig = {
       ],
     },
   ],
+  redirects: async () => [
+    {
+      source: '/case-study/ai-automation-opportunity-finder',
+      destination: '/case-study/ai-automation-opportunity-finder-website-ai-audit-tool',
+      permanent: true,
+    },
+    {
+      source: '/case-study/ai-lead-qualification-staffing-company',
+      destination: '/case-study/ai-lead-generation',
+      permanent: true,
+    },
+  ],
 };
 
 module.exports = nextConfig;

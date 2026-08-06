@@ -25,6 +25,7 @@ const serviceLinks = [
 
 const insightLinks = [
   { label: "AI Automation Agency", href: "/ai-automation-agency" },
+  { label: "AI Sales Automation Agency", href: "/ai-sales-automation-agency" },
   { label: "Opportunity Finder", href: "/ai-automation-opportunity-finder" },
   { label: "AI Guides", href: "/ai-guides" },
   { label: "Blog", href: "/blog" },
