@@ -7,9 +7,8 @@ export default function OrganizationSchema() {
     "url": "https://exilence.tech",
     "logo": "https://exilence.tech/logo.png",
     "sameAs": [
-      "https://twitter.com/exilence",
-      "https://linkedin.com/company/exilence",
-      "https://github.com/exilence"
+      "https://www.linkedin.com/company/exilencegroups/",
+      "https://www.instagram.com/exilencegroups/"
     ],
     "contactPoint": {
       "@type": "ContactPoint",

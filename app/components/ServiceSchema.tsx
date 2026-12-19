@@ -11,8 +11,8 @@ export default function ServiceSchema() {
       url: "https://exilence.tech",
       logo: "https://exilence.tech/logo.png",
       sameAs: [
-        "https://twitter.com/exilence",
-        "https://linkedin.com/company/exilence",
+        "https://www.linkedin.com/company/exilencegroups/",
+        "https://www.instagram.com/exilencegroups/",
       ],
     },
     serviceType: [

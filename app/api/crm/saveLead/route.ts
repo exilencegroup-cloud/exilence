@@ -12,6 +12,7 @@ import { routeInboundLead } from '../../../lib/inboundLeadRouting';
 import { isCoreOutboundOnlyMode } from '../../../lib/salesAutomationMode';
 
 const DEV_TURNSTILE_SECRET_KEY = '1x0000000000000000000000000000000AA';
+const INQUIRY_NOTIFICATION_RECIPIENT = 'exilencegroup@gmail.com';
 
 async function verifyTurnstileToken(token?: string, ip?: string | null) {
   const secret =
@@ -107,6 +108,7 @@ export async function POST(request: NextRequest) {
     const existingLead = await db.leads.getByEmail(email);
 
     let lead;
+    let emailSent = false;
     if (existingLead) {
       // Update existing lead
       lead = await db.leads.update(existingLead.id, {
@@ -164,11 +166,6 @@ export async function POST(request: NextRequest) {
           console.error('Failed to send Discord notification:', err);
         });
 
-        // Send email notification to exilencegroup@gmail.com
-        await sendLeadNotificationEmail(lead, source).catch(err => {
-          console.error('Failed to send email notification:', err);
-        });
-
         // Send high-value lead alert if score is 8+
         if ((lead.score ?? calculatedScore) >= 8) {
           await sendHighValueLeadAlert(lead.id);
@@ -194,6 +191,18 @@ export async function POST(request: NextRequest) {
           message_count: messages.length,
           last_message: lastMessage.content.substring(0, 200),
         });
+      }
+    }
+
+    if (!isSyntheticLeadTest) {
+      try {
+        const notificationResult = await sendLeadNotificationEmail(lead, source, Boolean(existingLead));
+        emailSent = Boolean(notificationResult?.success);
+        if (!emailSent) {
+          console.error('Lead notification email failed:', notificationResult?.error || 'Unknown email error');
+        }
+      } catch (err) {
+        console.error('Failed to send lead notification email:', err);
       }
     }
 
@@ -256,6 +265,7 @@ export async function POST(request: NextRequest) {
       score: lead.score ?? calculatedScore,
       journeyStage: routingResult?.decision.journeyStage || lead.journey_stage,
       nextAction: routingResult?.decision.nextAction || lead.next_action,
+      emailSent,
       routing: routingResult ? {
         segment: routingResult.decision.segment,
         clearRequirements: routingResult.decision.clearRequirements,
@@ -321,15 +331,15 @@ function leadDetailPanel(lead: any, source?: string) {
 }
 
 // Helper function to send lead notification email
-async function sendLeadNotificationEmail(lead: any, source: string) {
+async function sendLeadNotificationEmail(lead: any, source: string, isUpdate = false) {
   const details = leadDetailPanel(lead, source);
   const email = buildBrandedEmail({
-    subject: `New lead - ${lead.name} from ${lead.company || 'Unknown Company'}`,
-    title: 'New Lead Inquiry',
+    subject: `${isUpdate ? 'Updated lead' : 'New lead'} - ${lead.name} from ${lead.company || 'Unknown Company'}`,
+    title: isUpdate ? 'Updated Lead Inquiry' : 'New Lead Inquiry',
     preheader: `Lead score ${lead.score || 0}/10 from ${source}.`,
     eyebrow: 'Inbound lead alert',
     bodyHtml: `
-      <p>A new inbound lead was captured and saved to the CRM.</p>
+      <p>${isUpdate ? 'An existing lead submitted a new inquiry and the CRM record was updated.' : 'A new inbound lead was captured and saved to the CRM.'}</p>
       ${details.html}
     `,
     cta: {
@@ -339,13 +349,13 @@ async function sendLeadNotificationEmail(lead: any, source: string) {
     footerNote: 'Internal Exilence sales operations notification.',
   });
 
-  await sendEmail({
-    to: 'exilencegroup@gmail.com',
+  return sendEmail({
+    to: INQUIRY_NOTIFICATION_RECIPIENT,
     from: 'exilencegroup@gmail.com',
     subject: email.subject,
     html: email.html,
     text: email.text,
-    replyTo: 'exilencegroup@gmail.com'
+    replyTo: lead.email || 'exilencegroup@gmail.com'
   });
 }
 
@@ -372,7 +382,7 @@ async function sendHighValueLeadEmailNotification(lead: any) {
   });
 
   await sendEmail({
-    to: 'exilencegroup@gmail.com',
+    to: INQUIRY_NOTIFICATION_RECIPIENT,
     from: 'exilencegroup@gmail.com',
     subject: email.subject,
     html: email.html,

@@ -47,11 +47,31 @@ type OpportunityFinderResponse = {
   };
 };
 
+type LeadCaptureForm = {
+  name: string;
+  email: string;
+  phone_number: string;
+  company: string;
+  timeline: string;
+};
+
+const initialLeadCaptureForm: LeadCaptureForm = {
+  name: "",
+  email: "",
+  phone_number: "",
+  company: "",
+  timeline: "",
+};
+
 export default function OpportunityFinderPageClient() {
   const [url, setUrl] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [report, setReport] = useState<OpportunityFinderResponse | null>(null);
+  const [leadForm, setLeadForm] = useState<LeadCaptureForm>(initialLeadCaptureForm);
+  const [isSavingLead, setIsSavingLead] = useState(false);
+  const [leadCaptureMessage, setLeadCaptureMessage] = useState<string | null>(null);
+  const [leadCaptureError, setLeadCaptureError] = useState<string | null>(null);
   const [shareFeedback, setShareFeedback] = useState<string | null>(null);
   const scanStateRef = useRef<HTMLDivElement | null>(null);
   const reportRef = useRef<HTMLDivElement | null>(null);
@@ -120,6 +140,8 @@ export default function OpportunityFinderPageClient() {
     setError(null);
     setReport(null);
     setShareFeedback(null);
+    setLeadCaptureMessage(null);
+    setLeadCaptureError(null);
 
     if (!trimmedUrl) {
       setError("Please enter a website URL to scan.");
@@ -175,6 +197,79 @@ export default function OpportunityFinderPageClient() {
     } finally {
       setIsLoading(false);
     }
+  }
+
+  async function handleLeadCaptureSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!report) {
+      return;
+    }
+
+    setLeadCaptureMessage(null);
+    setLeadCaptureError(null);
+
+    const trimmedForm = {
+      name: leadForm.name.trim(),
+      email: leadForm.email.trim(),
+      phone_number: leadForm.phone_number.trim(),
+      company: leadForm.company.trim(),
+      timeline: leadForm.timeline.trim(),
+    };
+
+    if (!trimmedForm.name || !trimmedForm.email) {
+      setLeadCaptureError("Please enter your name and email so we can send the plan.");
+      return;
+    }
+
+    setIsSavingLead(true);
+    await trackButtonClick("Send my implementation plan", "opportunity_finder_report_lead_capture");
+
+    try {
+      const response = await fetch("/api/ai-automation-opportunity-finder/lead", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          ...trimmedForm,
+          website: report.normalizedUrl,
+          report: report.report,
+        }),
+      });
+
+      const payload = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        setLeadCaptureError(payload?.error || "Could not save the details right now.");
+        await trackEvent("form_submit", {
+          form: "opportunity_finder_lead_capture",
+          success: false,
+          reason: payload?.error || "save_failed",
+        });
+        return;
+      }
+
+      setLeadCaptureMessage("Saved. The Exilence team received your scan details.");
+      await trackEvent("form_submit", {
+        form: "opportunity_finder_lead_capture",
+        success: true,
+        page: "/ai-automation-opportunity-finder",
+      });
+    } catch {
+      setLeadCaptureError("Could not save the details right now. Please try again.");
+      await trackEvent("form_submit", {
+        form: "opportunity_finder_lead_capture",
+        success: false,
+        reason: "network_error",
+      });
+    } finally {
+      setIsSavingLead(false);
+    }
+  }
+
+  function updateLeadForm(field: keyof LeadCaptureForm, value: string) {
+    setLeadForm((current) => ({ ...current, [field]: value }));
   }
 
   async function handleCopyPageLink() {
@@ -268,6 +363,102 @@ export default function OpportunityFinderPageClient() {
                 We use this report as the starting point for architecture, implementation priorities,
                 and the fastest path to shipping the highest-leverage automation first.
               </p>
+              <form
+                onSubmit={handleLeadCaptureSubmit}
+                className="mt-8 grid gap-4 border-t border-white/10 pt-6 lg:grid-cols-2"
+              >
+                <div className="lg:col-span-2">
+                  <h3 className="text-xl font-semibold text-white">
+                    Send the full scan details to Exilence
+                  </h3>
+                  <p className="mt-2 text-sm leading-6 text-zinc-400">
+                    Add your contact details and we will save this report as a lead with the scanned website,
+                    recommendation, score, and opportunity notes.
+                  </p>
+                </div>
+                <label className="block">
+                  <span className="mb-2 block text-sm font-medium text-zinc-200">Name</span>
+                  <input
+                    type="text"
+                    value={leadForm.name}
+                    onChange={(event) => updateLeadForm("name", event.target.value)}
+                    disabled={isSavingLead}
+                    className="min-h-12 w-full rounded-xl border border-white/10 bg-black/30 px-4 text-sm text-white outline-none transition focus:border-cyan-300/70"
+                    placeholder="Your name"
+                  />
+                </label>
+                <label className="block">
+                  <span className="mb-2 block text-sm font-medium text-zinc-200">Email</span>
+                  <input
+                    type="email"
+                    value={leadForm.email}
+                    onChange={(event) => updateLeadForm("email", event.target.value)}
+                    disabled={isSavingLead}
+                    className="min-h-12 w-full rounded-xl border border-white/10 bg-black/30 px-4 text-sm text-white outline-none transition focus:border-cyan-300/70"
+                    placeholder="you@company.com"
+                  />
+                </label>
+                <label className="block">
+                  <span className="mb-2 block text-sm font-medium text-zinc-200">
+                    Phone / WhatsApp
+                  </span>
+                  <input
+                    type="tel"
+                    value={leadForm.phone_number}
+                    onChange={(event) => updateLeadForm("phone_number", event.target.value)}
+                    disabled={isSavingLead}
+                    className="min-h-12 w-full rounded-xl border border-white/10 bg-black/30 px-4 text-sm text-white outline-none transition focus:border-cyan-300/70"
+                    placeholder="+1 555 000 0000"
+                  />
+                </label>
+                <label className="block">
+                  <span className="mb-2 block text-sm font-medium text-zinc-200">Company</span>
+                  <input
+                    type="text"
+                    value={leadForm.company}
+                    onChange={(event) => updateLeadForm("company", event.target.value)}
+                    disabled={isSavingLead}
+                    className="min-h-12 w-full rounded-xl border border-white/10 bg-black/30 px-4 text-sm text-white outline-none transition focus:border-cyan-300/70"
+                    placeholder="Company name"
+                  />
+                </label>
+                <label className="block lg:col-span-2">
+                  <span className="mb-2 block text-sm font-medium text-zinc-200">
+                    Timeline
+                  </span>
+                  <select
+                    value={leadForm.timeline}
+                    onChange={(event) => updateLeadForm("timeline", event.target.value)}
+                    disabled={isSavingLead}
+                    className="min-h-12 w-full rounded-xl border border-white/10 bg-black/30 px-4 text-sm text-white outline-none transition focus:border-cyan-300/70"
+                  >
+                    <option value="" className="bg-[#111111]">Select timeline</option>
+                    <option value="Immediately" className="bg-[#111111]">Immediately</option>
+                    <option value="This month" className="bg-[#111111]">This month</option>
+                    <option value="1-3 months" className="bg-[#111111]">1-3 months</option>
+                    <option value="Researching options" className="bg-[#111111]">Researching options</option>
+                  </select>
+                </label>
+                <div className="flex flex-col gap-3 lg:col-span-2 sm:flex-row sm:items-center">
+                  <button
+                    type="submit"
+                    disabled={isSavingLead}
+                    className="inline-flex min-h-[52px] items-center justify-center rounded-lg bg-cyan-300 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-200 disabled:cursor-not-allowed disabled:opacity-70"
+                  >
+                    {isSavingLead ? "Sending..." : "Send My Implementation Plan"}
+                  </button>
+                  {leadCaptureMessage ? (
+                    <p className="text-sm text-cyan-200" role="status" aria-live="polite">
+                      {leadCaptureMessage}
+                    </p>
+                  ) : null}
+                  {leadCaptureError ? (
+                    <p className="text-sm text-rose-300" role="alert">
+                      {leadCaptureError}
+                    </p>
+                  ) : null}
+                </div>
+              </form>
               {shareFeedback ? (
                 <p className="mt-4 text-sm text-zinc-300" role="status" aria-live="polite">
                   {shareFeedback}

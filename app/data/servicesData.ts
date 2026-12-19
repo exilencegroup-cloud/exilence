@@ -24,6 +24,46 @@ export const servicesGridData = {
   title: "Core AI Services",
   services: [
     {
+      id: "dedicated-ai-software-development-team",
+      name: "Dedicated AI Software Team",
+      description:
+        "Extend your team with AI-first engineers, automation specialists, QA, and delivery ownership for ongoing software roadmaps.",
+      outcome: "Scale delivery without hiring delays",
+      cta: "Explore ->",
+      icon: "layers",
+      color: "cyan",
+    },
+    {
+      id: "custom-software-development",
+      name: "Custom Software Development",
+      description:
+        "Build SaaS platforms, internal business software, portals, dashboards, marketplaces, and AI-powered systems.",
+      outcome: "Modern software, AI-first capability",
+      cta: "Explore ->",
+      icon: "box",
+      color: "purple",
+    },
+    {
+      id: "ai-development-company",
+      name: "AI Development Company",
+      description:
+        "Build custom AI software, AI agents, automation systems, and AI-powered product features connected to real workflows.",
+      outcome: "Production AI, not experiments",
+      cta: "Explore ->",
+      icon: "bot",
+      color: "blue",
+    },
+    {
+      id: "web-development-company",
+      name: "Web Development Company",
+      description:
+        "Create high-converting websites, web apps, portals, dashboards, and AI-ready digital experiences.",
+      outcome: "Better conversion and search visibility",
+      cta: "Explore ->",
+      icon: "sparkles",
+      color: "cyan",
+    },
+    {
       id: "ai-product-architecture",
       name: "Custom AI Software Development",
       description:
@@ -42,6 +82,16 @@ export const servicesGridData = {
       cta: "Explore →",
       icon: "layers",
       color: "cyan",
+    },
+    {
+      id: "ai-mobile-app-development",
+      name: "AI Mobile App Development",
+      description:
+        "Build iOS, Android, React Native, and Flutter apps with copilots, smart search, personalization, and AI automation.",
+      outcome: "Smarter mobile products, stronger retention",
+      cta: "Explore ->",
+      icon: "bot",
+      color: "blue",
     },
     {
       id: "intelligence-decision-systems",
@@ -72,6 +122,26 @@ export const servicesGridData = {
       cta: "Explore →",
       icon: "bot",
       color: "blue",
+    },
+    {
+      id: "business-process-automation",
+      name: "Business Process Automation",
+      description:
+        "Automate repetitive sales, support, operations, reporting, approvals, and customer handoff workflows with AI and integrations.",
+      outcome: "Less manual work, faster operations",
+      cta: "Explore ->",
+      icon: "workflow",
+      color: "green",
+    },
+    {
+      id: "ai-sales-automation",
+      name: "AI Sales Automation",
+      description:
+        "Qualify leads, update CRM records, trigger follow-ups, book calls, and give sales teams cleaner pipeline visibility.",
+      outcome: "Faster follow-up, better pipeline conversion",
+      cta: "Explore ->",
+      icon: "trending",
+      color: "green",
     },
     {
       id: "autonomous-growth-systems",

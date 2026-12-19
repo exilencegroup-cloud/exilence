@@ -7,8 +7,8 @@ export default function IndustriesOrganizationSchema() {
     "logo": "https://exilence.tech/logo.png",
     "description": "Exilence designs and deploys AI-powered solutions tailored for ecommerce, SaaS, startups, agencies, and enterprises globally.",
     "sameAs": [
-      "https://twitter.com/exilence",
-      "https://linkedin.com/company/exilence"
+      "https://www.linkedin.com/company/exilencegroups/",
+      "https://www.instagram.com/exilencegroups/"
     ],
     "areaServed": [
       {

@@ -21,6 +21,9 @@ const isTestMode = (): boolean => {
   return process.env.NODE_ENV === 'development' || process.env.TEST_MODE === 'true';
 };
 import { getBrandedWelcomeEmailTemplate, getBrandedQualificationEmailTemplate, getBrandedProposalEmailTemplate } from './brandedEmailTemplates';
+import { sendEmail as sendEmailViaResend } from './resendService';
+import { sendEmailViaBrevoSmtp } from './brevoSmtpService';
+import { sendEmailViaGmailSmtp } from './gmailSmtpService';
 import { generateEmailTemplate } from './emailTemplate';
 
 interface EmailMessage {
@@ -52,8 +55,7 @@ export async function sendEmail(message: EmailMessage): Promise<EmailResult> {
   const apiKey = process.env.BREVO_API_KEY;
   
   if (!apiKey) {
-    console.log('🔧 Using mock email sending for testing');
-    return mockSendEmail(message);
+    return sendEmailFallback(message, 'BREVO_API_KEY is not configured');
   }
 
   try {
@@ -106,11 +108,7 @@ export async function sendEmail(message: EmailMessage): Promise<EmailResult> {
     if (!response.ok) {
       const errorData = await response.json();
       console.error('❌ Brevo API error:', errorData);
-      return {
-        success: false,
-        error: errorData.message || 'Failed to send email',
-        provider: 'Brevo'
-      };
+      return sendEmailFallback(message, errorData.message || 'Failed to send email');
     }
 
     const responseData = await response.json();
@@ -129,12 +127,111 @@ export async function sendEmail(message: EmailMessage): Promise<EmailResult> {
 
   } catch (error) {
     console.error('❌ Brevo service error:', error);
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : 'Unknown error',
-      provider: 'Brevo'
-    };
+    return sendEmailFallback(message, error instanceof Error ? error.message : 'Unknown error');
   }
+}
+
+async function sendEmailFallback(message: EmailMessage, brevoError: string): Promise<EmailResult> {
+  const fallbackErrors = [`Brevo API: ${brevoError}`];
+
+  if (process.env.BREVO_SMTP_KEY && process.env.BREVO_SMTP_LOGIN) {
+    const smtpResult = await sendEmailViaBrevoSmtp({
+      to: message.to,
+      from: message.from,
+      subject: message.subject,
+      html: message.html,
+      text: message.text,
+      replyTo: message.replyTo,
+    });
+
+    if (smtpResult.success) {
+      console.log('✅ Email sent via Brevo SMTP fallback:', {
+        messageId: smtpResult.messageId,
+        to: message.to,
+      });
+
+      return {
+        success: true,
+        messageId: smtpResult.messageId,
+        provider: smtpResult.provider,
+      };
+    }
+
+    fallbackErrors.push(`Brevo SMTP: ${smtpResult.error || 'unknown error'}`);
+  }
+
+  if (process.env.RESEND_API_KEY) {
+    const resendFrom =
+      process.env.RESEND_SENDER_EMAIL ||
+      process.env.RESEND_FROM_EMAIL ||
+      process.env.EMAIL_FROM ||
+      process.env.BREVO_SENDER_EMAIL ||
+      message.from;
+
+    const resendResult = await sendEmailViaResend({
+      to: message.to,
+      from: resendFrom,
+      subject: message.subject,
+      html: message.html,
+      text: message.text,
+      replyTo: message.replyTo,
+      attachments: message.attachments?.map((attachment) => ({
+        filename: attachment.filename,
+        content: attachment.content,
+        contentType: 'application/octet-stream',
+      })),
+    });
+
+    if (resendResult.success) {
+      console.log('✅ Email sent via Resend fallback:', {
+        messageId: resendResult.messageId,
+        to: message.to,
+      });
+
+      return {
+        ...resendResult,
+        provider: 'Resend',
+      };
+    }
+
+    fallbackErrors.push(`Resend: ${resendResult.error || 'unknown error'}`);
+  }
+
+  if (process.env.GMAIL_SMTP_PASSWORD || process.env.GMAIL_IMAP_PASSWORD) {
+    const gmailResult = await sendEmailViaGmailSmtp({
+      to: message.to,
+      subject: message.subject,
+      html: message.html,
+      text: message.text,
+      replyTo: message.replyTo,
+    });
+
+    if (gmailResult.success) {
+      console.log('✅ Email sent via Gmail SMTP fallback:', {
+        messageId: gmailResult.messageId,
+        to: message.to,
+      });
+
+      return {
+        success: true,
+        messageId: gmailResult.messageId,
+        provider: gmailResult.provider,
+      };
+    }
+
+    fallbackErrors.push(`Gmail SMTP: ${gmailResult.error || 'unknown error'}`);
+  }
+
+  if (!process.env.BREVO_SMTP_KEY && !process.env.RESEND_API_KEY && !process.env.GMAIL_SMTP_PASSWORD && !process.env.GMAIL_IMAP_PASSWORD) {
+    console.log('🔧 Using mock email sending for testing');
+    return mockSendEmail(message);
+  }
+
+  return {
+    success: false,
+    error: fallbackErrors.join(' | '),
+    provider: 'Brevo',
+  };
 }
 
 /**

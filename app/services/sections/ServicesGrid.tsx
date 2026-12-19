@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { servicesGridData } from "../../data/servicesData";
-import { ArrowRight, Box, Brain, Layers3, TrendingUp, Bot, Rocket, Palette } from "lucide-react";
+import { ArrowRight, Box, Brain, Layers3, TrendingUp, Bot, Rocket, Palette, Workflow } from "lucide-react";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -18,6 +18,7 @@ const iconMap: Record<string, React.ReactNode> = {
   bot: <Bot className="w-6 h-6 text-[#D4D4D8]" />,
   rocket: <Rocket className="w-6 h-6 text-[#D4D4D8]" />,
   palette: <Palette className="w-6 h-6 text-[#D4D4D8]" />,
+  workflow: <Workflow className="w-6 h-6 text-[#D4D4D8]" />,
 };
 
 export default function ServicesGrid() {

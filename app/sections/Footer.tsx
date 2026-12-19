@@ -1,12 +1,10 @@
 "use client";
 
-import { Twitter, Linkedin, Github, Instagram, Mail, Phone, MapPin } from "lucide-react";
+import { Linkedin, Instagram, Mail, Phone, MapPin } from "lucide-react";
 
 const socialLinks = [
-  { icon: Twitter, href: "#", label: "Twitter" },
-  { icon: Linkedin, href: "#", label: "LinkedIn" },
-  { icon: Github, href: "#", label: "GitHub" },
-  { icon: Instagram, href: "#", label: "Instagram" },
+  { icon: Linkedin, href: "https://www.linkedin.com/company/exilencegroups/", label: "LinkedIn" },
+  { icon: Instagram, href: "https://www.instagram.com/exilencegroups/", label: "Instagram" },
 ];
 
 const footerLinks = [
@@ -17,7 +15,12 @@ const footerLinks = [
 ];
 
 const serviceLinks = [
+  { label: "Dedicated AI Software Team", href: "/services/dedicated-ai-software-development-team" },
+  { label: "AI Development Company", href: "/services/ai-development-company" },
+  { label: "Custom Software Development", href: "/services/custom-software-development" },
+  { label: "Web Development Company", href: "/services/web-development-company" },
   { label: "AI Automation", href: "/services/ai-automation" },
+  { label: "Business Process Automation", href: "/services/business-process-automation" },
   { label: "n8n Automation", href: "/services/n8n-automation" },
   { label: "AI Consulting", href: "/services/ai-consulting" },
   { label: "AI Integration", href: "/services/ai-integration" },

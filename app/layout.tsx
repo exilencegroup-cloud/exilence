@@ -135,9 +135,8 @@ export default function RootLayout({
                 }
               ],
               "sameAs": [
-                "https://www.linkedin.com/company/exilence",
-                "https://twitter.com/exilence",
-                "https://www.instagram.com/exilence"
+                "https://www.linkedin.com/company/exilencegroups/",
+                "https://www.instagram.com/exilencegroups/"
               ]
             })
           }}
@@ -195,9 +194,8 @@ export default function RootLayout({
                 "geoRadius": "10000000"
               },
               "sameAs": [
-                "https://www.linkedin.com/company/exilence",
-                "https://twitter.com/exilence",
-                "https://www.instagram.com/exilence"
+                "https://www.linkedin.com/company/exilencegroups/",
+                "https://www.instagram.com/exilencegroups/"
               ]
             })
           }}

@@ -8,8 +8,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date()
 
   const servicePages = [
+    'dedicated-ai-software-development-team',
+    'ai-development-company',
+    'custom-software-development',
+    'web-development-company',
     'ai-brand-digital-experience',
     'ai-automation',
+    'ai-sales-automation',
+    'business-process-automation',
     'ai-consulting',
     'ai-integration',
     'ai-product-architecture',
@@ -17,6 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     'autonomous-growth-systems',
     'intelligence-decision-systems',
     'mobile-app-development-company',
+    'ai-mobile-app-development',
     'n8n-automation',
     'revenue-acceleration',
   ]

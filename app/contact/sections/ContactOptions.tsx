@@ -104,7 +104,8 @@ export default function ContactOptions() {
         ],
         source: 'contact_form',
         product_type: formData.projectType,
-        main_problem: formData.message.substring(0, 500) // First 500 chars
+        main_problem: formData.message.substring(0, 500), // First 500 chars
+        turnstileToken,
       };
       
       // Save lead to CRM

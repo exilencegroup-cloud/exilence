@@ -4,7 +4,7 @@
  */
 
 const TEST_EMAIL = "nishant.techdawn@gmail.com";
-const TEST_MODE = true; // Set to false to disable test mode
+const TEST_MODE = process.env.NODE_ENV !== "production" && process.env.TEST_MODE === "true";
 
 export function getTestRecipient(originalEmail: string): string {
   // In test mode, all emails go to the test address

@@ -66,6 +66,62 @@ function CtaLink({
 }
 
 export default function ServiceSeoPage({ config }: ServiceSeoPageProps) {
+  const canonicalUrl = `https://exilence.tech/services/${config.slug}`;
+  const serviceSchema = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: config.title,
+    description: config.description,
+    serviceType: config.eyebrow,
+    url: canonicalUrl,
+    provider: {
+      "@type": "Organization",
+      name: "Exilence",
+      url: "https://exilence.tech",
+      logo: "https://exilence.tech/logo.png",
+    },
+    areaServed: [
+      { "@type": "Country", name: "United States" },
+      { "@type": "Country", name: "United Kingdom" },
+      { "@type": "Country", name: "Canada" },
+      { "@type": "Country", name: "United Arab Emirates" },
+      { "@type": "Country", name: "India" },
+    ],
+    audience: {
+      "@type": "BusinessAudience",
+      audienceType: "Founders, operators, growth teams, and business leaders",
+    },
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: `${config.eyebrow} capabilities`,
+      itemListElement: config.capabilities.map((capability) => ({
+        "@type": "Offer",
+        itemOffered: {
+          "@type": "Service",
+          name: capability.title,
+          description: capability.description,
+        },
+      })),
+    },
+    knowsAbout: config.keywords,
+  };
+  const webPageSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: config.metaTitle,
+    description: config.metaDescription,
+    url: canonicalUrl,
+    isPartOf: {
+      "@type": "WebSite",
+      name: "Exilence",
+      url: "https://exilence.tech",
+    },
+    about: {
+      "@type": "Thing",
+      name: config.keywords[0] || config.eyebrow,
+    },
+    primaryImageOfPage: "https://exilence.tech/og-image.svg",
+  };
   const relatedPages = [
     {
       title: "AI Automation Opportunity Finder",
@@ -97,6 +153,14 @@ export default function ServiceSeoPage({ config }: ServiceSeoPageProps) {
         ]}
       />
       <FAQSchema faqs={config.faqs} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageSchema) }}
+      />
 
       <main className="bg-[#0B0B0C] text-white">
         <section className="relative overflow-hidden border-b border-white/[0.08] bg-[#0B0B0C]">
@@ -204,7 +268,7 @@ export default function ServiceSeoPage({ config }: ServiceSeoPageProps) {
 
                 <div className="relative min-h-[520px] overflow-hidden rounded-2xl border border-white/10 bg-[#101012] p-6 sm:p-8">
                   <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.08),transparent_42%),linear-gradient(315deg,rgba(255,255,255,0.04),transparent_45%)]" />
-                  <div className="relative grid h-full gap-8 lg:grid-cols-[minmax(190px,0.78fr)_minmax(0,1fr)] lg:items-center">
+                  <div className="relative grid min-h-[520px] gap-8 lg:grid-cols-[minmax(190px,0.78fr)_minmax(0,1fr)] lg:items-center">
                     <div className="mx-auto w-full max-w-[230px] rounded-[2rem] border border-white/15 bg-[#050506] p-3 shadow-2xl shadow-black/30">
                       <div className="rounded-[1.5rem] border border-white/10 bg-[#151518] p-4">
                         <div className="mx-auto h-1.5 w-16 rounded-full bg-white/20" />
@@ -248,14 +312,14 @@ export default function ServiceSeoPage({ config }: ServiceSeoPageProps) {
                       {config.visualMap.layers.map((layer, index) => (
                         <div
                           key={layer.title}
-                          className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4"
+                          className="flex items-start gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4"
                         >
                           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#0B0B0C] text-sm font-semibold text-white/70">
                             {String(index + 1).padStart(2, "0")}
                           </div>
                           <div className="min-w-0 flex-1">
                             <h3 className="text-base font-semibold text-white">{layer.title}</h3>
-                            <p className="mt-1 truncate text-sm text-[#D4D4D8]">
+                            <p className="mt-1 text-sm leading-6 text-[#D4D4D8]">
                               {layer.items.join(" / ")}
                             </p>
                           </div>
