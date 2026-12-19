@@ -117,8 +117,12 @@ export default function WebsiteLoader({ enabled = true, oncePerSession = false }
           <div className="absolute left-1/2 top-[51%] h-48 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#59FFF1]/18 blur-3xl website-loader-pulse" />
           <div className="absolute bottom-4 left-1/2 h-10 w-36 -translate-x-1/2 rounded-full bg-black/55 blur-xl" />
           <img
-            src="/agents/final/atom-final.png"
+            src="/agents/final/atom-final.webp"
             alt="Atom system architect agent"
+            width={760}
+            height={1500}
+            fetchPriority="high"
+            decoding="async"
             className="relative z-10 h-full w-full object-contain website-loader-agent"
           />
           <span className="absolute left-5 right-5 top-[27%] z-20 h-px bg-gradient-to-r from-transparent via-[#59FFF1] to-transparent opacity-80 website-loader-scan" />

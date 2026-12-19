@@ -1,11 +1,11 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Custom AI Software Development Company | Exilence",
-  description: "Custom AI software development for AI products, internal tools, copilots, workflow systems, and scalable AI applications from concept to deployment.",
+  title: "AI Product Architecture & AI SaaS Development | Exilence",
+  description: "AI product architecture for SaaS products, copilots, and internal AI tools: model selection, data pipelines, and scalable system design from concept to launch.",
   keywords: ["Custom AI Software Development", "Custom AI Development Company", "AI Product Development Company", "AI SaaS Development", "AI Application Development", "Custom LLM Application Development", "AI Integration Services"],
   openGraph: {
-    title: "Custom AI Software Development & AI Integration Services | Exilence",
+    title: "AI Product Architecture & AI SaaS Development | Exilence",
     description: "Design, build, integrate, and scale AI-powered products with Exilence.",
     url: "https://exilence.tech/services/ai-product-architecture",
     type: "website",

@@ -1,3 +1,9 @@
+import {
+  enhanceAiGuidePage,
+  newAiGuidePages,
+  newAiGuideRelatedResources,
+} from "./aiGuideEnhancements";
+
 export type IndustrySolutionPage = {
   slug: string;
   keyword: string;
@@ -436,7 +442,7 @@ export const industrySolutionPages: IndustrySolutionPage[] = [
   },
 ];
 
-export const aiGuidePages: AiGuidePage[] = [
+const baseAiGuidePages: AiGuidePage[] = [
   {
     slug: "how-can-ai-automate-my-business",
     question: "How can AI automate my business?",
@@ -791,6 +797,12 @@ export const aiGuidePages: AiGuidePage[] = [
   },
 ];
 
+// Base guides plus AEO answer content and new question guides (see aiGuideEnhancements.ts).
+export const aiGuidePages: AiGuidePage[] = [
+  ...baseAiGuidePages.map(enhanceAiGuidePage),
+  ...newAiGuidePages,
+];
+
 export function getIndustrySolutionPage(slug: string) {
   return industrySolutionPages.find((page) => page.slug === slug);
 }
@@ -1021,6 +1033,7 @@ export type AiGuideRelatedResource = {
 };
 
 export const aiGuideRelatedResources: Record<string, AiGuideRelatedResource[]> = {
+  ...newAiGuideRelatedResources,
   "how-can-ai-automate-my-business": [
     { label: "AI Automation Services", href: "/services/ai-automation" },
     { label: "AI Automation Opportunity Finder", href: "/ai-automation-opportunity-finder" },

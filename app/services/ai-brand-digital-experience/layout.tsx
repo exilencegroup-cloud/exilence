@@ -4,6 +4,9 @@ export const metadata: Metadata = {
   title: "AI-Powered Brand & Digital Experience Systems | Exilence",
   description: "Transform your brand with AI-powered digital experiences. We build intelligent brand systems, automated marketing, and data-driven customer experiences that scale.",
   keywords: ["AI branding", "digital experience", "brand automation", "AI marketing", "intelligent brand systems"],
+  alternates: {
+    canonical: "https://exilence.tech/services/ai-brand-digital-experience",
+  },
   openGraph: {
     title: "AI-Powered Brand & Digital Experience Systems | Exilence",
     description: "Transform your brand with AI-powered digital experiences. We build intelligent brand systems, automated marketing, and data-driven customer experiences that scale.",

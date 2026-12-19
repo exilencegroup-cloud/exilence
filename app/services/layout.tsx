@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "AI Automation Services | AI Consulting & Development Services",
+  title: "AI Services: Automation, Agents, Consulting & Development | Exilence",
   description: "Explore Exilence AI Automation Services, Business Process Automation Services, AI Consulting Services, AI agent systems, marketing automation, analytics, and revenue systems.",
   keywords: ["AI Development Company", "AI Automation Services", "Business Process Automation Services", "AI Consulting Services", "AI product architecture", "AI automation", "AI agents", "marketing automation", "intelligent analytics", "revenue acceleration", "AI services USA", "AI automation UK", "AI development Canada", "AI solutions UAE", "AI technology India", "AI company USA", "AI agency UK", "AI consulting worldwide"],
   openGraph: {
@@ -40,29 +40,6 @@ export default function ServicesLayout({
 }) {
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            "itemListElement": [
-              {
-                "@type": "ListItem",
-                "position": 1,
-                "name": "Home",
-                "item": "https://exilence.tech"
-              },
-              {
-                "@type": "ListItem",
-                "position": 2,
-                "name": "Services",
-                "item": "https://exilence.tech/services"
-              }
-            ]
-          })
-        }}
-      />
       {children}
     </>
   );

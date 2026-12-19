@@ -4,6 +4,9 @@ export const metadata: Metadata = {
   title: "RapidRoute - AI-Powered Quick Commerce Platform | Exilence",
   description: "Case study: Next-generation quick commerce platform with AI-powered personalization, real-time inventory, and ultra-fast delivery systems. Built by Exilence.",
   keywords: ["quick commerce", "AI personalization", "ecommerce platform", "real-time inventory", "fast delivery"],
+  alternates: {
+    canonical: "https://exilence.tech/work/portfolio/ai-quick-commerce",
+  },
   openGraph: {
     title: "RapidRoute - AI-Powered Quick Commerce Platform | Exilence",
     description: "Case study: Next-generation quick commerce platform with AI-powered personalization, real-time inventory, and ultra-fast delivery systems. Built by Exilence.",

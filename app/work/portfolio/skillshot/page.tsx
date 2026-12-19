@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, Suspense } from "react";
-import Lenis from "@studio-freight/lenis";
+import { Suspense } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import dynamic from "next/dynamic";
@@ -197,32 +196,7 @@ const portfolioSections = [
 ];
 
 export default function SkillShotPortfolioPage() {
-  useEffect(() => {
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: "vertical",
-      gestureOrientation: "vertical",
-      smoothWheel: true,
-      wheelMultiplier: 1,
-      touchMultiplier: 2,
-    });
-
-    lenis.on("scroll", ScrollTrigger.update);
-
-    gsap.ticker.add((time) => {
-      lenis.raf(time * 1000);
-    });
-
-    gsap.ticker.lagSmoothing(0);
-
-    return () => {
-      lenis.destroy();
-      gsap.ticker.remove((time) => {
-        lenis.raf(time * 1000);
-      });
-    };
-  }, []);
+  // Smooth scrolling is provided globally by app/providers/LenisProvider.tsx.
 
   return (
     <main className="bg-[#0B0B0C] min-h-screen">

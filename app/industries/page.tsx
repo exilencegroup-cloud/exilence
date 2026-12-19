@@ -9,9 +9,7 @@ import IndustriesOverview from "./sections/IndustriesOverview";
 import Footer from "../sections/Footer";
 import FAQSchema from "../components/FAQSchema";
 import BreadcrumbSchema from "../components/BreadcrumbSchema";
-import IndustriesAggregateRatingSchema from "../components/IndustriesAggregateRatingSchema";
 import IndustriesOrganizationSchema from "../components/IndustriesOrganizationSchema";
-import IndustriesHowToSchema from "../components/IndustriesHowToSchema";
 import IndustriesArticleSchema from "../components/IndustriesArticleSchema";
 import { industriesData } from "../data/industriesData";
 
@@ -74,9 +72,7 @@ export default function IndustriesPage() {
           { name: "Industries", item: "https://exilence.tech/industries" }
         ]}
       />
-      <IndustriesAggregateRatingSchema />
       <IndustriesOrganizationSchema />
-      <IndustriesHowToSchema />
       <IndustriesArticleSchema />
       <main className="bg-[#0B0B0C] mobile-container">
         <IndustriesHero />

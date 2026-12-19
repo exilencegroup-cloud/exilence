@@ -51,7 +51,7 @@ export default function PortfolioHero({ data }: PortfolioHeroProps) {
       {/* Image Background */}
       <div className="absolute inset-0">
         <img
-          src="/images/pexels-julio-carballo-911306-4155910.jpg"
+          src="/images/pexels-julio-carballo-911306-4155910.webp"
           alt="Ecommerce shopping background"
           className="w-full h-full object-cover"
           style={{ opacity: 0.4 }}

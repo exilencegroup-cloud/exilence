@@ -59,7 +59,7 @@ export default function Footer() {
                 <a
                   key={link.label}
                   href={link.href}
-                  className="text-[#D4D4D8] hover:text-white transition-colors duration-300 text-xs sm:text-sm"
+                  className="inline-block py-1 sm:py-0 text-[#D4D4D8] hover:text-white transition-colors duration-300 text-xs sm:text-sm"
                 >
                   {link.label}
                 </a>
@@ -74,7 +74,7 @@ export default function Footer() {
                   <a
                     key={link.label}
                     href={link.href}
-                    className="text-[#D4D4D8] hover:text-white transition-colors duration-300 text-xs sm:text-sm"
+                    className="inline-block py-1 sm:py-0 text-[#D4D4D8] hover:text-white transition-colors duration-300 text-xs sm:text-sm"
                   >
                     {link.label}
                   </a>
@@ -90,7 +90,7 @@ export default function Footer() {
                   <a
                     key={link.label}
                     href={link.href}
-                    className="text-[#D4D4D8] hover:text-white transition-colors duration-300 text-xs sm:text-sm"
+                    className="inline-block py-1 sm:py-0 text-[#D4D4D8] hover:text-white transition-colors duration-300 text-xs sm:text-sm"
                   >
                     {link.label}
                   </a>

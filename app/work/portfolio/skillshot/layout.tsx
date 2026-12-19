@@ -4,6 +4,9 @@ export const metadata: Metadata = {
   title: "Skillshot - AI Mobile App for Skilled Professionals | Exilence",
   description: "Case study: AI-powered mobile app that connects skilled professionals with opportunities, featuring intelligent matching, portfolio showcase, and automated job discovery.",
   keywords: ["skilled professionals", "AI job matching", "mobile app", "portfolio showcase", "professional networking"],
+  alternates: {
+    canonical: "https://exilence.tech/work/portfolio/skillshot",
+  },
   openGraph: {
     title: "Skillshot - AI Mobile App for Skilled Professionals | Exilence",
     description: "Case study: AI-powered mobile app that connects skilled professionals with opportunities, featuring intelligent matching, portfolio showcase, and automated job discovery.",

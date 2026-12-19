@@ -3,7 +3,7 @@ export default function OrganizationSchema() {
     "@context": "https://schema.org",
     "@type": "Organization",
     "name": "Exilence",
-    "description": "AI-first development company specializing in AI products, automation systems, and intelligent digital experiences.",
+    "description": "Exilence designs and deploys custom AI agents, workflow automation, and intelligent business systems that help companies reduce manual work, improve decisions, and accelerate growth.",
     "url": "https://exilence.tech",
     "logo": "https://exilence.tech/logo.png",
     "sameAs": [
@@ -16,10 +16,6 @@ export default function OrganizationSchema() {
       "contactType": "sales",
       "email": "exilencegroup@gmail.com",
       "availableLanguage": "English"
-    },
-    "address": {
-      "@type": "PostalAddress",
-      "addressCountry": "Global"
     },
     "areaServed": ["USA", "UK", "Canada", "UAE", "India"],
     "knowsAbout": [

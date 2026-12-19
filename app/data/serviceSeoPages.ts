@@ -1830,7 +1830,7 @@ export const serviceSeoPages: Record<string, ServiceSeoPageConfig> = {
   },
   "ai-development-company": {
     slug: "ai-development-company",
-    metaTitle: "AI Development Company for Custom AI Software & Agents | Exilence",
+    metaTitle: "AI Development Company for Custom AI Software | Exilence",
     metaDescription:
       "Exilence is an AI development company building custom AI software, AI agents, automation systems, AI integrations, and AI-first products for growing businesses.",
     keywords: [

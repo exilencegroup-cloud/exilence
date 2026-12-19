@@ -362,7 +362,8 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                     This comparison is based on publicly available information and
                     focuses on practical evaluation criteria for business buyers.
                     The companies are listed for informational purposes and are not
-                    ranked in a specific order.
+                    ranked in a specific order. Disclosure: this guide is published by
+                    Exilence, which is one of the companies listed.
                   </p>
                   <div className="mt-7 grid gap-3 sm:grid-cols-2">
                     {(post.selectionCriteria ?? []).map((item) => (

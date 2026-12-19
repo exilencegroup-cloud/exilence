@@ -22,7 +22,7 @@ export const viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://exilence.tech'),
-  title: "AI Automation & AI Agent Development Company | Exilence",
+  title: "AI Automation Company for Custom AI Agents & Workflows | Exilence",
   description: "Exilence designs and deploys custom AI agents, workflow automation, and intelligent business systems that help companies reduce manual work, improve decisions, and accelerate growth.",
   keywords: [
     "AI automation company",
@@ -33,11 +33,12 @@ export const metadata: Metadata = {
     "business process automation with AI",
   ],
   icons: {
-    icon: "/Exilence Mobile.png",
+    icon: [{ url: "/brand/favicon-32.png", sizes: "32x32", type: "image/png" }],
+    apple: "/brand/apple-touch-icon.png",
   },
   manifest: "/manifest.json",
   openGraph: {
-    title: "AI Automation & AI Agent Development Company | Exilence",
+    title: "AI Automation Company for Custom AI Agents & Workflows | Exilence",
     description: "Custom AI agents, workflow automation, and intelligent business systems built to reduce manual work and drive growth.",
     type: "website",
     url: "https://exilence.tech",
@@ -53,7 +54,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "AI Automation & AI Agent Development Company | Exilence",
+    title: "AI Automation Company for Custom AI Agents & Workflows | Exilence",
     description: "Custom AI agents, workflow automation, and intelligent business systems built for growth.",
     images: ["https://exilence.tech/exilence-twitter.png"],
   },
@@ -74,23 +75,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={inter.variable}>
       <head>
-        {/* Preconnect to critical domains */}
-        <link rel="preconnect" href="https://images.unsplash.com" />
+        {/* Images below the fold come from Unsplash; a cheap DNS lookup is enough */}
         <link rel="dns-prefetch" href="https://images.unsplash.com" />
-        <link rel="preconnect" href="https://assets.calendly.com" />
-        
-        {/* Preconnect to Supabase */}
-        <link rel="preconnect" href="https://*.supabase.co" />
-        <link rel="dns-prefetch" href="https://*.supabase.co" />
-        
-        {/* Preload critical resources */}
-        <link rel="preload" href="/logo.png" as="image" fetchPriority="high" />
-        <link rel="preload" href="/agents/final/atom-final.png" as="image" fetchPriority="high" />
-        
-        {/* Prefetch likely navigation pages */}
-        <link rel="prefetch" href="/services" />
-        <link rel="prefetch" href="/work" />
-        <link rel="prefetch" href="/contact" />
+        {/* Loader robot is the LCP image; must match the exact URL used in WebsiteLoader */}
+        <link rel="preload" href="/agents/final/atom-final.webp" as="image" type="image/webp" fetchPriority="high" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -100,7 +88,22 @@ export default function RootLayout({
               "name": "Exilence",
               "description": "Exilence designs and deploys custom AI agents, workflow automation, and intelligent business systems that help companies reduce manual work, improve decisions, and accelerate growth.",
               "url": "https://exilence.tech",
+              "@id": "https://exilence.tech/#organization",
               "logo": "https://exilence.tech/logo.png",
+              "foundingDate": "2020",
+              "slogan": "AI automation and AI agent development",
+              "knowsAbout": [
+                "AI automation",
+                "AI agent development",
+                "Agentic AI",
+                "n8n workflow automation",
+                "Business process automation",
+                "AI integration",
+                "AI consulting",
+                "AI sales automation",
+                "Custom software development",
+                "Mobile app development"
+              ],
               "contactPoint": {
                 "@type": "ContactPoint",
                 "telephone": "+91-9313020476",
@@ -138,153 +141,6 @@ export default function RootLayout({
                 "https://www.linkedin.com/company/exilencegroups/",
                 "https://www.instagram.com/exilencegroups/"
               ]
-            })
-          }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "ProfessionalService",
-              "name": "Exilence",
-              "description": "Exilence designs and deploys custom AI agents, workflow automation, and intelligent business systems that help companies reduce manual work, improve decisions, and accelerate growth.",
-              "url": "https://exilence.tech",
-              "logo": "https://exilence.tech/logo.png",
-              "contactPoint": {
-                "@type": "ContactPoint",
-                "telephone": "+91-9313020476",
-                "contactType": "sales",
-                "email": "exilencegroup@gmail.com",
-                "areaServed": ["USA", "Canada", "UK", "UAE", "Australia", "New Zealand", "Europe"]
-              },
-              "areaServed": [
-                {
-                  "@type": "Country",
-                  "name": "United States"
-                },
-                {
-                  "@type": "Country",
-                  "name": "Canada"
-                },
-                {
-                  "@type": "Country",
-                  "name": "United Kingdom"
-                },
-                {
-                  "@type": "Country",
-                  "name": "United Arab Emirates"
-                },
-                {
-                  "@type": "Country",
-                  "name": "Australia"
-                },
-                {
-                  "@type": "Country",
-                  "name": "New Zealand"
-                }
-              ],
-              "serviceArea": {
-                "@type": "GeoCircle",
-                "geoMidpoint": {
-                  "@type": "GeoCoordinates",
-                  "latitude": "40.7128",
-                  "longitude": "-74.0060"
-                },
-                "geoRadius": "10000000"
-              },
-              "sameAs": [
-                "https://www.linkedin.com/company/exilencegroups/",
-                "https://www.instagram.com/exilencegroups/"
-              ]
-            })
-          }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "LocalBusiness",
-              "name": "Exilence - USA",
-              "description": "AI automation company building AI agents, workflow automation, and intelligent business systems.",
-              "url": "https://exilence.tech",
-              "telephone": "+91-9313020476",
-              "email": "exilencegroup@gmail.com",
-              "address": {
-                "@type": "PostalAddress",
-                "addressCountry": "US"
-              },
-              "areaServed": {
-                "@type": "Country",
-                "name": "United States"
-              }
-            })
-          }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "LocalBusiness",
-              "name": "Exilence - UK",
-              "description": "AI automation company building AI agents, workflow automation, and intelligent business systems.",
-              "url": "https://exilence.tech",
-              "telephone": "+91-9313020476",
-              "email": "exilencegroup@gmail.com",
-              "address": {
-                "@type": "PostalAddress",
-                "addressCountry": "GB"
-              },
-              "areaServed": {
-                "@type": "Country",
-                "name": "United Kingdom"
-              }
-            })
-          }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "LocalBusiness",
-              "name": "Exilence - UAE",
-              "description": "AI automation company building AI agents, workflow automation, and intelligent business systems.",
-              "url": "https://exilence.tech",
-              "telephone": "+91-9313020476",
-              "email": "exilencegroup@gmail.com",
-              "address": {
-                "@type": "PostalAddress",
-                "addressCountry": "AE"
-              },
-              "areaServed": {
-                "@type": "Country",
-                "name": "United Arab Emirates"
-              }
-            })
-          }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "LocalBusiness",
-              "name": "Exilence - India",
-              "description": "AI automation company building AI agents, workflow automation, and intelligent business systems.",
-              "url": "https://exilence.tech",
-              "telephone": "+91-9313020476",
-              "email": "exilencegroup@gmail.com",
-              "address": {
-                "@type": "PostalAddress",
-                "addressCountry": "IN"
-              },
-              "areaServed": {
-                "@type": "Country",
-                "name": "India"
-              }
             })
           }}
         />

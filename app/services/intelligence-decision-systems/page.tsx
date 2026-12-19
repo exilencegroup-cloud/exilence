@@ -1,7 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
-import Lenis from "@studio-freight/lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import IntelligenceServiceHero from "../../sections/intelligence-service/IntelligenceServiceHero";
@@ -17,28 +15,7 @@ import IntelligenceFinalCTA from "../../sections/intelligence-service/Intelligen
 gsap.registerPlugin(ScrollTrigger);
 
 export default function IntelligenceServicePage() {
-  useEffect(() => {
-    // Initialize Lenis for smooth scrolling
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      touchMultiplier: 2,
-    });
-
-    // Connect Lenis to GSAP ScrollTrigger
-    lenis.on("scroll", ScrollTrigger.update);
-
-    gsap.ticker.add((time) => {
-      lenis.raf(time * 1000);
-    });
-
-    gsap.ticker.lagSmoothing(0);
-
-    return () => {
-      lenis.destroy();
-      gsap.ticker.remove(lenis.raf);
-    };
-  }, []);
+  // Smooth scrolling is provided globally by app/providers/LenisProvider.tsx.
 
   return (
     <main className="bg-[#0B0B0C]">

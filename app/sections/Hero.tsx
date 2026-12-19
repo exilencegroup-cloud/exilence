@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Link from "next/link";
 import { ArrowRight, Server, Users, Zap, Building2, Rocket } from "lucide-react";
 import { useIsDesktop } from "../hooks/useMediaQuery";
 import { useAIConsultant } from "../context/AIConsultantContext";
@@ -10,11 +11,11 @@ import { useAIConsultant } from "../context/AIConsultantContext";
 gsap.registerPlugin(ScrollTrigger);
 
 const cards = [
-  { icon: Server, title: "AI Infrastructure & Systems", gradient: "from-violet-500/20 to-purple-600/20" },
-  { icon: Users, title: "Customer Intelligence Systems", gradient: "from-blue-500/20 to-cyan-600/20" },
-  { icon: Zap, title: "Autonomous Marketing Systems", gradient: "from-emerald-500/20 to-teal-600/20" },
-  { icon: Building2, title: "Enterprise AI Transformation", gradient: "from-amber-500/20 to-orange-600/20" },
-  { icon: Rocket, title: "AI Growth Systems", gradient: "from-rose-500/20 to-red-600/20" },
+  { icon: Server, title: "AI Infrastructure & Systems", gradient: "from-violet-500/20 to-purple-600/20", href: "/services/ai-product-architecture" },
+  { icon: Users, title: "Customer Intelligence Systems", gradient: "from-blue-500/20 to-cyan-600/20", href: "/services/intelligence-decision-systems" },
+  { icon: Zap, title: "Autonomous Marketing Systems", gradient: "from-emerald-500/20 to-teal-600/20", href: "/services/autonomous-growth-systems" },
+  { icon: Building2, title: "Enterprise AI Transformation", gradient: "from-amber-500/20 to-orange-600/20", href: "/services/ai-consulting" },
+  { icon: Rocket, title: "AI Growth Systems", gradient: "from-rose-500/20 to-red-600/20", href: "/services/ai-sales-automation" },
 ];
 
 function getOrbitRadius() {
@@ -73,8 +74,10 @@ export default function Hero() {
       });
       return;
     }
-    // Only run orbit animation on desktop
-    if (!isDesktop) {
+    // Only run orbit animation on desktop, and never for visitors who ask for reduced motion
+    // (the cards keep the static positions set above).
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!isDesktop || prefersReducedMotion) {
       tlRef.current?.kill();
       return;
     }
@@ -166,7 +169,17 @@ export default function Hero() {
       });
     }, sectionRef);
 
-    return () => { tlRef.current?.kill(); ctx.revert(); };
+    // Pause the orbit while the hero is off screen: it redraws 5 blurred cards every frame.
+    const section = sectionRef.current;
+    const observer = section
+      ? new IntersectionObserver(([entry]) => {
+          if (entry.isIntersecting) tlRef.current?.play();
+          else tlRef.current?.pause();
+        })
+      : null;
+    if (section && observer) observer.observe(section);
+
+    return () => { observer?.disconnect(); tlRef.current?.kill(); ctx.revert(); };
   }, [isDesktop]);
 
   // Magnetic button effect for CTA
@@ -276,6 +289,8 @@ export default function Hero() {
                       <IconComponent className="h-7 w-7 text-[#D4D4D8] xl:h-8 xl:w-8 2xl:h-10 2xl:w-10" />
                     </div>
                     <span className="text-center text-[13px] font-semibold leading-tight text-[#D4D4D8] xl:text-base 2xl:text-lg">{card.title}</span>
+                    {/* Invisible full-card link: cards look clickable, so make them go to the matching service */}
+                    <Link href={card.href} aria-label={card.title} className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/60" />
                   </div>
                 );
               })}
@@ -296,6 +311,7 @@ export default function Hero() {
                       <IconComponent className="w-6 h-6 text-[#D4D4D8]" />
                     </div>
                     <span className="text-[#D4D4D8] font-semibold text-sm text-left leading-tight">{card.title}</span>
+                    <Link href={card.href} aria-label={card.title} className="absolute inset-0 z-10 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/60" />
                   </div>
                 );
               })}

@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 
+// API routes are included because several of them read the Supabase session cookie.
+const AUTH_PATH_PREFIXES = ['/admin', '/login', '/api', '/quote', '/meet'];
+
 export async function middleware(request: NextRequest) {
   // Create a response object to attach cookies to
   let response = NextResponse.next({
@@ -10,6 +13,12 @@ export async function middleware(request: NextRequest) {
     },
   });
 
+  // Only refresh the Supabase session on routes that use auth. Public marketing
+  // pages skip this network round trip, which keeps TTFB low.
+  const { pathname } = request.nextUrl;
+  const needsAuthSession = AUTH_PATH_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+
+  if (needsAuthSession) {
   // Create Supabase server client with cookie handling
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -40,7 +49,8 @@ export async function middleware(request: NextRequest) {
   );
 
   // Refresh session if it exists (this validates and refreshes the session)
-  const { data: { session } } = await supabase.auth.getSession();
+  await supabase.auth.getSession();
+  }
 
   // Add security headers
   response.headers.set('X-Content-Type-Options', 'nosniff');

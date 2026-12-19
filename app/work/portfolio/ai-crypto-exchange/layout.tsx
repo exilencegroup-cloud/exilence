@@ -4,6 +4,9 @@ export const metadata: Metadata = {
   title: "AI Crypto Exchange - AI-Powered Financial Intelligence Platform | Exilence",
   description: "Case study: AI-powered financial intelligence platform that provides real-time analytics, predictive insights, and automated financial decision-making for businesses.",
   keywords: ["financial intelligence", "AI analytics", "predictive insights", "financial automation", "business intelligence", "crypto exchange"],
+  alternates: {
+    canonical: "https://exilence.tech/work/portfolio/ai-crypto-exchange",
+  },
   openGraph: {
     title: "AI Crypto Exchange - AI-Powered Financial Intelligence Platform | Exilence",
     description: "Case study: AI-powered financial intelligence platform that provides real-time analytics, predictive insights, and automated financial decision-making for businesses.",

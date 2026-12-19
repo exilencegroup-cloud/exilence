@@ -68,7 +68,7 @@ export default function InteractivePrototype() {
 
       {/* Desktop: Side-by-side layout */}
       <div className="hidden lg:block">
-        <div className="max-w-7xl mx-auto flex flex-col-reverse lg:flex-row items-center justify-between gap-8 lg:gap-12">
+        <div className="max-w-7xl mx-auto px-6 lg:px-20 flex flex-col-reverse lg:flex-row items-center justify-between gap-8 lg:gap-12">
           {/* Left: Content */}
           <div className="w-full lg:w-1/2">
             <div className="space-y-8">

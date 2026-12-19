@@ -4,6 +4,9 @@ export const metadata: Metadata = {
   title: "Brandentify - AI Personal Branding Platform | Exilence",
   description: "Case study: AI-powered personal branding platform that helps professionals build their digital presence with intelligent content creation and brand management.",
   keywords: ["personal branding", "AI content creation", "brand management", "professional visibility", "digital presence"],
+  alternates: {
+    canonical: "https://exilence.tech/work/portfolio/brandentify",
+  },
   openGraph: {
     title: "Brandentify - AI Personal Branding Platform | Exilence",
     description: "Case study: AI-powered personal branding platform that helps professionals build their digital presence with intelligent content creation and brand management.",

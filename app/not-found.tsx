@@ -1,7 +1,14 @@
-"use client";
-
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Home, ArrowRight } from "lucide-react";
+
+// Own title and no canonical, so 404s are not mistaken for the homepage.
+export const metadata: Metadata = {
+  title: "Page Not Found | Exilence",
+  description: "The page you are looking for does not exist or has been moved.",
+  alternates: { canonical: null },
+  robots: { index: false, follow: true },
+};
 
 export default function NotFound() {
   return (

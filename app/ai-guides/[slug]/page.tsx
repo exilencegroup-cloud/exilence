@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Footer from "../../sections/Footer";
-import { aiGuidePages, getAiGuidePage } from "../../data/seoLandingPages";
+import { aiGuidePages, aiGuideRelatedResources, getAiGuidePage } from "../../data/seoLandingPages";
+import { AI_GUIDES_PUBLISHED_AT, AI_GUIDES_UPDATED_AT } from "../../data/aiGuideEnhancements";
 
 const baseUrl = "https://exilence.tech";
 
@@ -82,6 +83,7 @@ export default async function AiGuidePage({ params }: AiGuidePageProps) {
   }
 
   const url = `${baseUrl}/ai-guides/${page.slug}`;
+  const relatedResources = aiGuideRelatedResources[page.slug] ?? [];
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -111,6 +113,14 @@ export default async function AiGuidePage({ params }: AiGuidePageProps) {
     "@type": "Article",
     headline: page.question,
     description: page.description,
+    datePublished: AI_GUIDES_PUBLISHED_AT,
+    dateModified: AI_GUIDES_UPDATED_AT,
+    inLanguage: "en",
+    // Marks the question and short answer for voice assistants and answer engines.
+    speakable: {
+      "@type": "SpeakableSpecification",
+      cssSelector: ["[data-speakable='question']", "[data-speakable='answer']"],
+    },
     author: {
       "@type": "Organization",
       name: "Exilence",
@@ -167,7 +177,7 @@ export default async function AiGuidePage({ params }: AiGuidePageProps) {
               <p className="mb-4 text-sm font-medium uppercase tracking-[0.22em] text-white/50">
                 AI automation guide
               </p>
-              <h1 className="text-4xl font-semibold leading-tight sm:text-5xl lg:text-7xl">
+              <h1 data-speakable="question" className="text-4xl font-semibold leading-tight sm:text-5xl lg:text-7xl">
                 {page.question}
               </h1>
               <p className="mt-6 max-w-3xl text-lg leading-8 text-[#D4D4D8]">
@@ -184,7 +194,7 @@ export default async function AiGuidePage({ params }: AiGuidePageProps) {
                 </p>
                 <h2 className="mt-4 text-3xl font-semibold">{page.title}</h2>
               </div>
-              <p className="text-lg leading-8 text-[#D4D4D8]">{page.summary}</p>
+              <p data-speakable="answer" className="text-lg leading-8 text-[#D4D4D8]">{page.summary}</p>
             </div>
           </section>
 
@@ -246,6 +256,28 @@ export default async function AiGuidePage({ params }: AiGuidePageProps) {
               </div>
             </div>
           </section>
+
+          {relatedResources.length > 0 && (
+            <section className="px-6 pt-14 sm:px-10 lg:px-20">
+              <div className="mx-auto max-w-[1020px]">
+                <p className="text-sm font-medium uppercase tracking-[0.18em] text-white/45">
+                  Related
+                </p>
+                <h2 className="mt-4 text-3xl font-semibold">Keep exploring</h2>
+                <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {relatedResources.map((resource) => (
+                    <Link
+                      key={resource.href}
+                      href={resource.href}
+                      className="rounded-lg border border-white/10 bg-white/[0.04] p-5 font-medium leading-7 text-[#D4D4D8] transition-colors hover:border-white/25 hover:text-white"
+                    >
+                      {resource.label} →
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
 
           <section className="px-6 py-16 sm:px-10 lg:px-20">
             <div className="mx-auto flex max-w-[1020px] flex-col gap-5 border-t border-white/10 pt-10 sm:flex-row sm:items-center sm:justify-between">

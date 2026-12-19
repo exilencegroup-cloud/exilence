@@ -1,27 +1,25 @@
-"use client";
-
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
+// Server component: each animated section below is its own client component
+// and registers the GSAP plugins it needs, so this page ships no extra JS.
 import NoiseOverlay from "./components/NoiseOverlay";
 import Hero from "./sections/Hero";
 import InteractivePrototype from "./sections/InteractivePrototype";
 import FinalCTA from "./sections/FinalCTA";
 import Footer from "./sections/Footer";
+import HomeResults from "./sections/HomeResults";
+import HomeSeoContent from "./sections/HomeSeoContent";
 import { LazyProjects, LazyHorizontalScroll, LazyStickyStory } from "./components/LazySection";
 
-gsap.registerPlugin(ScrollTrigger);
-
 export default function Home() {
-
   return (
     <main className="relative">
       <NoiseOverlay />
       <Hero />
+      <HomeResults />
       <InteractivePrototype />
       <LazyProjects />
       <LazyStickyStory />
       <LazyHorizontalScroll />
+      <HomeSeoContent />
       <FinalCTA />
       <Footer />
     </main>

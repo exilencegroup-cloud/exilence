@@ -5,7 +5,16 @@ import { aiGuidePages, allIndustrySolutionPages } from './data/seoLandingPages'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://exilence.tech'
-  const lastModified = new Date()
+  // Fixed date so Google trusts lastmod. Bump it when page content actually changes.
+  // (new Date() made every URL look updated on every crawl, so Google ignored it.)
+  const lastModified = new Date('2026-12-19')
+
+  const portfolioPages = [
+    'ai-quick-commerce',
+    'brandentify',
+    'ai-crypto-exchange',
+    'skillshot',
+  ]
 
   const servicePages = [
     'dedicated-ai-software-development-team',
@@ -83,12 +92,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'weekly',
       priority: 0.8,
     },
-    {
-      url: `${baseUrl}/profile`,
+    ...portfolioPages.map((slug) => ({
+      url: `${baseUrl}/work/portfolio/${slug}`,
       lastModified,
-      changeFrequency: 'monthly',
-      priority: 0.66,
-    },
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
+    })),
     {
       url: `${baseUrl}/ai-automation-opportunity-finder`,
       lastModified,
@@ -121,7 +130,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     ...blogPosts.map((post) => ({
       url: `${baseUrl}/blog/${post.slug}`,
-      lastModified,
+      lastModified: new Date(post.updatedAt || post.publishedAt),
       changeFrequency: 'monthly' as const,
       priority: 0.76,
     })),

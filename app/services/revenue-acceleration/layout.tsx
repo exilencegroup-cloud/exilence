@@ -1,11 +1,14 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Revenue Acceleration Systems | Exilence",
+  title: "AI Revenue Optimization & Pricing Systems | Exilence",
   description: "Automated revenue optimization systems. AI-powered pricing, conversion optimization, and revenue intelligence that increases business revenue by 35-50%.",
   keywords: ["revenue acceleration", "AI revenue optimization", "conversion optimization", "pricing automation", "revenue intelligence"],
+  alternates: {
+    canonical: "https://exilence.tech/services/revenue-acceleration",
+  },
   openGraph: {
-    title: "Revenue Acceleration Systems | Exilence",
+    title: "AI Revenue Optimization & Pricing Systems | Exilence",
     description: "Automated revenue optimization systems. AI-powered pricing, conversion optimization, and revenue intelligence that increases business revenue by 35-50%.",
     url: "https://exilence.tech/services/revenue-acceleration",
     type: "website",

@@ -65,6 +65,70 @@ function CtaLink({
   );
 }
 
+// Topic-specific guides and case studies for each service page (internal links).
+const relatedBySlug: Record<string, Array<{ title: string; href: string; description: string }>> = {
+  "ai-automation": [
+      { title: "What business processes should be automated?", href: "/ai-guides/what-business-processes-should-be-automated", description: "How to pick and score your first automation." },
+      { title: "How much does AI automation cost?", href: "/ai-guides/how-much-does-ai-automation-cost", description: "Typical price ranges, running costs, and how to estimate ROI." },
+      { title: "Case study: AI operations automation", href: "/case-study/ai-operational-automation", description: "How AI cut manual ecommerce operations work by 70%." },
+  ],
+  "ai-sales-automation": [
+      { title: "How can AI increase sales?", href: "/ai-guides/how-can-ai-increase-sales", description: "Speed to lead, follow-up, and pipeline visibility." },
+      { title: "Case study: AI lead generation", href: "/case-study/ai-lead-generation", description: "How AI increased qualified SaaS leads by 2–3x." },
+      { title: "How long does it take to build an AI agent?", href: "/ai-guides/how-long-does-it-take-to-build-an-ai-agent", description: "Typical timelines by project type." },
+  ],
+  "business-process-automation": [
+      { title: "What business processes should be automated?", href: "/ai-guides/what-business-processes-should-be-automated", description: "How to pick and score your first automation." },
+      { title: "n8n vs Zapier vs Make", href: "/ai-guides/n8n-vs-zapier-vs-make", description: "Which automation platform fits which workflow." },
+      { title: "Case study: AI operations automation", href: "/case-study/ai-operational-automation", description: "How AI cut manual ecommerce operations work by 70%." },
+  ],
+  "n8n-automation": [
+      { title: "n8n vs Zapier vs Make", href: "/ai-guides/n8n-vs-zapier-vs-make", description: "Which automation platform fits which workflow." },
+      { title: "How much does AI automation cost?", href: "/ai-guides/how-much-does-ai-automation-cost", description: "Typical price ranges, running costs, and how to estimate ROI." },
+      { title: "Case study: AI operations automation", href: "/case-study/ai-operational-automation", description: "How AI cut manual ecommerce operations work by 70%." },
+  ],
+  "ai-consulting": [
+      { title: "How to choose an AI automation agency", href: "/ai-guides/how-to-choose-an-ai-automation-agency", description: "Proof, process, pricing, and red flags to check." },
+      { title: "How much does AI automation cost?", href: "/ai-guides/how-much-does-ai-automation-cost", description: "Typical price ranges, running costs, and how to estimate ROI." },
+      { title: "What business processes should be automated?", href: "/ai-guides/what-business-processes-should-be-automated", description: "How to pick and score your first automation." },
+  ],
+  "ai-integration": [
+      { title: "Is AI automation secure and GDPR compliant?", href: "/ai-guides/is-ai-automation-secure", description: "Data handling, access control, and GDPR essentials." },
+      { title: "How do AI agents work?", href: "/ai-guides/how-do-ai-agents-work", description: "The agent loop, tools, memory, and guardrails in plain English." },
+      { title: "Case study: AI support agent", href: "/case-study/ai-customer-support-agent-reduced-support-work-70-percent", description: "How an AI support agent reduced support work by 70%." },
+  ],
+  "ai-development-company": [
+      { title: "How to choose an AI automation agency", href: "/ai-guides/how-to-choose-an-ai-automation-agency", description: "Proof, process, pricing, and red flags to check." },
+      { title: "How long does it take to build an AI agent?", href: "/ai-guides/how-long-does-it-take-to-build-an-ai-agent", description: "Typical timelines by project type." },
+      { title: "Case study: AI support agent", href: "/case-study/ai-customer-support-agent-reduced-support-work-70-percent", description: "How an AI support agent reduced support work by 70%." },
+  ],
+  "custom-software-development": [
+      { title: "How to choose an AI automation agency", href: "/ai-guides/how-to-choose-an-ai-automation-agency", description: "Proof, process, pricing, and red flags to check." },
+      { title: "How long does it take to build an AI agent?", href: "/ai-guides/how-long-does-it-take-to-build-an-ai-agent", description: "Typical timelines by project type." },
+      { title: "How much does AI automation cost?", href: "/ai-guides/how-much-does-ai-automation-cost", description: "Typical price ranges, running costs, and how to estimate ROI." },
+  ],
+  "dedicated-ai-software-development-team": [
+      { title: "How to choose an AI automation agency", href: "/ai-guides/how-to-choose-an-ai-automation-agency", description: "Proof, process, pricing, and red flags to check." },
+      { title: "How long does it take to build an AI agent?", href: "/ai-guides/how-long-does-it-take-to-build-an-ai-agent", description: "Typical timelines by project type." },
+      { title: "How much does AI automation cost?", href: "/ai-guides/how-much-does-ai-automation-cost", description: "Typical price ranges, running costs, and how to estimate ROI." },
+  ],
+  "web-development-company": [
+      { title: "How to choose an AI automation agency", href: "/ai-guides/how-to-choose-an-ai-automation-agency", description: "Proof, process, pricing, and red flags to check." },
+      { title: "How much does AI automation cost?", href: "/ai-guides/how-much-does-ai-automation-cost", description: "Typical price ranges, running costs, and how to estimate ROI." },
+      { title: "Case study: AI lead generation", href: "/case-study/ai-lead-generation", description: "How AI increased qualified SaaS leads by 2–3x." },
+  ],
+  "mobile-app-development-company": [
+      { title: "How to choose an AI automation agency", href: "/ai-guides/how-to-choose-an-ai-automation-agency", description: "Proof, process, pricing, and red flags to check." },
+      { title: "How long does it take to build an AI agent?", href: "/ai-guides/how-long-does-it-take-to-build-an-ai-agent", description: "Typical timelines by project type." },
+      { title: "How much does AI automation cost?", href: "/ai-guides/how-much-does-ai-automation-cost", description: "Typical price ranges, running costs, and how to estimate ROI." },
+  ],
+  "ai-mobile-app-development": [
+      { title: "How do AI agents work?", href: "/ai-guides/how-do-ai-agents-work", description: "The agent loop, tools, memory, and guardrails in plain English." },
+      { title: "How long does it take to build an AI agent?", href: "/ai-guides/how-long-does-it-take-to-build-an-ai-agent", description: "Typical timelines by project type." },
+      { title: "How much does AI automation cost?", href: "/ai-guides/how-much-does-ai-automation-cost", description: "Typical price ranges, running costs, and how to estimate ROI." },
+  ],
+};
+
 export default function ServiceSeoPage({ config }: ServiceSeoPageProps) {
   const canonicalUrl = `https://exilence.tech/services/${config.slug}`;
   const serviceSchema = {
@@ -122,7 +186,7 @@ export default function ServiceSeoPage({ config }: ServiceSeoPageProps) {
     },
     primaryImageOfPage: "https://exilence.tech/og-image.svg",
   };
-  const relatedPages = [
+  const defaultRelatedPages = [
     {
       title: "AI Automation Opportunity Finder",
       href: "/ai-automation-opportunity-finder",
@@ -142,6 +206,8 @@ export default function ServiceSeoPage({ config }: ServiceSeoPageProps) {
         "See how Exilence designs and ships full AI products, internal tools, and custom systems.",
     },
   ].filter((page) => page.href !== `/services/${config.slug}`);
+  const topicLinks = relatedBySlug[config.slug];
+  const relatedPages = topicLinks ?? defaultRelatedPages;
 
   return (
     <>

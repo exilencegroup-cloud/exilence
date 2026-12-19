@@ -1,16 +1,13 @@
-const CACHE_NAME = 'exilence-v1';
-const STATIC_CACHE = 'exilence-static-v1';
-const DYNAMIC_CACHE = 'exilence-dynamic-v1';
+const CACHE_NAME = 'exilence-v2';
+const STATIC_CACHE = 'exilence-static-v2';
+const DYNAMIC_CACHE = 'exilence-dynamic-v2';
 
 // Assets to cache immediately
 const STATIC_ASSETS = [
-  '/',
   '/manifest.json',
-  '/_next/static/css/app/layout.css',
-  '/_next/static/chunks/webpack.js',
-  '/_next/static/chunks/framework.js',
   '/logo.png',
-  '/Exilence Mobile.png'
+  '/brand/exilence-mark.webp',
+  '/brand/favicon-32.png'
 ];
 
 // Install event - cache static assets
@@ -42,8 +39,8 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // Skip non-HTTP requests
-  if (!url.protocol.startsWith('http')) {
+  // Skip non-HTTP, non-GET, cross-origin and API requests (let the network handle them)
+  if (!url.protocol.startsWith('http') || request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) {
     return;
   }
 
@@ -67,10 +64,9 @@ self.addEventListener('fetch', (event) => {
           return caches.match(request);
         })
     );
-  } else if (url.pathname.startsWith('/_next/static/') || 
-             url.pathname.startsWith('/api/') ||
+  } else if (url.pathname.startsWith('/_next/static/') ||
              STATIC_ASSETS.some(asset => url.pathname === asset)) {
-    // Cache-first for static assets and API calls
+    // Cache-first for hashed static assets
     event.respondWith(
       caches.match(request)
         .then((response) => {

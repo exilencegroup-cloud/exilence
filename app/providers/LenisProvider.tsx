@@ -15,7 +15,18 @@ export default function LenisProvider({ children }: LenisProviderProps) {
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
-    // Initialize Lenis only once globally
+    const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    // Visitors who ask their OS for less motion get native scrolling, and GSAP
+    // tweens finish almost instantly instead of sliding/fading in.
+    if (reducedMotionQuery.matches) {
+      gsap.globalTimeline.timeScale(20);
+      return () => {
+        gsap.globalTimeline.timeScale(1);
+      };
+    }
+
+    // Initialize Lenis only once globally (touch devices keep native scrolling)
     lenisRef.current = new Lenis({
       duration: 1.2,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -23,7 +34,6 @@ export default function LenisProvider({ children }: LenisProviderProps) {
       gestureOrientation: "vertical",
       smoothWheel: true,
       wheelMultiplier: 1,
-      touchMultiplier: 0.5, // Optimized for mobile
     });
 
     const lenis = lenisRef.current;
@@ -31,20 +41,16 @@ export default function LenisProvider({ children }: LenisProviderProps) {
     // Connect Lenis to GSAP ScrollTrigger
     lenis.on("scroll", ScrollTrigger.update);
 
-    gsap.ticker.add((time) => {
+    // Keep one reference so cleanup removes the exact same ticker callback.
+    const onTick = (time: number) => {
       lenis.raf(time * 1000);
-    });
+    };
+    gsap.ticker.add(onTick);
 
-    gsap.ticker.lagSmoothing(0);
-
-    // Cleanup
     return () => {
-      if (lenis) {
-        lenis.destroy();
-        gsap.ticker.remove((time) => {
-          lenis.raf(time * 1000);
-        });
-      }
+      gsap.ticker.remove(onTick);
+      lenis.destroy();
+      lenisRef.current = null;
     };
   }, []);
 

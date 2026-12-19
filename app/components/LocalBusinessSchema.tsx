@@ -3,14 +3,10 @@ export default function LocalBusinessSchema() {
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
     "name": "Exilence",
-    "description": "AI-first development company specializing in AI products, automation systems, and intelligent digital experiences.",
+    "description": "Exilence designs and deploys custom AI agents, workflow automation, and intelligent business systems that help companies reduce manual work, improve decisions, and accelerate growth.",
     "url": "https://exilence.tech",
     "telephone": "+91-9313020476",
     "email": "exilencegroup@gmail.com",
-    "address": {
-      "@type": "PostalAddress",
-      "addressCountry": "Global"
-    },
     "areaServed": ["USA", "UK", "Canada", "UAE", "India"],
     "priceRange": "$$$",
     "openingHoursSpecification": {

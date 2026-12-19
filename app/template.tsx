@@ -27,7 +27,7 @@ export default function Template({ children }: { children: React.ReactNode }) {
       <WebsiteLoader
         key={isHomePage ? 'home-loader' : 'site-loader'}
         enabled={showGlobalChrome}
-        oncePerSession={!isHomePage}
+        oncePerSession
       />
       {showGlobalChrome && <AITeamIntro />}
       {showGlobalChrome && <PageDurationTracker />}

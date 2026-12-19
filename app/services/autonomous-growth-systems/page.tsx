@@ -1,7 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
-import Lenis from "@studio-freight/lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import GrowthServiceHero from "../../sections/growth-service/GrowthServiceHero";
@@ -17,26 +15,7 @@ import GrowthFinalCTA from "../../sections/growth-service/GrowthFinalCTA";
 gsap.registerPlugin(ScrollTrigger);
 
 export default function GrowthServicePage() {
-  useEffect(() => {
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      touchMultiplier: 2,
-    });
-
-    lenis.on("scroll", ScrollTrigger.update);
-
-    gsap.ticker.add((time) => {
-      lenis.raf(time * 1000);
-    });
-
-    gsap.ticker.lagSmoothing(0);
-
-    return () => {
-      lenis.destroy();
-      gsap.ticker.remove(lenis.raf);
-    };
-  }, []);
+  // Smooth scrolling is provided globally by app/providers/LenisProvider.tsx.
 
   return (
     <main className="bg-[#0B0B0C]">

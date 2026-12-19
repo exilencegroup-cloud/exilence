@@ -14,6 +14,8 @@ export async function GET() {
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'public, max-age=0, s-maxage=3600',
+      // Standalone profile duplicates the portfolio pages; keep it out of search results.
+      'X-Robots-Tag': 'noindex, follow',
     },
   });
 }

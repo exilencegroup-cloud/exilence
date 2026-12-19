@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState, Suspense } from "react";
-import Lenis from "@studio-freight/lenis";
+import { useState, Suspense } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import dynamic from "next/dynamic";
@@ -13,9 +12,7 @@ import Footer from "../sections/Footer";
 import FAQSchema from "../components/FAQSchema";
 import BreadcrumbSchema from "../components/BreadcrumbSchema";
 import CaseStudySchema from "../components/CaseStudySchema";
-import HowToSchema from "../components/HowToSchema";
 import GlossarySchema from "../components/GlossarySchema";
-import AggregateResultsSchema from "../components/AggregateResultsSchema";
 import { workFaqData, workFeaturedData, workAllCasesData } from "../data/workData";
 
 // Dynamic imports for below-the-fold sections with code splitting
@@ -59,32 +56,7 @@ gsap.registerPlugin(ScrollTrigger);
 export default function WorkPage() {
   const [activeFilter, setActiveFilter] = useState("all");
 
-  useEffect(() => {
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: "vertical",
-      gestureOrientation: "vertical",
-      smoothWheel: true,
-      wheelMultiplier: 1,
-      touchMultiplier: 2,
-    });
-
-    lenis.on("scroll", ScrollTrigger.update);
-
-    gsap.ticker.add((time) => {
-      lenis.raf(time * 1000);
-    });
-
-    gsap.ticker.lagSmoothing(0);
-
-    return () => {
-      lenis.destroy();
-      gsap.ticker.remove((time) => {
-        lenis.raf(time * 1000);
-      });
-    };
-  }, []);
+  // Smooth scrolling is provided globally by app/providers/LenisProvider.tsx.
 
   return (
     <>
@@ -96,9 +68,7 @@ export default function WorkPage() {
         ]}
       />
       <CaseStudySchema caseStudies={[...workFeaturedData.caseStudies, ...workAllCasesData.caseStudies]} />
-      <HowToSchema />
       <GlossarySchema />
-      <AggregateResultsSchema />
       <main className="bg-[#0B0B0C]">
         <WorkHero />
         <WorkStatsSummary />

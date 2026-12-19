@@ -120,11 +120,14 @@ export default function FloatingNav() {
       <a
         href="/"
         onClick={(e) => handleNavClick(e, "/")}
-        className="lg:hidden fixed top-5 right-4 sm:right-6 z-[50] cursor-pointer h-[52px] flex items-center justify-center"
+        className="xl:hidden fixed top-5 lg:top-6 right-4 sm:right-6 z-[50] cursor-pointer h-[52px] flex items-center justify-center"
       >
         <img
-          src="/Exilence Mobile.png"
+          src="/brand/exilence-mark.webp"
           alt="EXILENCE"
+          width={53}
+          height={44}
+          decoding="async"
           className="h-11 w-auto max-w-[200px] opacity-90 hover:opacity-100 transition-all duration-300"
         />
       </a>
@@ -133,7 +136,7 @@ export default function FloatingNav() {
       <a
         href="/"
         onClick={(e) => handleNavClick(e, "/")}
-        className="hidden lg:flex fixed top-6 right-6 xl:right-[100px] z-[50] cursor-pointer h-[52px] items-center"
+        className="hidden xl:flex fixed top-6 right-6 xl:right-[100px] z-[50] cursor-pointer h-[52px] items-center"
       >
         <img
           src="/logo.png"
@@ -148,9 +151,9 @@ export default function FloatingNav() {
         className="hidden lg:flex fixed top-6 left-6 xl:left-[60px] z-[999] items-center"
       >
         {/* Menu Capsule */}
-        <div className="flex items-center gap-7 px-[22px] pl-[22px] pr-[14px] py-[10px] rounded-lg bg-[#1A1A1A]/60 border border-white/[0.12]">
+        <div className="flex items-center gap-5 xl:gap-7 px-[22px] pl-[22px] pr-[14px] py-[10px] rounded-lg bg-[#1A1A1A]/85 backdrop-blur-md border border-white/[0.12]">
           {/* Nav Links */}
-          <nav className="flex items-center gap-7">
+          <nav className="flex items-center gap-5 xl:gap-7">
             {navLinks.map((link) => (
               <a
                 key={link.label}
@@ -193,7 +196,7 @@ export default function FloatingNav() {
       {/* Mobile Navigation - Same top position and height as logo */}
       <div className="lg:hidden fixed top-5 left-4 sm:left-6 z-[9998] h-[52px]">
         <div
-          className={`flex items-center gap-3 px-4 h-full border border-white/[0.12] rounded-full bg-[#1A1A1A]/60 transition-all duration-300 ${mobileOpen ? "opacity-0 pointer-events-none" : "opacity-100"}`}
+          className={`flex items-center gap-3 px-4 h-full border border-white/[0.12] rounded-full bg-[#1A1A1A]/85 backdrop-blur-md transition-all duration-300 ${mobileOpen ? "opacity-0 pointer-events-none" : "opacity-100"}`}
         >
           <button
             onClick={() => setMobileOpen(true)}
@@ -208,7 +211,7 @@ export default function FloatingNav() {
               trackButtonClick('Get in Touch (Mobile)', 'navigation').catch(() => {});
               handleNavClick(e, "/contact");
             }}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-medium text-[#D4D4D8] border border-white/[0.2] bg-transparent"
+            className="flex items-center gap-1 px-3 py-2 min-h-[36px] rounded-full text-xs font-medium text-[#D4D4D8] border border-white/[0.2] bg-transparent"
           >
             Get in Touch
           </a>

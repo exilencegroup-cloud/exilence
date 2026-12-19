@@ -1,11 +1,11 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "AI Sales Automation & AI Marketing Automation Services | Exilence",
-  description: "AI sales automation, AI marketing automation, CRM follow-up systems, campaign orchestration, and growth workflows built to improve pipeline and revenue.",
+  title: "AI Marketing Automation Services & Growth Systems | Exilence",
+  description: "AI marketing automation services: campaign orchestration, content and email workflows, audience segmentation, and growth systems that turn traffic into pipeline.",
   keywords: ["AI Sales Automation", "AI Marketing Automation", "AI CRM Automation", "AI Revenue Growth System", "Automated Lead Generation", "Scalable Marketing"],
   openGraph: {
-    title: "AI Sales Automation & AI Marketing Automation | Exilence",
+    title: "AI Marketing Automation Services & Growth Systems | Exilence",
     description: "AI-powered sales, CRM, marketing automation, lead generation, and revenue growth systems that scale your business.",
     url: "https://exilence.tech/services/autonomous-growth-systems",
     type: "website",

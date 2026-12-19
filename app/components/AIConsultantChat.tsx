@@ -206,16 +206,8 @@ export default function AIConsultantChat() {
     "ai-brand-digital-experience": { service: "Brand Systems", focus: ["Identity", "Experience", "Presence"] },
   };
 
-  const badgeMessages = [
-    "AI Expert Ready",
-    "Ask Me Anything",
-    "Your AI Assistant",
-    "Let's Chat",
-    "AI Solutions",
-    "Grow Your Business"
-  ];
-
-  const [currentBadgeMessage, setCurrentBadgeMessage] = useState(badgeMessages[0]);
+  // One steady label: a label that changes every few seconds competes with page content for attention.
+  const [currentBadgeMessage] = useState("Ask Me Anything");
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -238,14 +230,7 @@ export default function AIConsultantChat() {
     }
   }, [messages]);
 
-  // Cycle through badge messages randomly
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentBadgeMessage(badgeMessages[Math.floor(Math.random() * badgeMessages.length)]);
-    }, 4000); // Change every 4 seconds
-
-    return () => clearInterval(interval);
-  }, []);
+  // (Badge message cycling removed; see currentBadgeMessage above.)
 
   // Listen for custom event to open chat
   useEffect(() => {
@@ -867,7 +852,7 @@ export default function AIConsultantChat() {
   if (!isOpen) {
     return (
       <div className="fixed bottom-6 right-6 z-[1000] flex flex-col items-end gap-2">
-        <div className="bg-[#1A1A1A] border border-purple-500/30 text-white px-4 py-2 rounded-lg text-xs font-semibold shadow-lg">
+        <div className="hidden sm:block bg-[#1A1A1A] border border-purple-500/30 text-white px-4 py-2 rounded-lg text-xs font-semibold shadow-lg">
           {currentBadgeMessage}
         </div>
         <button
