@@ -102,15 +102,20 @@ export default function PortfolioPoster() {
           {/* Left Content */}
           <div className="w-full lg:w-1/2">
             {/* Logo */}
-            <div className="flex items-center gap-3 mb-6">
+            <div className="mb-6 flex items-center gap-3">
               <Icons.BrandLogo />
-              <span className="text-2xl font-bold text-white">Brandentify</span>
+              <div className="text-left">
+                <span className="block text-xl font-bold tracking-tight text-white sm:text-2xl">Brandentify</span>
+                <span className="block text-xs font-medium uppercase tracking-wider text-purple-400">
+                  Personal Branding · AI Product
+                </span>
+              </div>
             </div>
 
             {/* Headline */}
-            <h1 className="text-3xl md:text-4xl lg:text-5xl lg:text-6xl font-bold text-white mb-4 md:mb-6 leading-tight">
-              Build Your Identity.{" "}
-              <span className="bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+            <h1 className="mb-4 text-3xl font-bold leading-tight text-white md:mb-6 md:text-4xl lg:text-5xl xl:text-6xl">
+              Build Your Identity.
+              <span className="block bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
                 Grow Your Influence.
               </span>
             </h1>
@@ -160,142 +165,153 @@ export default function PortfolioPoster() {
 
           {/* Right Content - Phone Mockup */}
           <div className="relative flex justify-center order-first lg:order-last">
+            <div className="relative">
             {/* Phone Frame */}
-            <div className="relative w-64 md:w-72 h-[500px] md:h-[580px] bg-black rounded-[3rem] p-3 shadow-2xl shadow-black/50">
-              {/* Phone Screen */}
-              <div className="relative w-full h-full bg-gradient-to-br from-[#1A1A2E] to-[#16213E] rounded-[2.5rem] overflow-hidden">
-                {/* Status Bar */}
-                <div className="absolute top-0 left-0 right-0 h-8 flex items-center justify-between px-6 pt-2">
-                  <span className="text-[10px] text-white/60">9:41</span>
-                  <div className="flex items-center gap-1">
-                    <div className="w-3 h-1.5 bg-white/60 rounded-sm" />
-                    <div className="w-3 h-1.5 bg-white/40 rounded-sm" />
-                    <div className="w-3 h-1.5 bg-white/60 rounded-sm" />
-                  </div>
-                </div>
+            <BrandentifyPhone />
 
-                {/* Profile Screen Content */}
-                <div className="pt-10 px-4">
-                  {/* Profile Header */}
-                  <div className="flex items-center gap-4 mb-6">
-                    <div className="w-16 h-16 rounded-full overflow-hidden">
-                      <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face" alt="John Doe" className="w-full h-full object-cover" />
-                    </div>
-                    <div>
-                      <div className="text-white font-semibold text-lg">John Doe</div>
-                      <div className="text-white/60 text-sm">Product Designer</div>
-                      <div className="flex items-center gap-2 mt-1">
-                        <span className="text-xs bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded-full">Pro</span>
-                        <span className="text-xs text-white/40">Brand Score: 92</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Bio */}
-                  <div className="bg-white/5 rounded-xl p-4 mb-4">
-                    <div className="text-white/60 text-xs mb-2">AI-Generated Bio</div>
-                    <div className="text-white text-sm leading-relaxed">
-                      Passionate product designer crafting digital experiences that matter. Building the future of design, one pixel at a time.
-                    </div>
-                  </div>
-
-                  {/* Skills */}
-                  <div className="mb-4">
-                    <div className="text-white/60 text-xs mb-2">Skills</div>
-                    <div className="flex flex-wrap gap-2">
-                      {["UI/UX Design", "Product Strategy", "Figma", "Prototyping"].map((skill, i) => (
-                        <span key={i} className="text-xs bg-purple-500/20 text-purple-300 px-3 py-1 rounded-full">
-                          {skill}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Stats */}
-                  <div className="grid grid-cols-3 gap-3 mb-4">
-                    <div className="bg-white/5 rounded-lg p-3 text-center">
-                      <div className="text-white font-bold text-lg">12.5K</div>
-                      <div className="text-white/40 text-[10px]">Followers</div>
-                    </div>
-                    <div className="bg-white/5 rounded-lg p-3 text-center">
-                      <div className="text-white font-bold text-lg">8.2K</div>
-                      <div className="text-white/40 text-[10px]">Connections</div>
-                    </div>
-                    <div className="bg-white/5 rounded-lg p-3 text-center">
-                      <div className="text-white font-bold text-lg">45</div>
-                      <div className="text-white/40 text-[10px]">Posts</div>
-                    </div>
-                  </div>
-
-                  {/* Recent Activity */}
-                  <div>
-                    <div className="text-white/60 text-xs mb-2">Recent Activity</div>
-                    <div className="space-y-2">
-                      <div className="bg-white/5 rounded-lg p-3 flex items-center gap-3">
-                        <div className="w-8 h-8 bg-green-500/20 rounded-lg flex items-center justify-center">
-                          <Icons.TrendingUp className="w-4 h-4 text-green-400" />
-                        </div>
-                        <div className="flex-1">
-                          <div className="text-white text-xs font-medium">Profile views +23%</div>
-                          <div className="text-white/40 text-[10px]">This week</div>
-                        </div>
-                      </div>
-                      <div className="bg-white/5 rounded-lg p-3 flex items-center gap-3">
-                        <div className="w-8 h-8 bg-purple-500/20 rounded-lg flex items-center justify-center">
-                          <Icons.Sparkles className="w-4 h-4 text-purple-400" />
-                        </div>
-                        <div className="flex-1">
-                          <div className="text-white text-xs font-medium">New connection suggestion</div>
-                          <div className="text-white/40 text-[10px]">95% match</div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Bottom Navigation */}
-                <div className="absolute bottom-0 left-0 right-0 h-16 bg-[#0B0B0C]/90 backdrop-blur border-t border-white/10 flex items-center justify-around px-4">
-                  <div className="flex flex-col items-center gap-1 text-white/60">
-                    <Icons.Home className="" />
-                    <span className="text-[10px]">Home</span>
-                  </div>
-                  <div className="flex flex-col items-center gap-1 text-white/60">
-                    <Icons.Search className="" />
-                    <span className="text-[10px]">Search</span>
-                  </div>
-                  <div className="flex flex-col items-center gap-1 text-white">
-                    <Icons.Network className="" />
-                    <span className="text-[10px]">Network</span>
-                  </div>
-                  <div className="flex flex-col items-center gap-1 text-white/60">
-                    <Icons.Message className="" />
-                    <span className="text-[10px]">Messages</span>
-                  </div>
-                  <div className="flex flex-col items-center gap-1 text-white/60">
-                    <Icons.Account className="" />
-                    <span className="text-[10px]">Profile</span>
-                  </div>
-                </div>
-
-                {/* Phone Notch */}
-                <div className="absolute top-3 left-1/2 -translate-x-1/2 w-20 h-5 bg-black rounded-b-xl" />
+            {/* Floating Elements: always outside the phone. Beside it where there is
+                room (sm-md), in a row under it otherwise (phones, desktop: the phone sits at the right edge). */}
+            <div className="mt-6 flex justify-center gap-3 sm:contents lg:mt-6 lg:flex">
+              <div className="w-36 rounded-2xl border border-white/20 bg-white/[0.12] p-3 shadow-lg shadow-black/40 backdrop-blur md:p-4 sm:absolute sm:right-full sm:bottom-32 sm:mr-4 lg:static lg:mr-0">
+                  <div className="text-2xl mb-1 text-white/80"><Icons.TrendingUp className="" /></div>
+                  <div className="text-xs text-white font-medium">Brand Growth</div>
+                  <div className="text-[10px] text-white/50">+127% Influence</div>
               </div>
-
-              {/* Floating Elements */}
-              <div className="absolute -right-4 md:-right-8 top-20 bg-white/10 backdrop-blur rounded-2xl p-3 md:p-4 border border-white/10">
-                <div className="text-2xl mb-1 text-white/80"><Icons.Brain className="" /></div>
-                <div className="text-xs text-white font-medium">AI-Powered</div>
-                <div className="text-[10px] text-white/50">Personal Branding</div>
+              <div className="w-36 rounded-2xl border border-white/20 bg-white/[0.12] p-3 shadow-lg shadow-black/40 backdrop-blur md:p-4 sm:absolute sm:left-full sm:top-20 sm:ml-4 lg:static lg:ml-0">
+                  <div className="text-2xl mb-1 text-white/80"><Icons.Brain className="" /></div>
+                  <div className="text-xs text-white font-medium">AI-Powered</div>
+                  <div className="text-[10px] text-white/50">Personal Branding</div>
               </div>
+            </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
-              <div className="absolute -left-4 md:-left-8 bottom-32 bg-white/10 backdrop-blur rounded-2xl p-3 md:p-4 border border-white/10">
-                <div className="text-2xl mb-1 text-white/80"><Icons.TrendingUp className="" /></div>
-                <div className="text-xs text-white font-medium">Brand Growth</div>
-                <div className="text-[10px] text-white/50">+127% Influence</div>
+// The hero phone, shared with the project's card on /work (WorkFeatured).
+export function BrandentifyPhone({ className = "w-64 md:w-72 h-[500px] md:h-[580px]" }: { className?: string }) {
+  return (
+    <div className={`relative ${className} bg-black rounded-[3rem] p-3 shadow-2xl shadow-black/50`}>
+      {/* Phone Screen */}
+      <div className="relative w-full h-full bg-gradient-to-br from-[#1A1A2E] to-[#16213E] rounded-[2.5rem] overflow-hidden">
+        {/* Status Bar */}
+        <div className="absolute top-0 left-0 right-0 h-8 flex items-center justify-between px-6 pt-2">
+          <span className="text-[10px] text-white/60">9:41</span>
+          <div className="flex items-center gap-1">
+            <div className="w-3 h-1.5 bg-white/60 rounded-sm" />
+            <div className="w-3 h-1.5 bg-white/40 rounded-sm" />
+            <div className="w-3 h-1.5 bg-white/60 rounded-sm" />
+          </div>
+        </div>
+
+        {/* Profile Screen Content */}
+        <div className="pt-10 px-4">
+          {/* Profile Header */}
+          <div className="flex items-center gap-4 mb-6">
+            <div className="w-16 h-16 rounded-full overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face" alt="John Doe" className="w-full h-full object-cover" />
+            </div>
+            <div>
+              <div className="text-white font-semibold text-lg">John Doe</div>
+              <div className="text-white/60 text-sm">Product Designer</div>
+              <div className="flex items-center gap-2 mt-1">
+                <span className="text-xs bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded-full">Pro</span>
+                <span className="text-xs text-white/40">Brand Score: 92</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Bio */}
+          <div className="bg-white/5 rounded-xl p-4 mb-4">
+            <div className="text-white/60 text-xs mb-2">AI-Generated Bio</div>
+            <div className="text-white text-sm leading-relaxed">
+              Passionate product designer crafting digital experiences that matter. Building the future of design, one pixel at a time.
+            </div>
+          </div>
+
+          {/* Skills */}
+          <div className="mb-4">
+            <div className="text-white/60 text-xs mb-2">Skills</div>
+            <div className="flex flex-wrap gap-2">
+              {["UI/UX Design", "Product Strategy", "Figma", "Prototyping"].map((skill, i) => (
+                <span key={i} className="text-xs bg-purple-500/20 text-purple-300 px-3 py-1 rounded-full">
+                  {skill}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Stats */}
+          <div className="grid grid-cols-3 gap-3 mb-4">
+            <div className="bg-white/5 rounded-lg p-3 text-center">
+              <div className="text-white font-bold text-lg">12.5K</div>
+              <div className="text-white/40 text-[10px]">Followers</div>
+            </div>
+            <div className="bg-white/5 rounded-lg p-3 text-center">
+              <div className="text-white font-bold text-lg">8.2K</div>
+              <div className="text-white/40 text-[10px]">Connections</div>
+            </div>
+            <div className="bg-white/5 rounded-lg p-3 text-center">
+              <div className="text-white font-bold text-lg">45</div>
+              <div className="text-white/40 text-[10px]">Posts</div>
+            </div>
+          </div>
+
+          {/* Recent Activity */}
+          <div>
+            <div className="text-white/60 text-xs mb-2">Recent Activity</div>
+            <div className="space-y-2">
+              <div className="bg-white/5 rounded-lg p-3 flex items-center gap-3">
+                <div className="w-8 h-8 bg-green-500/20 rounded-lg flex items-center justify-center">
+                  <Icons.TrendingUp className="w-4 h-4 text-green-400" />
+                </div>
+                <div className="flex-1">
+                  <div className="text-white text-xs font-medium">Profile views +23%</div>
+                  <div className="text-white/40 text-[10px]">This week</div>
+                </div>
+              </div>
+              <div className="bg-white/5 rounded-lg p-3 flex items-center gap-3">
+                <div className="w-8 h-8 bg-purple-500/20 rounded-lg flex items-center justify-center">
+                  <Icons.Sparkles className="w-4 h-4 text-purple-400" />
+                </div>
+                <div className="flex-1">
+                  <div className="text-white text-xs font-medium">New connection suggestion</div>
+                  <div className="text-white/40 text-[10px]">95% match</div>
+                </div>
               </div>
             </div>
           </div>
         </div>
+
+        {/* Bottom Navigation */}
+        <div className="absolute bottom-0 left-0 right-0 h-16 bg-[#0B0B0C]/90 backdrop-blur border-t border-white/10 flex items-center justify-around px-4">
+          <div className="flex flex-col items-center gap-1 text-white/60">
+            <Icons.Home className="" />
+            <span className="text-[10px]">Home</span>
+          </div>
+          <div className="flex flex-col items-center gap-1 text-white/60">
+            <Icons.Search className="" />
+            <span className="text-[10px]">Search</span>
+          </div>
+          <div className="flex flex-col items-center gap-1 text-white">
+            <Icons.Network className="" />
+            <span className="text-[10px]">Network</span>
+          </div>
+          <div className="flex flex-col items-center gap-1 text-white/60">
+            <Icons.Message className="" />
+            <span className="text-[10px]">Messages</span>
+          </div>
+          <div className="flex flex-col items-center gap-1 text-white/60">
+            <Icons.Account className="" />
+            <span className="text-[10px]">Profile</span>
+          </div>
+        </div>
+
+        {/* Phone Notch */}
+        <div className="absolute top-3 left-1/2 -translate-x-1/2 w-20 h-5 bg-black rounded-b-xl" />
       </div>
     </div>
   );

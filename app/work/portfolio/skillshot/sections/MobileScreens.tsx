@@ -595,12 +595,12 @@ function HomeScreen({ onCardSelect, onSearch }: { onCardSelect: (card: any) => v
       </div>
 
       {/* Categories */}
-      <div className="flex gap-2 justify-between mb-4">
+      <div className="flex gap-2 mb-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {categories.map((cat) => (
           <button
             key={cat}
             onClick={() => setSelectedCategory(cat)}
-            className={`px-3 py-2 rounded-full text-xs font-medium transition-all duration-200 active:scale-95 flex-1 text-center ${selectedCategory === cat ? "bg-[#5FD3A6] text-white" : "bg-white text-gray-600"}`}
+            className={`px-3 py-2 rounded-full text-xs font-medium transition-all duration-200 active:scale-95 shrink-0 whitespace-nowrap text-center ${selectedCategory === cat ? "bg-[#5FD3A6] text-white" : "bg-white text-gray-600"}`}
           >
             {cat}
           </button>

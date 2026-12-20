@@ -9,6 +9,11 @@ const MIN_LOADER_DURATION_MS = 650;
 const LOADER_EXIT_DURATION_MS = 420;
 const MAX_LOADER_DURATION_MS = 3000;
 
+// Dev only: add ?loader=preview to any page to keep the loader on screen while designing it
+function isLoaderPreview() {
+  return process.env.NODE_ENV !== "production" && new URLSearchParams(window.location.search).get("loader") === "preview";
+}
+
 type WebsiteLoaderProps = {
   enabled?: boolean;
   oncePerSession?: boolean;
@@ -18,7 +23,6 @@ export default function WebsiteLoader({ enabled = true, oncePerSession = false }
   const pathname = usePathname();
   const [isVisible, setIsVisible] = useState(enabled);
   const [shouldRender, setShouldRender] = useState(enabled);
-
   useEffect(() => {
     const browserWindow = window as Window & { __exilenceWebsiteLoaderFinished?: boolean };
     const markLoaderFinished = () => {
@@ -33,7 +37,9 @@ export default function WebsiteLoader({ enabled = true, oncePerSession = false }
       return undefined;
     }
 
-    if (oncePerSession) {
+    const keepOnScreen = isLoaderPreview();
+
+    if (oncePerSession && !keepOnScreen) {
       let hasShownLoader = false;
       try {
         hasShownLoader = window.sessionStorage.getItem(LOADER_SESSION_KEY) === "true";
@@ -80,6 +86,13 @@ export default function WebsiteLoader({ enabled = true, oncePerSession = false }
       );
     };
 
+    if (keepOnScreen) {
+      return () => {
+        setIsVisible(false);
+        setShouldRender(false);
+      };
+    }
+
     if (document.readyState === "complete") {
       exitLoader();
     } else {
@@ -108,31 +121,10 @@ export default function WebsiteLoader({ enabled = true, oncePerSession = false }
       aria-live="polite"
       aria-label="Website loading"
     >
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(89,255,241,0.13),transparent_34%),linear-gradient(180deg,rgba(255,255,255,0.04)_0%,rgba(5,6,7,0.7)_100%)]" />
-      <div className="absolute left-1/2 top-1/2 h-[min(34rem,78vw)] w-[min(34rem,78vw)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/10 opacity-60" />
-      <div className="absolute left-1/2 top-1/2 h-[min(24rem,62vw)] w-[min(24rem,62vw)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#59FFF1]/20 opacity-70" />
-
-      <div className="relative z-10 flex min-h-[24rem] w-full max-w-3xl flex-col items-center justify-center px-6 text-center sm:min-h-[28rem]">
-        <div className="relative h-[18rem] w-[11.25rem] sm:h-[24rem] sm:w-[15rem]">
-          <div className="absolute left-1/2 top-[51%] h-48 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#59FFF1]/18 blur-3xl website-loader-pulse" />
-          <div className="absolute bottom-4 left-1/2 h-10 w-36 -translate-x-1/2 rounded-full bg-black/55 blur-xl" />
-          <img
-            src="/agents/final/atom-final.webp"
-            alt="Atom system architect agent"
-            width={760}
-            height={1500}
-            fetchPriority="high"
-            decoding="async"
-            className="relative z-10 h-full w-full object-contain website-loader-agent"
-          />
-          <span className="absolute left-5 right-5 top-[27%] z-20 h-px bg-gradient-to-r from-transparent via-[#59FFF1] to-transparent opacity-80 website-loader-scan" />
-          <span className="absolute right-8 top-[32%] z-20 h-3 w-3 rounded-full bg-[#59FFF1] shadow-[0_0_24px_rgba(89,255,241,0.95)] website-loader-ping" />
-        </div>
-
-        <div className="mt-2" aria-hidden="true">
-          <div className="mx-auto mt-5 h-[3px] w-40 overflow-hidden rounded-full bg-white/10 sm:w-48">
-            <span className="block h-full w-1/2 rounded-full bg-[#59FFF1] website-loader-progress" />
-          </div>
+      <div className="flex w-56 flex-col items-center sm:w-64">
+        <img src="/logo.png" alt="Exilence" width={805} height={180} decoding="async" className="h-auto w-36 opacity-90 sm:w-40" />
+        <div className="relative mt-8 h-px w-full overflow-hidden bg-white/10" aria-hidden="true">
+          <span className="absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-[#59FFF1] to-transparent wl-sweep" />
         </div>
       </div>
     </div>

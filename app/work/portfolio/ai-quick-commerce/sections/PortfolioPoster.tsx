@@ -93,14 +93,19 @@ export default function PortfolioPoster() {
             {/* Left Content */}
             <div className="space-y-8">
               {/* Logo */}
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-3">
                 <Icons.BrandLogo />
-                <span className="text-2xl font-bold text-white tracking-tight">RapidRoute</span>
+                <div className="text-left">
+                  <span className="block text-xl font-bold tracking-tight text-white sm:text-2xl">RapidRoute</span>
+                  <span className="block text-xs font-medium uppercase tracking-wider text-blue-400">
+                    Quick Commerce · AI Product
+                  </span>
+                </div>
               </div>
 
               {/* Headline */}
               <div>
-                <h1 className="text-3xl md:text-4xl lg:text-5xl lg:text-6xl font-bold text-white mb-4 leading-tight">
+                <h1 className="mb-4 text-3xl font-bold leading-tight text-white md:mb-6 md:text-4xl lg:text-5xl xl:text-6xl">
                   AI-Powered
                   <span className="block text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400">
                     Quick Commerce
@@ -155,132 +160,143 @@ export default function PortfolioPoster() {
             </div>
 
             {/* Right Content - Phone Mockup */}
-            <div className="relative flex justify-center w-full order-first lg:order-last">
+            <div className="flex justify-center w-full order-first lg:order-last">
+              <div className="relative">
               {/* Phone Frame */}
-              <div className="relative w-64 md:w-72 h-[500px] md:h-[580px] bg-black rounded-[3rem] p-3 shadow-2xl shadow-black/50">
-                {/* Phone Screen */}
-                <div className="w-full h-full bg-[#0A0A0B] rounded-[2.5rem] overflow-hidden relative">
-                  {/* Screen Content - Vision Screen */}
-                  <div className="w-full h-full bg-[#0A0A0B] flex flex-col">
-                    {/* Top Bar */}
-                    <div className="px-4 pt-3 pb-2">
-                      <div className="flex items-center gap-1.5 mb-2">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                          <defs>
-                            <linearGradient id="rr-phone-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                              <stop offset="0%" stopColor="#3B82F6" />
-                              <stop offset="100%" stopColor="#8B5CF6" />
-                            </linearGradient>
-                          </defs>
-                          <path d="M8 4L4 8v8l4 4h8l4-4V8l-4-4H8z" fill="url(#rr-phone-gradient)" opacity="0.1" />
-                          <path d="M7 7l3 3 5-5" stroke="url(#rr-phone-gradient)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                          <circle cx="18" cy="18" r="2" fill="url(#rr-phone-gradient)" />
-                        </svg>
-                        <div className="text-xs font-bold text-white tracking-tight">RapidRoute</div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-white/50 text-[10px]">New York, NY ▼</span>
-                        <div className="flex-1 px-2 py-1 bg-white/5 rounded flex items-center">
-                          <span className="text-[10px] text-white/40">Search...</span>
-                        </div>
-                      </div>
-                    </div>
+              <RapidRoutePhone />
 
-                    {/* Categories */}
-                    <div className="px-3 pb-2">
-                      <div className="flex gap-1">
-                        {["All", "Electronics", "Fashion", "Home"].map((cat, i) => (
-                          <div key={i} className={`px-2 py-0.5 rounded-full text-[10px] whitespace-nowrap ${
-                            i === 0 ? "bg-white text-black" : "bg-white/5 text-white/70"
-                          }`}>
-                            {cat}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Hero Product */}
-                    <div className="px-3 mb-3">
-                      <div className="bg-white/5 rounded-2xl p-3 relative">
-                        <div className="w-full h-24 bg-gradient-to-br from-blue-500/20 to-purple-500/20 rounded-xl mb-2 overflow-hidden">
-                          <img
-                            src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=200&h=200&fit=crop"
-                            alt="Smart Watch"
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                        <div className="text-xs text-white font-medium mb-1">Smart Watch</div>
-                        <div className="text-xs text-white/70 mb-2">$199.99</div>
-                        <div className="px-3 py-1 bg-white text-black rounded-lg text-[10px] font-semibold text-center">
-                          Add
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Product Grid */}
-                    <div className="px-3 grid grid-cols-2 gap-2">
-                      {[
-                        { name: "Gaming Mouse", price: "$49.99", image: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=200&h=200&fit=crop" },
-                        { name: "Bluetooth Speaker", price: "$59.99", image: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=200&h=200&fit=crop" },
-                        { name: "Wireless Earbuds", price: "$79.99", image: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=200&h=200&fit=crop" },
-                        { name: "Power Bank", price: "$39.99", image: "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=200&h=200&fit=crop" },
-                      ].map((product, i) => (
-                        <div key={i} className="bg-white/5 rounded-xl p-2">
-                          <div className="w-full h-16 bg-gradient-to-br from-white/10 to-white/5 rounded-lg mb-1 overflow-hidden">
-                            <img
-                              src={product.image}
-                              alt={product.name}
-                              className="w-full h-full object-cover"
-                            />
-                          </div>
-                          <div className="text-[10px] text-white font-medium mb-0.5 truncate">{product.name}</div>
-                          <div className="text-[10px] text-white/70">{product.price}</div>
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* Bottom Nav */}
-                    <div className="mt-auto px-4 py-2 flex items-center justify-between">
-                      <div className="flex flex-col items-center gap-0.5">
-                        <div className="text-white"><Icons.Home /></div>
-                        <span className="text-[8px] text-white">Home</span>
-                      </div>
-                      <div className="flex flex-col items-center gap-0.5">
-                        <div className="text-white/50"><Icons.Heart /></div>
-                        <span className="text-[8px] text-white/50">Fav</span>
-                      </div>
-                      <div className="flex flex-col items-center gap-0.5">
-                        <div className="text-white"><Icons.Cart /></div>
-                        <span className="text-[8px] text-white">Cart</span>
-                      </div>
-                      <div className="flex flex-col items-center gap-0.5">
-                        <div className="text-white/50"><Icons.Account /></div>
-                        <span className="text-[8px] text-white/50">Account</span>
-                      </div>
-                    </div>
-                  </div>
+              {/* Floating Elements: always outside the phone. Beside it where there is
+                  room (sm-md and xl+), in a row under it otherwise (phones, lg). */}
+              <div className="mt-6 flex justify-center gap-3 sm:contents lg:mt-6 lg:flex xl:contents">
+                <div className="w-36 rounded-2xl border border-white/20 bg-white/[0.12] p-3 shadow-lg shadow-black/40 backdrop-blur md:p-4 sm:absolute sm:right-full sm:bottom-32 sm:mr-4 lg:static lg:mr-0 xl:absolute xl:right-full xl:bottom-32 xl:mr-3">
+                  <div className="text-2xl mb-1 text-white/80"><Icons.Chart /></div>
+                  <div className="text-xs text-white font-medium">Order Accuracy</div>
+                  <div className="text-[10px] text-white/50">99.9%</div>
                 </div>
-
-                {/* Phone Notch */}
-                <div className="absolute top-3 left-1/2 -translate-x-1/2 w-20 h-5 bg-black rounded-b-xl" />
+                <div className="w-36 rounded-2xl border border-white/20 bg-white/[0.12] p-3 shadow-lg shadow-black/40 backdrop-blur md:p-4 sm:absolute sm:left-full sm:top-20 sm:ml-4 lg:static lg:ml-0 xl:absolute xl:left-full xl:top-20 xl:ml-3">
+                  <div className="text-2xl mb-1 text-white/80"><Icons.Truck /></div>
+                  <div className="text-xs text-white font-medium">Conversion Rate</div>
+                  <div className="text-[10px] text-white/50">+50%</div>
+                </div>
               </div>
-
-              {/* Floating Elements */}
-              <div className="absolute -right-4 md:-right-8 top-20 bg-white/10 backdrop-blur rounded-2xl p-3 md:p-4 border border-white/10">
-                <div className="text-2xl mb-1 text-white/80"><Icons.Truck /></div>
-                <div className="text-xs text-white font-medium">Conversion Rate</div>
-                <div className="text-[10px] text-white/50">+50%</div>
-              </div>
-
-              <div className="absolute -left-4 md:-left-8 bottom-32 bg-white/10 backdrop-blur rounded-2xl p-3 md:p-4 border border-white/10">
-                <div className="text-2xl mb-1 text-white/80"><Icons.Chart /></div>
-                <div className="text-xs text-white font-medium">Order Accuracy</div>
-                <div className="text-[10px] text-white/50">99.9%</div>
               </div>
             </div>
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+// The hero phone, shared with the project's card on /work (WorkFeatured).
+export function RapidRoutePhone({ className = "w-64 md:w-72 h-[500px] md:h-[580px]" }: { className?: string }) {
+  return (
+    <div className={`relative ${className} bg-black rounded-[3rem] p-3 shadow-2xl shadow-black/50`}>
+      {/* Phone Screen */}
+      <div className="w-full h-full bg-[#0A0A0B] rounded-[2.5rem] overflow-hidden relative">
+        {/* Screen Content - Vision Screen */}
+        <div className="w-full h-full bg-[#0A0A0B] flex flex-col">
+          {/* Top Bar */}
+          <div className="px-4 pt-3 pb-2">
+            <div className="flex items-center gap-1.5 mb-2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <defs>
+                  <linearGradient id="rr-phone-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#3B82F6" />
+                    <stop offset="100%" stopColor="#8B5CF6" />
+                  </linearGradient>
+                </defs>
+                <path d="M8 4L4 8v8l4 4h8l4-4V8l-4-4H8z" fill="url(#rr-phone-gradient)" opacity="0.1" />
+                <path d="M7 7l3 3 5-5" stroke="url(#rr-phone-gradient)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                <circle cx="18" cy="18" r="2" fill="url(#rr-phone-gradient)" />
+              </svg>
+              <div className="text-xs font-bold text-white tracking-tight">RapidRoute</div>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-white/50 text-[10px]">New York, NY ▼</span>
+              <div className="flex-1 px-2 py-1 bg-white/5 rounded flex items-center">
+                <span className="text-[10px] text-white/40">Search...</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Categories */}
+          <div className="px-3 pb-2">
+            <div className="flex gap-1">
+              {["All", "Electronics", "Fashion", "Home"].map((cat, i) => (
+                <div key={i} className={`px-2 py-0.5 rounded-full text-[10px] whitespace-nowrap ${
+                  i === 0 ? "bg-white text-black" : "bg-white/5 text-white/70"
+                }`}>
+                  {cat}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Hero Product */}
+          <div className="px-3 mb-3">
+            <div className="bg-white/5 rounded-2xl p-3 relative">
+              <div className="w-full h-24 bg-gradient-to-br from-blue-500/20 to-purple-500/20 rounded-xl mb-2 overflow-hidden">
+                <img
+                  src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=200&h=200&fit=crop"
+                  alt="Smart Watch"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="text-xs text-white font-medium mb-1">Smart Watch</div>
+              <div className="text-xs text-white/70 mb-2">$199.99</div>
+              <div className="px-3 py-1 bg-white text-black rounded-lg text-[10px] font-semibold text-center">
+                Add
+              </div>
+            </div>
+          </div>
+
+          {/* Product Grid */}
+          <div className="px-3 grid grid-cols-2 gap-2">
+            {[
+              { name: "Gaming Mouse", price: "$49.99", image: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=200&h=200&fit=crop" },
+              { name: "Bluetooth Speaker", price: "$59.99", image: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=200&h=200&fit=crop" },
+              { name: "Wireless Earbuds", price: "$79.99", image: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=200&h=200&fit=crop" },
+              { name: "Power Bank", price: "$39.99", image: "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=200&h=200&fit=crop" },
+            ].map((product, i) => (
+              <div key={i} className="bg-white/5 rounded-xl p-2">
+                <div className="w-full h-16 bg-gradient-to-br from-white/10 to-white/5 rounded-lg mb-1 overflow-hidden">
+                  <img
+                    src={product.image}
+                    alt={product.name}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="text-[10px] text-white font-medium mb-0.5 truncate">{product.name}</div>
+                <div className="text-[10px] text-white/70">{product.price}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* Bottom Nav */}
+          <div className="mt-auto px-4 py-2 flex items-center justify-between">
+            <div className="flex flex-col items-center gap-0.5">
+              <div className="text-white"><Icons.Home /></div>
+              <span className="text-[8px] text-white">Home</span>
+            </div>
+            <div className="flex flex-col items-center gap-0.5">
+              <div className="text-white/50"><Icons.Heart /></div>
+              <span className="text-[8px] text-white/50">Fav</span>
+            </div>
+            <div className="flex flex-col items-center gap-0.5">
+              <div className="text-white"><Icons.Cart /></div>
+              <span className="text-[8px] text-white">Cart</span>
+            </div>
+            <div className="flex flex-col items-center gap-0.5">
+              <div className="text-white/50"><Icons.Account /></div>
+              <span className="text-[8px] text-white/50">Account</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Phone Notch */}
+      <div className="absolute top-3 left-1/2 -translate-x-1/2 w-20 h-5 bg-black rounded-b-xl" />
     </div>
   );
 }

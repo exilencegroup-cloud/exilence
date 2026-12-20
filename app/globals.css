@@ -167,78 +167,18 @@
     animation: maskReveal 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
 
-  @keyframes websiteLoaderAgent {
-    0%, 100% {
-      transform: translate3d(0, 0, 0) scale(1);
+  /* Website loader: a light sweeping along a hairline under the wordmark (WebsiteLoader.tsx) */
+  @keyframes wlSweep {
+    from {
+      transform: translateX(-100%);
     }
-    50% {
-      transform: translate3d(0, -10px, 0) scale(1.015);
-    }
-  }
-
-  @keyframes websiteLoaderPulse {
-    0%, 100% {
-      opacity: 0.48;
-      transform: translate3d(-50%, -50%, 0) scale(0.92);
-    }
-    50% {
-      opacity: 0.85;
-      transform: translate3d(-50%, -50%, 0) scale(1.08);
+    to {
+      transform: translateX(300%);
     }
   }
 
-  @keyframes websiteLoaderScan {
-    0% {
-      transform: translateY(-2.2rem);
-      opacity: 0;
-    }
-    16%, 78% {
-      opacity: 0.82;
-    }
-    100% {
-      transform: translateY(7.8rem);
-      opacity: 0;
-    }
-  }
-
-  @keyframes websiteLoaderProgress {
-    0% {
-      transform: translateX(-110%);
-    }
-    100% {
-      transform: translateX(220%);
-    }
-  }
-
-  @keyframes websiteLoaderPing {
-    0%, 100% {
-      transform: scale(0.9);
-      opacity: 0.55;
-    }
-    50% {
-      transform: scale(1.2);
-      opacity: 1;
-    }
-  }
-
-  .website-loader-agent {
-    animation: websiteLoaderAgent 1.45s ease-in-out infinite;
-  }
-
-  .website-loader-pulse {
-    animation: websiteLoaderPulse 1.65s ease-in-out infinite;
-  }
-
-  .website-loader-scan {
-    animation: websiteLoaderScan 1.15s ease-in-out infinite;
-  }
-
-  .website-loader-progress {
-    animation: websiteLoaderProgress 1.05s ease-in-out infinite;
-  }
-
-  .website-loader-ping {
-    animation: websiteLoaderPing 1.05s ease-in-out infinite;
+  .wl-sweep {
+    animation: wlSweep 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -252,11 +192,7 @@
       scroll-behavior: auto !important;
     }
 
-    .website-loader-agent,
-    .website-loader-pulse,
-    .website-loader-scan,
-    .website-loader-progress,
-    .website-loader-ping {
+    .wl-sweep {
       animation: none;
     }
   }

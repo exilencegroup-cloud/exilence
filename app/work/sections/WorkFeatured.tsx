@@ -5,7 +5,8 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image from "next/image";
 import { workFeaturedData } from "../../data/workData";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight, Sparkles, Stethoscope } from "lucide-react";
+import FeaturedStill from "./FeaturedStills";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -84,6 +85,7 @@ const SkillshotIcon = ({ className }: { className?: string }) => (
 );
 
 const iconMap: Record<string, React.ElementType> = {
+  "AI Clinical Scribe Platform": Stethoscope,
   "RapidRoute - AI-Powered Quick Commerce Platform": RapidRouteIcon,
   "Brandentify - AI Personal Branding Platform": BrandentifyIcon,
   "Q - AI-Powered Financial Intelligence Platform": QIcon,
@@ -157,13 +159,17 @@ export default function WorkFeatured() {
                 >
                   {/* Image */}
                   <div className="relative h-64 overflow-hidden">
-                    <Image
-                      src={study.image}
-                      alt={`${study.title} - ${study.description} Result: ${study.result} ${study.resultLabel} in ${study.region}`}
-                      fill
-                      sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-                      className="object-cover transition-transform duration-700 group-hover:scale-110"
-                    />
+                    {study.visual ? (
+                      <FeaturedStill visual={study.visual} title={study.title} />
+                    ) : (
+                      <Image
+                        src={study.image}
+                        alt={`${study.title} - ${study.description} Result: ${study.result} ${study.resultLabel} in ${study.region}`}
+                        fill
+                        sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                        className="object-cover transition-transform duration-700 group-hover:scale-110"
+                      />
+                    )}
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0C] via-[#0B0B0C]/20 to-transparent" />
 
                     {/* Category Badge */}
@@ -185,6 +191,16 @@ export default function WorkFeatured() {
                       {study.title}
                     </h3>
                     <p className="text-[#D4D4D8] text-sm mb-4">{study.description}</p>
+
+                    {study.tags?.length > 0 && (
+                      <ul className="flex flex-wrap gap-1.5 mb-4" aria-label="Key features">
+                        {study.tags.map((tag: string) => (
+                          <li key={tag} className="px-2 py-0.5 rounded-full border border-white/10 text-[11px] text-white/60">
+                            {tag}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
 
                     <div className="flex items-center gap-4">
                       <span className="flex items-center gap-2 text-sm font-medium text-white/70 group-hover:text-white transition-colors">

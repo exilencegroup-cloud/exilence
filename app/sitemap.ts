@@ -14,6 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     'brandentify',
     'ai-crypto-exchange',
     'skillshot',
+    'ai-clinical-scribe',
   ]
 
   const servicePages = [

@@ -99,14 +99,22 @@ export default function PortfolioPoster() {
           {/* Left Content */}
           <div className="w-full lg:w-1/2 text-center lg:text-left">
             {/* Logo */}
-            <div className="flex items-center justify-center lg:justify-start gap-3 mb-6">
+            <div className="mb-6 flex items-center justify-center gap-3 lg:justify-start">
               <Icons.BrandLogo />
-              <span className="text-2xl font-bold text-white">SkillShot</span>
+              <div className="text-left">
+                <span className="block text-xl font-bold tracking-tight text-white sm:text-2xl">SkillShot</span>
+                <span className="block text-xs font-medium uppercase tracking-wider text-[#5FD3A6]">
+                  Skilled Professionals · AI Product
+                </span>
+              </div>
             </div>
 
             {/* Headline */}
-            <h1 className="text-3xl md:text-4xl lg:text-5xl lg:text-6xl font-bold text-white mb-4 md:mb-6 leading-tight">
-              AI-Powered Digital Identity for Skilled Workers
+            <h1 className="mb-4 text-3xl font-bold leading-tight text-white md:mb-6 md:text-4xl lg:text-5xl xl:text-6xl">
+              AI-Powered Digital Identity
+              <span className="block bg-gradient-to-r from-[#5FD3A6] to-[#2FBF8F] bg-clip-text text-transparent">
+                for Skilled Workers
+              </span>
             </h1>
 
             {/* Subtext */}
@@ -149,131 +157,142 @@ export default function PortfolioPoster() {
 
           {/* Right Content - Phone Mockup */}
           <div className="relative flex justify-center items-center w-full order-first lg:order-last lg:w-1/2">
+            <div className="relative">
             {/* Phone Frame */}
-            <div className="relative w-64 md:w-72 h-[500px] md:h-[580px] bg-black rounded-[3rem] p-3 shadow-2xl shadow-black/50">
-              {/* Phone Screen */}
-              <div className="relative w-full h-full bg-[#F4F7FA] rounded-[2.5rem] overflow-hidden">
-                {/* Status Bar */}
-                <div className="absolute top-0 left-0 right-0 h-8 flex items-center justify-between px-6 pt-2 bg-white/80 backdrop-blur">
-                  <span className="text-[10px] text-gray-600">9:41</span>
-                  <div className="flex items-center gap-1">
-                    <div className="w-3 h-1.5 bg-gray-600 rounded-sm" />
-                    <div className="w-3 h-1.5 bg-gray-400 rounded-sm" />
-                    <div className="w-3 h-1.5 bg-gray-600 rounded-sm" />
-                  </div>
-                </div>
+            <SkillShotPhone />
 
-                {/* App Content - Digital Card Preview */}
-                <div className="pt-12 px-4">
-                  {/* Greeting */}
-                  <div className="mb-4">
-                    <div className="text-gray-800 text-sm">Hi, John 👋</div>
-                    <div className="text-gray-500 text-xs">Your digital card is ready</div>
-                  </div>
-
-                  {/* Digital Card */}
-                  <div className="bg-white rounded-3xl p-4 md:p-5 shadow-lg mb-4">
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className="w-14 h-14 bg-gradient-to-br from-[#5FD3A6] to-[#2FBF8F] rounded-full flex items-center justify-center">
-                        <span className="text-white font-bold text-xl">JD</span>
-                      </div>
-                      <div>
-                        <div className="text-gray-800 font-semibold">John Doe</div>
-                        <div className="text-gray-500 text-xs">Plumber</div>
-                        <div className="flex items-center gap-1 mt-1">
-                          <span className="text-yellow-500 text-xs">★ 4.9</span>
-                          <span className="text-gray-400 text-[10px]">(128 reviews)</span>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2">
-                        <div className="w-2 h-2 bg-[#5FD3A6] rounded-full" />
-                        <span className="text-gray-600 text-xs">Emergency Repairs</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <div className="w-2 h-2 bg-[#5FD3A6] rounded-full" />
-                        <span className="text-gray-600 text-xs">Installation</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <div className="w-2 h-2 bg-[#5FD3A6] rounded-full" />
-                        <span className="text-gray-600 text-xs">Maintenance</span>
-                      </div>
-                    </div>
-                    <div className="mt-4 pt-4 border-t border-gray-100">
-                      <div className="flex items-center justify-between">
-                        <span className="text-gray-400 text-[10px]">New York, NY</span>
-                        <span className="text-[#5FD3A6] text-xs font-medium">Available</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Quick Actions */}
-                  <div className="grid grid-cols-3 gap-3">
-                    <div className="bg-white rounded-2xl p-3 text-center shadow-sm">
-                      <div className="w-8 h-8 bg-[#5FD3A6]/10 rounded-full flex items-center justify-center mx-auto mb-2">
-                        <Icons.Share className="w-4 h-4 text-[#5FD3A6]" />
-                      </div>
-                      <span className="text-gray-600 text-[10px]">Share</span>
-                    </div>
-                    <div className="bg-white rounded-2xl p-3 text-center shadow-sm">
-                      <div className="w-8 h-8 bg-[#AFCBE3]/10 rounded-full flex items-center justify-center mx-auto mb-2">
-                        <Icons.Search className="w-4 h-4 text-[#AFCBE3]" />
-                      </div>
-                      <span className="text-gray-600 text-[10px]">Discover</span>
-                    </div>
-                    <div className="bg-white rounded-2xl p-3 text-center shadow-sm">
-                      <div className="w-8 h-8 bg-[#5FD3A6]/10 rounded-full flex items-center justify-center mx-auto mb-2">
-                        <Icons.Chart className="w-4 h-4 text-[#5FD3A6]" />
-                      </div>
-                      <span className="text-gray-600 text-[10px]">Analytics</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Bottom Navigation */}
-                <div className="absolute bottom-0 left-0 right-0 h-16 bg-white/90 backdrop-blur border-t border-gray-100 flex items-center justify-around px-4">
-                  <div className="flex flex-col items-center gap-1 text-[#5FD3A6]">
-                    <Icons.Home className="w-5 h-5" />
-                    <span className="text-[10px]">Home</span>
-                  </div>
-                  <div className="flex flex-col items-center gap-1 text-gray-400">
-                    <Icons.Search className="w-5 h-5" />
-                    <span className="text-[10px]">Discover</span>
-                  </div>
-                  <div className="flex flex-col items-center gap-1 text-gray-400">
-                    <Icons.Card className="w-5 h-5" />
-                    <span className="text-[10px]">Card</span>
-                  </div>
-                  <div className="flex flex-col items-center gap-1 text-gray-400">
-                    <Icons.Chart className="w-5 h-5" />
-                    <span className="text-[10px]">Analytics</span>
-                  </div>
-                  <div className="flex flex-col items-center gap-1 text-gray-400">
-                    <Icons.User className="w-5 h-5" />
-                    <span className="text-[10px]">Profile</span>
-                  </div>
-                </div>
-
-                {/* Phone Notch */}
-                <div className="absolute top-3 left-1/2 -translate-x-1/2 w-20 h-5 bg-black rounded-b-xl" />
+            {/* Floating Elements: always outside the phone. Beside it where there is
+                room (sm-md and xl+), in a row under it otherwise (phones, lg). */}
+            <div className="mt-6 flex justify-center gap-3 sm:contents lg:mt-6 lg:flex xl:contents">
+              <div className="w-36 rounded-2xl border border-white/20 bg-white/[0.12] p-3 shadow-lg shadow-black/40 backdrop-blur md:p-4 sm:absolute sm:right-full sm:bottom-32 sm:mr-4 lg:static lg:mr-0 xl:absolute xl:right-full xl:bottom-32 xl:mr-3">
+                  <div className="text-2xl mb-1 text-white/80"><Icons.TrendingUp className="" /></div>
+                  <div className="text-xs text-white font-medium">Local Discovery</div>
+                  <div className="text-[10px] text-white/50">+156% Visibility</div>
               </div>
-
-              {/* Floating Elements */}
-              <div className="absolute -right-4 md:-right-8 top-20 bg-white/10 backdrop-blur rounded-2xl p-3 md:p-4 border border-white/10">
-                <div className="text-2xl mb-1 text-white/80"><Icons.Sparkles className="" /></div>
-                <div className="text-xs text-white font-medium">AI-Powered</div>
-                <div className="text-[10px] text-white/50">Digital Identity</div>
+              <div className="w-36 rounded-2xl border border-white/20 bg-white/[0.12] p-3 shadow-lg shadow-black/40 backdrop-blur md:p-4 sm:absolute sm:left-full sm:top-20 sm:ml-4 lg:static lg:ml-0 xl:absolute xl:left-full xl:top-20 xl:ml-3">
+                  <div className="text-2xl mb-1 text-white/80"><Icons.Sparkles className="" /></div>
+                  <div className="text-xs text-white font-medium">AI-Powered</div>
+                  <div className="text-[10px] text-white/50">Digital Identity</div>
               </div>
-
-              <div className="absolute -left-4 md:-left-8 bottom-32 bg-white/10 backdrop-blur rounded-2xl p-3 md:p-4 border border-white/10">
-                <div className="text-2xl mb-1 text-white/80"><Icons.TrendingUp className="" /></div>
-                <div className="text-xs text-white font-medium">Local Discovery</div>
-                <div className="text-[10px] text-white/50">+156% Visibility</div>
-              </div>
+            </div>
             </div>
           </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+// The hero phone, shared with the project's card on /work (WorkFeatured).
+export function SkillShotPhone({ className = "w-64 md:w-72 h-[500px] md:h-[580px]" }: { className?: string }) {
+  return (
+    <div className={`relative ${className} bg-black rounded-[3rem] p-3 shadow-2xl shadow-black/50`}>
+      {/* Phone Screen */}
+      <div className="relative w-full h-full bg-[#F4F7FA] rounded-[2.5rem] overflow-hidden">
+        {/* Status Bar */}
+        <div className="absolute top-0 left-0 right-0 h-8 flex items-center justify-between px-6 pt-2 bg-white/80 backdrop-blur">
+          <span className="text-[10px] text-gray-600">9:41</span>
+          <div className="flex items-center gap-1">
+            <div className="w-3 h-1.5 bg-gray-600 rounded-sm" />
+            <div className="w-3 h-1.5 bg-gray-400 rounded-sm" />
+            <div className="w-3 h-1.5 bg-gray-600 rounded-sm" />
+          </div>
+        </div>
+
+        {/* App Content - Digital Card Preview */}
+        <div className="pt-12 px-4">
+          {/* Greeting */}
+          <div className="mb-4">
+            <div className="text-gray-800 text-sm">Hi, John 👋</div>
+            <div className="text-gray-500 text-xs">Your digital card is ready</div>
+          </div>
+
+          {/* Digital Card */}
+          <div className="bg-white rounded-3xl p-4 md:p-5 shadow-lg mb-4">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-14 h-14 bg-gradient-to-br from-[#5FD3A6] to-[#2FBF8F] rounded-full flex items-center justify-center">
+                <span className="text-white font-bold text-xl">JD</span>
+              </div>
+              <div>
+                <div className="text-gray-800 font-semibold">John Doe</div>
+                <div className="text-gray-500 text-xs">Plumber</div>
+                <div className="flex items-center gap-1 mt-1">
+                  <span className="text-yellow-500 text-xs">★ 4.9</span>
+                  <span className="text-gray-400 text-[10px]">(128 reviews)</span>
+                </div>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 bg-[#5FD3A6] rounded-full" />
+                <span className="text-gray-600 text-xs">Emergency Repairs</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 bg-[#5FD3A6] rounded-full" />
+                <span className="text-gray-600 text-xs">Installation</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 bg-[#5FD3A6] rounded-full" />
+                <span className="text-gray-600 text-xs">Maintenance</span>
+              </div>
+            </div>
+            <div className="mt-4 pt-4 border-t border-gray-100">
+              <div className="flex items-center justify-between">
+                <span className="text-gray-400 text-[10px]">New York, NY</span>
+                <span className="text-[#5FD3A6] text-xs font-medium">Available</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Actions */}
+          <div className="grid grid-cols-3 gap-3">
+            <div className="bg-white rounded-2xl p-3 text-center shadow-sm">
+              <div className="w-8 h-8 bg-[#5FD3A6]/10 rounded-full flex items-center justify-center mx-auto mb-2">
+                <Icons.Share className="w-4 h-4 text-[#5FD3A6]" />
+              </div>
+              <span className="text-gray-600 text-[10px]">Share</span>
+            </div>
+            <div className="bg-white rounded-2xl p-3 text-center shadow-sm">
+              <div className="w-8 h-8 bg-[#AFCBE3]/10 rounded-full flex items-center justify-center mx-auto mb-2">
+                <Icons.Search className="w-4 h-4 text-[#AFCBE3]" />
+              </div>
+              <span className="text-gray-600 text-[10px]">Discover</span>
+            </div>
+            <div className="bg-white rounded-2xl p-3 text-center shadow-sm">
+              <div className="w-8 h-8 bg-[#5FD3A6]/10 rounded-full flex items-center justify-center mx-auto mb-2">
+                <Icons.Chart className="w-4 h-4 text-[#5FD3A6]" />
+              </div>
+              <span className="text-gray-600 text-[10px]">Analytics</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Navigation */}
+        <div className="absolute bottom-0 left-0 right-0 h-16 bg-white/90 backdrop-blur border-t border-gray-100 flex items-center justify-around px-4">
+          <div className="flex flex-col items-center gap-1 text-[#5FD3A6]">
+            <Icons.Home className="w-5 h-5" />
+            <span className="text-[10px]">Home</span>
+          </div>
+          <div className="flex flex-col items-center gap-1 text-gray-400">
+            <Icons.Search className="w-5 h-5" />
+            <span className="text-[10px]">Discover</span>
+          </div>
+          <div className="flex flex-col items-center gap-1 text-gray-400">
+            <Icons.Card className="w-5 h-5" />
+            <span className="text-[10px]">Card</span>
+          </div>
+          <div className="flex flex-col items-center gap-1 text-gray-400">
+            <Icons.Chart className="w-5 h-5" />
+            <span className="text-[10px]">Analytics</span>
+          </div>
+          <div className="flex flex-col items-center gap-1 text-gray-400">
+            <Icons.User className="w-5 h-5" />
+            <span className="text-[10px]">Profile</span>
+          </div>
+        </div>
+
+        {/* Phone Notch */}
+        <div className="absolute top-3 left-1/2 -translate-x-1/2 w-20 h-5 bg-black rounded-b-xl" />
       </div>
     </div>
   );

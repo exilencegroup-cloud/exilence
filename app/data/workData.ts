@@ -22,6 +22,21 @@ export const workFeaturedData = {
   title: "Featured work",
   caseStudies: [
     {
+      id: 99,
+      title: "AI Clinical Scribe Platform",
+      category: "Healthcare · AI Product",
+      categoryValue: "portfolio",
+      result: "AI Product",
+      resultLabel: "Consultations, transcribed and documented automatically",
+      description: "An AI medical scribe that listens to doctor-patient consultations and writes the clinical note, summary and billing codes automatically. Less admin, more accurate records.",
+      // No image: the card draws the product UI in code (ScribeAppPreview).
+      visual: "scribe",
+      tags: ["Real-time transcription", "EMR integration", "Multi-language", "Offline capable"],
+      region: "Healthcare · AI Product",
+      isPortfolio: true,
+      portfolioUrl: "/work/portfolio/ai-clinical-scribe",
+    },
+    {
       id: 100,
       title: "RapidRoute - AI-Powered Quick Commerce Platform",
       category: "Portfolio",
@@ -34,6 +49,7 @@ export const workFeaturedData = {
       region: "Global",
       isPortfolio: true,
       portfolioUrl: "/work/portfolio/ai-quick-commerce",
+      visual: "rapidroute",
     },
     {
       id: 101,
@@ -48,6 +64,7 @@ export const workFeaturedData = {
       region: "Global",
       isPortfolio: true,
       portfolioUrl: "/work/portfolio/brandentify",
+      visual: "brandentify",
     },
     {
       id: 102,
@@ -62,6 +79,7 @@ export const workFeaturedData = {
       region: "Global",
       isPortfolio: true,
       portfolioUrl: "/work/portfolio/ai-crypto-exchange",
+      visual: "q",
     },
     {
       id: 103,
@@ -76,6 +94,7 @@ export const workFeaturedData = {
       region: "Global",
       isPortfolio: true,
       portfolioUrl: "/work/portfolio/skillshot",
+      visual: "skillshot",
     },
   ] as any[],
 };

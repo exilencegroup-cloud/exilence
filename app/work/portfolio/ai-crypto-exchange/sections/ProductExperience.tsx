@@ -57,7 +57,7 @@ export default function ProductExperience() {
   }, []);
 
   return (
-    <section className="py-12 md:py-20 lg:py-24 xl:py-32 pt-20 md:pt-32 lg:pt-40 bg-[#0A0A0B]">
+    <section id="product-experience" className="scroll-mt-20 py-12 md:py-20 lg:py-24 xl:py-32 pt-20 md:pt-32 lg:pt-40 bg-[#0A0A0B]">
       <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 xl:px-20">
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold mb-4">
@@ -97,7 +97,7 @@ export default function ProductExperience() {
 
           {/* Right: Sticky Dashboard */}
           <div className="relative pt-8 order-1 lg:order-2 mb-8 lg:mb-0">
-            <div className="sticky top-8">
+            <div className="sticky top-8 lg:top-28">
               <div className="bg-[#111113] rounded-2xl p-4 md:p-6 border border-[#1F1F23] shadow-2xl">
                 {/* Dashboard Header */}
                 <div className="flex items-center justify-between mb-6 pb-4 border-b border-[#1F1F23]">

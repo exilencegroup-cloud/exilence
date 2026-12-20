@@ -24,6 +24,16 @@ export default function PortfolioScrollSection({ sections }: PortfolioScrollSect
   const mobileRef = useRef<HTMLDivElement>(null);
   const [activeScreen, setActiveScreen] = useState(0);
   const [mobileScreen, setMobileScreen] = useState(0);
+  // Below lg the text + phone don't fit in one sticky screen, so (like the
+  // Brandentify and RapidRoute pages) the scroll-driven story is desktop-only.
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    const checkDesktop = () => setIsDesktop(window.innerWidth >= 1024);
+    checkDesktop();
+    window.addEventListener("resize", checkDesktop);
+    return () => window.removeEventListener("resize", checkDesktop);
+  }, []);
 
   const handlePrevScreen = () => {
     setMobileScreen(prev => Math.max(0, prev - 1));
@@ -38,6 +48,10 @@ export default function PortfolioScrollSection({ sections }: PortfolioScrollSect
     if (!section) return;
 
     const handleScroll = () => {
+      if (!isDesktop) {
+        setActiveScreen(0);
+        return;
+      }
       const rect = section.getBoundingClientRect();
       const sectionHeight = section.offsetHeight;
       const viewportHeight = window.innerHeight;
@@ -60,7 +74,7 @@ export default function PortfolioScrollSection({ sections }: PortfolioScrollSect
     handleScroll(); // Initial check
 
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [sections.length]);
+  }, [sections.length, isDesktop]);
 
   // Animate mobile screen transitions
   useEffect(() => {
@@ -82,12 +96,12 @@ export default function PortfolioScrollSection({ sections }: PortfolioScrollSect
       ref={sectionRef}
       id="portfolio-scroll-section"
       className="relative bg-[#0B0B0C]"
-      style={{ minHeight: `${sections.length * 100}vh` }}
+      style={{ minHeight: isDesktop ? `${sections.length * 100}vh` : "auto" }}
     >
-      <div className="sticky top-0 h-screen flex items-center justify-center px-6 lg:px-20">
-        <div className="w-full max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-12">
-          {/* Left: Text Content */}
-          <div className="w-full lg:w-1/2 relative h-[600px] flex items-center">
+      <div className="lg:sticky top-0 flex items-center justify-center px-4 md:px-6 lg:px-20 py-12 lg:py-0 lg:h-screen">
+        <div className="w-full max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-12">
+          {/* Left: Text Content - desktop only, as on the sibling pages */}
+          <div className="hidden w-full lg:w-1/2 relative h-[600px] lg:flex items-center">
             {sections.map((section, index) => (
               <div
                 key={section.id}
@@ -130,7 +144,7 @@ export default function PortfolioScrollSection({ sections }: PortfolioScrollSect
           </div>
 
           {/* Right: Mobile Screen */}
-          <div className="w-full lg:w-1/2 flex items-center justify-center relative">
+          <div className="w-full lg:w-1/2 flex flex-col lg:flex-row items-center justify-center relative">
             <div ref={mobileRef} className="relative">
               <div className="relative w-[260px] md:w-[300px] h-[520px] md:h-[600px] bg-[#111111] rounded-[3rem] border-4 border-[#1a1a1a] shadow-2xl"
                    style={{
@@ -152,8 +166,8 @@ export default function PortfolioScrollSection({ sections }: PortfolioScrollSect
             </div>
 
             {/* Floating Toolkit */}
-            <div className="absolute -right-16 top-1/2 -translate-y-1/2 bg-[#0A0A0B]/90 backdrop-blur-xl border border-white/10 rounded-2xl p-3 flex flex-col gap-3 shadow-2xl z-50">
-              <div className="text-xs text-white/50 text-center mb-1">Try it</div>
+            <div className="mt-6 flex flex-row items-center gap-3 rounded-2xl border border-white/10 bg-[#0A0A0B]/90 p-3 shadow-2xl backdrop-blur-xl z-50 lg:absolute lg:-right-16 lg:top-1/2 lg:mt-0 lg:-translate-y-1/2 lg:flex-col">
+              <div className="text-xs text-white/50 text-center lg:mb-1">Try it</div>
               <button
                 onClick={handlePrevScreen}
                 disabled={mobileScreen === 0}
