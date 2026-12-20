@@ -1,5 +1,6 @@
 // Server component: each animated section below is its own client component
 // and registers the GSAP plugins it needs, so this page ships no extra JS.
+import Script from "next/script";
 import NoiseOverlay from "./components/NoiseOverlay";
 import Hero from "./sections/Hero";
 import InteractivePrototype from "./sections/InteractivePrototype";
@@ -22,6 +23,8 @@ export default function Home() {
       <HomeSeoContent />
       <FinalCTA />
       <Footer />
+      {/* First-visit intro ("Pick your bottleneck"); files in public/intro/ */}
+      <Script src="/intro/intro.js?v=1" strategy="afterInteractive" />
     </main>
   );
 }

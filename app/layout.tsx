@@ -75,6 +75,19 @@ export default function RootLayout({
   return (
     <html lang="en" className={inter.variable}>
       <head>
+        {/* New "Pick your bottleneck" intro: cover the homepage before React draws on a first visit (gives up after 4s if intro.js can't load) */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.EXI_INTRO={base:'/intro/',logo:'/logo.png'};try{var d=document.documentElement;if(location.pathname==='/'&&(/[?&]intro=1/.test(location.search)||(!localStorage.getItem('exilence-intro-seen-v1')&&!matchMedia('(prefers-reduced-motion: reduce)').matches))){d.classList.add('exi-intro-on');setTimeout(function(){if(!document.querySelector('.exi'))d.classList.remove('exi-intro-on')},4000)}}catch(e){}`,
+          }}
+        />
+        <style
+          dangerouslySetInnerHTML={{
+            __html: `html.exi-intro-on::after{content:"";position:fixed;inset:0;z-index:2147482999;background:#0b0b0c}`,
+          }}
+        />
+        <link rel="stylesheet" href="/intro/intro.css?v=1" />
+        <link rel="preload" href="/logo.png" as="image" />
         {/* Images below the fold come from Unsplash; a cheap DNS lookup is enough */}
         <link rel="dns-prefetch" href="https://images.unsplash.com" />
         {/* Loader robot is the LCP image; must match the exact URL used in WebsiteLoader */}

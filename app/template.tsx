@@ -4,7 +4,6 @@ import { Suspense, lazy } from 'react';
 import FloatingNav from './components/FloatingNav';
 import ScrollToTop from './components/ScrollToTop';
 import PageDurationTracker from './components/PageDurationTracker';
-import AITeamIntro from './components/AITeamIntro';
 import WebsiteLoader from './components/WebsiteLoader';
 import { AIConsultantProvider } from './context/AIConsultantContext';
 import { usePathname } from 'next/navigation';
@@ -29,7 +28,6 @@ export default function Template({ children }: { children: React.ReactNode }) {
         enabled={showGlobalChrome}
         oncePerSession
       />
-      {showGlobalChrome && <AITeamIntro />}
       {showGlobalChrome && <PageDurationTracker />}
       {showGlobalChrome && <ScrollToTop />}
       {showGlobalChrome && <FloatingNav />}
