@@ -11,6 +11,9 @@ export interface LeadDiscoveryRow {
   website: string;
   country: string;
   industry: string;
+  employee_range?: string;
+  contact_name?: string;
+  job_title?: string;
   source_url: string;
   public_contact_route: string;
   publicly_listed_business_email: string;
@@ -81,6 +84,9 @@ export function normalizeLeadDiscoveryRows(input: {
       website,
       country: text(raw.country),
       industry: text(raw.industry),
+      employee_range: text(raw.employee_range || raw.employeeRange || raw.company_size || raw.companySize),
+      contact_name: text(raw.contact_name || raw.contactName),
+      job_title: text(raw.job_title || raw.jobTitle || raw.position || raw.title),
       source_url: sourceUrl,
       public_contact_route: contactRoute,
       publicly_listed_business_email: businessEmail,
@@ -118,11 +124,19 @@ export function buildLeadDiscoveryQualityFlags(rows: LeadDiscoveryRow[]) {
   const lowConfidence = rows.filter((row) => row.confidence_score < 50).length;
   const missingSource = rows.filter((row) => !row.source_url && !row.website).length;
   const riskNotes = rows.filter((row) => /spam|private|personal|unclear|risky/i.test(row.risk_notes)).length;
+  const missingBusinessEmail = rows.filter((row) => !row.publicly_listed_business_email).length;
+  const missingIndustry = rows.filter((row) => !/recruit|staffing|talent|executive search/i.test(`${row.industry} ${row.fit_rationale}`)).length;
+  const missingCompanySize = rows.filter((row) => !row.employee_range).length;
+  const missingDecisionMaker = rows.filter((row) => !row.contact_name && !row.job_title).length;
 
   if (!rows.length) flags.push('No qualified lead discovery rows were submitted.');
   if (lowConfidence) flags.push(`${lowConfidence} row(s) have confidence below 50.`);
   if (missingSource) flags.push(`${missingSource} row(s) are missing source proof or website.`);
   if (riskNotes) flags.push(`${riskNotes} row(s) include risk notes that need review.`);
+  if (missingBusinessEmail) flags.push(`${missingBusinessEmail} row(s) are missing a public business email.`);
+  if (missingIndustry) flags.push(`${missingIndustry} row(s) are not clearly identified as recruitment or staffing companies.`);
+  if (missingCompanySize) flags.push(`${missingCompanySize} row(s) are missing company-size evidence.`);
+  if (missingDecisionMaker) flags.push(`${missingDecisionMaker} row(s) are missing a decision-maker name or role.`);
 
   return flags;
 }

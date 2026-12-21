@@ -647,8 +647,18 @@ function inspectTask(
     };
   }
 
-  if (opportunity.fit_decision !== 'send_ready' || opportunity.send_status !== 'draft_ready_for_approval') {
+  if (opportunity.fit_decision !== 'send_ready' ||
+      !['draft_ready_for_approval', 'approved_for_outreach'].includes(opportunity.send_status)) {
     return { ...base, reason: 'not_send_ready' };
+  }
+
+  if (opportunity.campaign_preset_id && opportunity.campaign_preset_id !== 'recruitment_staffing') {
+    return { ...base, reason: 'campaign_profile_not_active' };
+  }
+  const targetProfile = opportunity.target_profile;
+  if (!targetProfile || targetProfile.company_size !== '10–100 employees' ||
+      !targetProfile.target_markets?.length || !/recruitment|staffing/i.test(targetProfile.industry)) {
+    return { ...base, reason: 'target_profile_missing' };
   }
 
   if (!email || !isValidEmail(email)) {
@@ -794,7 +804,7 @@ function isValidEmail(email: string) {
 function isBusinessInquiryMailbox(email: string) {
   const localPart = email.split('@')[0]?.toLowerCase().replace(/[^a-z]/g, '') || '';
   if (!localPart || BLOCKED_OUTBOUND_EMAIL_LOCAL_PARTS.has(localPart)) return false;
-  return BUSINESS_INQUIRY_EMAIL_LOCAL_PARTS.has(localPart);
+  return BUSINESS_INQUIRY_EMAIL_LOCAL_PARTS.has(localPart) || localPart.length >= 4;
 }
 
 function getDeliveryAttemptAgeMinutes(startedAt: unknown, nowDate: Date) {

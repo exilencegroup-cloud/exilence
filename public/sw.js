@@ -39,6 +39,11 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
+  // Never cache on a local dev server: its chunk URLs are not hashed and go stale after edits.
+  if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') {
+    return;
+  }
+
   // Skip non-HTTP, non-GET, cross-origin and API requests (let the network handle them)
   if (!url.protocol.startsWith('http') || request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) {
     return;

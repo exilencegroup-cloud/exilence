@@ -12,28 +12,28 @@ const stages = [
     id: "discovery",
     title: "Discovery",
     description: "We dive deep into your business, market, and audience to understand challenges and uncover opportunities for digital transformation.",
-    image: "https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&h=600&fit=crop&q=80",
+    image: "/images/process/discovery.webp",
     gradient: "from-violet-500/10 to-purple-600/10",
   },
   {
     id: "strategy",
     title: "Strategy",
     description: "We craft a comprehensive roadmap aligned with your goals, defining the architecture, tech stack, and AI systems needed for dominance.",
-    image: "https://images.unsplash.com/photo-1531403009284-440f080d1e12?w=800&h=600&fit=crop&q=80",
+    image: "/images/process/strategy.webp",
     gradient: "from-blue-500/10 to-cyan-600/10",
   },
   {
     id: "design-dev",
     title: "Design and Development",
     description: "Pixel-perfect interfaces combined with cutting-edge technology stack, built for scale, performance, and future-proof growth.",
-    image: "https://images.unsplash.com/photo-1551434678-e076c223a692?w=800&h=600&fit=crop&q=80",
+    image: "/images/process/design-dev.webp",
     gradient: "from-emerald-500/10 to-teal-600/10",
   },
   {
     id: "growth",
     title: "Growth",
     description: "Data-driven optimization and AI-powered insights that turn visitors into loyal customers and drive continuous improvement.",
-    image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&h=600&fit=crop&q=80",
+    image: "/images/process/growth.webp",
     gradient: "from-orange-500/10 to-red-600/10",
   },
 ];
@@ -182,7 +182,7 @@ export default function StickyStory() {
                 <div
                   className={`absolute inset-0 bg-gradient-to-br ${stage.gradient} mix-blend-overlay`}
                 />
-                <div className="absolute inset-0 bg-black/30" />
+                <div className="absolute inset-0 bg-black/10" />
                 <div className="absolute bottom-8 left-8">
                   <span className="text-[4rem] font-bold text-white/20 leading-none">
                     0{index + 1}
@@ -213,7 +213,7 @@ export default function StickyStory() {
                     decoding="async"
                   />
                   <div className={`absolute inset-0 bg-gradient-to-br ${stage.gradient} mix-blend-overlay`} />
-                  <div className="absolute inset-0 bg-black/20" />
+                  <div className="absolute inset-0 bg-black/10" />
                   <div className="absolute bottom-4 left-4">
                     <span className="text-[3rem] font-bold text-white/20 leading-none">
                       0{index + 1}

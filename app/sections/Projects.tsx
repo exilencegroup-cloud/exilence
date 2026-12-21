@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
+import FeaturedStill from "../work/sections/FeaturedStills";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -14,7 +15,8 @@ const projects = [
     title: "RapidRoute - AI-Powered Quick Commerce Platform",
     category: "Portfolio",
     description: "A next-generation quick commerce platform with AI-powered personalization, real-time inventory, and ultra-fast delivery systems.",
-    image: "https://images.unsplash.com/photo-1563013544-824ae1b704d3?w=800&h=600&fit=crop&q=80",
+    // Same code-drawn product still as the Work page's Featured card.
+    visual: "rapidroute",
     gradient: "from-violet-500/20 to-purple-600/20",
     portfolioUrl: "/work/portfolio/ai-quick-commerce",
   },
@@ -23,7 +25,8 @@ const projects = [
     title: "Brandentify - AI Personal Branding",
     category: "Portfolio",
     description: "An AI-powered professional networking platform designed to help individuals build, manage, and scale their personal brand.",
-    image: "https://images.unsplash.com/photo-1573164713988-8665fc963095?w=800&h=600&fit=crop&q=80",
+    // Same code-drawn product still as the Work page's Featured card.
+    visual: "brandentify",
     gradient: "from-blue-500/20 to-cyan-600/20",
     portfolioUrl: "/work/portfolio/brandentify",
   },
@@ -32,7 +35,8 @@ const projects = [
     title: "Q - AI Financial Intelligence",
     category: "Portfolio",
     description: "An AI-driven financial intelligence platform for investors to analyze markets and make data-backed decisions.",
-    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=600&fit=crop&q=80",
+    // Same code-drawn product still as the Work page's Featured card.
+    visual: "q",
     gradient: "from-emerald-500/20 to-teal-600/20",
     portfolioUrl: "/work/portfolio/ai-crypto-exchange",
   },
@@ -41,7 +45,8 @@ const projects = [
     title: "Skillshot - AI Mobile App for Skilled Professionals",
     category: "Portfolio",
     description: "A mobile application connecting skilled professionals with clients, featuring digital business cards and booking system.",
-    image: "https://images.unsplash.com/photo-1621905252507-b35492cc74b4?w=800&h=600&fit=crop&q=80",
+    // Same code-drawn product still as the Work page's Featured card.
+    visual: "skillshot",
     gradient: "from-orange-500/20 to-red-600/20",
     portfolioUrl: "/work/portfolio/skillshot",
   },
@@ -111,14 +116,10 @@ export default function Projects() {
             <div className="relative h-[300px] sm:h-[400px] lg:h-[500px] p-8 flex flex-col justify-between">
             {/* Image background */}
               <div className="absolute inset-0 overflow-hidden">
-                <img
-                  src={project.image}
-                  alt={project.title}
-                  className="w-full h-full object-cover opacity-60 transition-all duration-500 group-hover:opacity-90 group-hover:scale-105 group-hover:brightness-110"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#111111] via-[#111111]/50 to-transparent" />
+                <div className="absolute inset-0 top-12 opacity-60 transition-opacity duration-500 group-hover:opacity-90">
+                  <FeaturedStill visual={project.visual} title={project.title} />
+                </div>
+                <div className="absolute inset-0 bg-gradient-to-t from-[#111111] via-[#111111]/70 to-transparent" />
               </div>
 
               {/* Gradient overlay on hover */}

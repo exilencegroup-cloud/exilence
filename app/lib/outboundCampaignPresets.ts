@@ -8,6 +8,8 @@ export interface OutboundCampaignPreset {
   painPoints: string[];
   messageAngle: string;
   defaultSearchTerms: string[];
+  targetMarkets?: string[];
+  companySize?: string;
 }
 
 export const OUTBOUND_CAMPAIGN_PRESETS: OutboundCampaignPreset[] = [
@@ -101,14 +103,16 @@ export const OUTBOUND_CAMPAIGN_PRESETS: OutboundCampaignPreset[] = [
   },
   {
     id: 'recruitment_staffing',
-    name: 'AI Recruitment Workflow Automation Audit',
+    name: 'Free Recruitment Workflow Audit',
     industry: 'Recruitment / Staffing',
-    audience: 'Recruitment agencies, staffing firms, talent teams, and agency operators',
-    offer: 'AI recruitment workflow automation audit for candidate screening, client intake, outreach follow-up, and interview scheduling.',
-    targetRoles: ['Agency Owner', 'Recruitment Director', 'Talent Lead', 'Operations Manager', 'Managing Partner'],
-    painPoints: ['manual candidate screening', 'client intake delays', 'interview scheduling load', 'pipeline follow-up gaps'],
-    messageAngle: 'Automate repetitive recruiting workflows while keeping recruiter judgment in the loop.',
-    defaultSearchTerms: ['recruitment agency', 'staffing firm', 'talent agency', 'executive search'],
+    audience: 'Owner-led recruitment agencies and staffing firms with 10–100 employees',
+    offer: 'Free Recruitment Workflow Audit: identify where slow inquiry response and manual follow-up are costing the agency time and opportunities.',
+    targetRoles: ['Founder', 'Agency Owner', 'Managing Director', 'Recruitment Director', 'Head of Recruitment', 'Operations Manager', 'Recruitment Operations Manager'],
+    painPoints: ['slow inquiry response', 'manual follow-up', 'candidate and client qualification delays', 'interview scheduling load'],
+    messageAngle: 'Find the first recruitment workflow Exilence can automate so candidates and clients receive faster follow-up without adding administrative staff.',
+    defaultSearchTerms: ['recruitment agency', 'staffing agency', 'staffing firm', 'talent agency', 'executive search', 'IT recruitment agency'],
+    targetMarkets: ['United Kingdom', 'United States', 'Canada', 'Australia'],
+    companySize: '10–100 employees',
   },
   {
     id: 'b2b_services',

@@ -90,8 +90,6 @@ export default function RootLayout({
         <link rel="preload" href="/logo.png" as="image" />
         {/* Images below the fold come from Unsplash; a cheap DNS lookup is enough */}
         <link rel="dns-prefetch" href="https://images.unsplash.com" />
-        {/* Loader robot is the LCP image; must match the exact URL used in WebsiteLoader */}
-        <link rel="preload" href="/agents/final/atom-final.webp" as="image" type="image/webp" fetchPriority="high" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

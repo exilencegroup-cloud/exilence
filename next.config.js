@@ -1,3 +1,26 @@
+const longCacheHeaders = [
+    {
+      source: '/:all*(svg|jpg|png|webp|avif)',
+      locale: false,
+      headers: [
+        {
+          key: 'Cache-Control',
+          value: 'public, max-age=31536000, immutable',
+        },
+      ],
+    },
+    {
+      source: '/:all*(js|css)',
+      locale: false,
+      headers: [
+        {
+          key: 'Cache-Control',
+          value: 'public, max-age=31536000, immutable',
+        },
+      ],
+    },
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: false,
@@ -39,26 +62,10 @@ const nextConfig = {
     return config;
   },
   headers: async () => [
-    {
-      source: '/:all*(svg|jpg|png|webp|avif)',
-      locale: false,
-      headers: [
-        {
-          key: 'Cache-Control',
-          value: 'public, max-age=31536000, immutable',
-        },
-      ],
-    },
-    {
-      source: '/:all*(js|css)',
-      locale: false,
-      headers: [
-        {
-          key: 'Cache-Control',
-          value: 'public, max-age=31536000, immutable',
-        },
-      ],
-    },
+    // Long-lived caching only for production builds, whose file names are hashed. In `next dev`
+    // the script URLs never change, so a year-long "immutable" cache made browsers keep old
+    // scripts after every edit (webpack: "Cannot read properties of undefined (reading 'call')").
+    ...(process.env.NODE_ENV === 'production' ? longCacheHeaders : []),
     {
       source: '/(.*)',
       headers: [

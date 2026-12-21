@@ -3,7 +3,7 @@ import type { LeadDiscoveryRow } from './leadDiscoveryStorage';
 import { buildDefaultOutreachVariant, type OutreachVariantPolicy } from './outreachVariantPolicy';
 
 export type BusinessOpportunityFitDecision = 'send_ready' | 'needs_review' | 'skip';
-export type BusinessOpportunitySendStatus = 'draft_ready_for_approval' | 'needs_review' | 'blocked' | 'sent';
+export type BusinessOpportunitySendStatus = 'draft_ready_for_approval' | 'approved_for_outreach' | 'needs_review' | 'blocked' | 'sent';
 export type SolutionOpportunityPriority = 'primary' | 'secondary';
 
 export interface SolutionOpportunity {
@@ -26,6 +26,8 @@ export interface BusinessOpportunity {
   source_url: string;
   public_contact_route: string;
   publicly_listed_business_email: string;
+  contact_name?: string;
+  job_title?: string;
   public_company_social_url: string;
   business_summary: string;
   detected_gaps: string[];
@@ -45,6 +47,8 @@ export interface BusinessOpportunity {
     outreach_variant: OutreachVariantPolicy;
   };
   send_status: BusinessOpportunitySendStatus;
+  campaign_preset_id?: string;
+  target_profile?: { industry: string; company_size: string; target_markets: string[] };
   handoff_status: 'not_started' | 'reply_waiting' | 'inbound_handoff_ready';
   next_agent?: string;
 }
@@ -94,6 +98,8 @@ export function evaluateBusinessOpportunity(row: LeadDiscoveryRow): BusinessOppo
     source_url: row.source_url,
     public_contact_route: row.public_contact_route,
     publicly_listed_business_email: to,
+    contact_name: row.contact_name,
+    job_title: row.job_title,
     public_company_social_url: row.public_company_social_url,
     business_summary: summarizeBusiness(row),
     detected_gaps: detectedGaps,
@@ -117,6 +123,12 @@ export function evaluateBusinessOpportunity(row: LeadDiscoveryRow): BusinessOppo
       : fitDecision === 'needs_review'
         ? 'blocked'
         : 'blocked',
+    campaign_preset_id: 'recruitment_staffing',
+    target_profile: {
+      industry: 'Recruitment / Staffing',
+      company_size: '10–100 employees',
+      target_markets: ['UK', 'US', 'Canada', 'Australia'],
+    },
     handoff_status: 'not_started',
     next_agent: fitDecision === 'send_ready' ? PROPOSAL_OUTREACH_AGENT : undefined,
   };

@@ -1,4 +1,13 @@
 export function registerServiceWorker() {
+  if (typeof window !== 'undefined' && 'serviceWorker' in navigator && process.env.NODE_ENV !== 'production') {
+    // Dev chunk URLs are not hashed, so a cached copy goes stale after every edit and breaks
+    // webpack ("Cannot read properties of undefined (reading 'call')"). Remove any old worker and its caches.
+    navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister())).catch(() => {});
+    if ('caches' in window) {
+      caches.keys().then((keys) => keys.forEach((k) => caches.delete(k))).catch(() => {});
+    }
+    return;
+  }
   if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       // Only register if sw.js exists

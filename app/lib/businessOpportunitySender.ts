@@ -128,7 +128,8 @@ export async function approveAndSendBusinessOpportunity(input: {
     );
   }
 
-  if (opportunity.fit_decision !== 'send_ready' || opportunity.send_status !== 'draft_ready_for_approval') {
+  if (opportunity.fit_decision !== 'send_ready' ||
+      !['draft_ready_for_approval', 'approved_for_outreach'].includes(opportunity.send_status)) {
     throw new BusinessOpportunitySendError('Business opportunity is not approved for sending', 409);
   }
 

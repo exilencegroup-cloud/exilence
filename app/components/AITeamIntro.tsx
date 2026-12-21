@@ -4,12 +4,13 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-const STORAGE_KEY = "exilence-ai-team-intro-seen-v10";
+const STORAGE_KEY = "exilence-ai-team-intro-seen-v15";
 const LOADER_FINISHED_EVENT = "exilence:website-loader-finished";
 
 type IntroPhase = "checking" | "intro" | "done";
 
-const AITeamIntroScene = dynamic(() => import("./AITeamIntroScene"), {
+// "The Build Stage": 3D stage where the five agents build a product one by one.
+const HoloStageIntro = dynamic(() => import("./HoloStageIntro"), {
   ssr: false,
   loading: () => null,
 });
@@ -69,15 +70,16 @@ function waitForWebsiteLoader(callback: () => void) {
 export default function AITeamIntro() {
   const pathname = usePathname();
   const [phase, setPhase] = useState<IntroPhase>("checking");
+  const [sceneReady, setSceneReady] = useState(false);
 
   useEffect(() => {
     setPhase("checking");
+    setSceneReady(false);
 
     const searchParams = new URLSearchParams(window.location.search);
     const forceReplay = searchParams.get("intro") === "replay" || searchParams.get("agents") === "replay";
     const shouldCleanLandingUrl = searchParams.has("agents") || searchParams.has("intro");
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const isHomePage = pathname === "/";
 
     if (prefersReducedMotion) {
       try {
@@ -95,7 +97,8 @@ export default function AITeamIntro() {
       hasSeenIntro = false;
     }
 
-    if (!isHomePage && hasSeenIntro && !forceReplay) {
+    // First visit only; ?intro=replay plays it again.
+    if (hasSeenIntro && !forceReplay) {
       if (shouldCleanLandingUrl) cleanLandingUrl();
       setPhase("done");
       return undefined;
@@ -106,7 +109,7 @@ export default function AITeamIntro() {
     } catch {}
 
     if (shouldCleanLandingUrl) cleanLandingUrl();
-    void import("./AITeamIntroScene");
+    void import("./HoloStageIntro");
     return waitForWebsiteLoader(() => setPhase("intro"));
   }, [pathname]);
 
@@ -114,8 +117,10 @@ export default function AITeamIntro() {
 
   return (
     <div data-ai-team-intro-root data-nosnippet suppressHydrationWarning>
-      <IntroShield />
-      {phase === "intro" ? <AITeamIntroScene onComplete={() => setPhase("done")} /> : null}
+      {sceneReady ? null : <IntroShield />}
+      {phase === "intro" ? (
+        <HoloStageIntro onReady={() => setSceneReady(true)} onComplete={() => setPhase("done")} />
+      ) : null}
     </div>
   );
 }

@@ -83,7 +83,7 @@ export interface ScheduledLeadDiscoveryResult {
   run_id: string;
   generated_at: string;
   source: 'vercel_cron_sales_channel';
-  source_type: 'rows_json' | 'skrapp' | 'source_url' | 'openai_web_search' | 'none';
+  source_type: 'rows_json' | 'skrapp' | 'google_places' | 'source_url' | 'openai_web_search' | 'none';
   stored: number;
   task_id?: string;
   status?: string;
@@ -293,6 +293,25 @@ async function loadConfiguredLeadDiscoveryRows(input: {
     };
   }
 
+  // Keep the active campaign runnable after deployment even when optional
+  // query configuration is absent. A configured query still takes priority.
+  if (process.env.SKRAPP_API_KEY) {
+    const rows = await loadSkrappRows([
+      { company: 'recruitment agency', country: 'UK', industry: 'Recruitment / Staffing', limit: 10, campaign_preset_id: 'recruitment_staffing' },
+      { company: 'staffing agency', country: 'US', industry: 'Recruitment / Staffing', limit: 10, campaign_preset_id: 'recruitment_staffing' },
+      { company: 'recruitment agency', country: 'Canada', industry: 'Recruitment / Staffing', limit: 10, campaign_preset_id: 'recruitment_staffing' },
+      { company: 'staffing agency', country: 'Australia', industry: 'Recruitment / Staffing', limit: 10, campaign_preset_id: 'recruitment_staffing' },
+    ], input);
+    return { sourceType: 'skrapp', rows };
+  }
+
+  if (process.env.GOOGLE_MAPS_API_KEY) {
+    return {
+      sourceType: 'google_places',
+      rows: await loadGooglePlacesRows(input),
+    };
+  }
+
   const sourceUrl = process.env.LEAD_DISCOVERY_CRON_SOURCE_URL;
   if (sourceUrl?.trim()) {
     return {
@@ -312,6 +331,52 @@ async function loadConfiguredLeadDiscoveryRows(input: {
     sourceType: 'none',
     rows: [],
   };
+}
+
+async function loadGooglePlacesRows(input: { runId: string; runDate: string }) {
+  const queries = [
+    ['recruitment agency', 'UK'],
+    ['staffing agency', 'United States'],
+    ['recruitment agency', 'Canada'],
+    ['staffing agency', 'Australia'],
+  ];
+  const rows: any[] = [];
+  for (const [term, country] of queries) {
+    const response = await fetch(`https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(`${term} ${country}`)}&key=${encodeURIComponent(process.env.GOOGLE_MAPS_API_KEY || '')}`);
+    if (!response.ok) throw new Error(`Google Places request failed: ${response.status}`);
+    const payload = await response.json() as { status?: string; results?: Array<Record<string, any>> };
+    if (payload.status && !['OK', 'ZERO_RESULTS'].includes(payload.status)) throw new Error(`Google Places returned ${payload.status}`);
+    for (const place of payload.results || []) {
+      const website = typeof place.website === 'string' ? place.website : '';
+      const company = typeof place.name === 'string' ? place.name : '';
+      if (!company) continue;
+      rows.push({
+        run_date: input.runDate,
+        run_id: input.runId,
+        company_name: company,
+        website,
+        country,
+        industry: 'Recruitment / Staffing',
+        source_url: typeof place.url === 'string' ? place.url : website,
+        public_contact_route: website,
+        publicly_listed_business_email: '',
+        business_summary: typeof place.formatted_address === 'string' ? place.formatted_address : '',
+        fit_rationale: 'Google Business listing matched the active recruitment and staffing campaign.',
+        suggested_exilence_offer_angle: 'Free Recruitment Workflow Audit focused on inquiry response and manual follow-up.',
+        confidence_score: 55,
+        risk_notes: 'Company discovered from Google Business listing; a public business email still needs to be found and verified.',
+        recommended_campaign: 'recruitment_staffing',
+      });
+    }
+  }
+  const verifiedRows = await mapWithConcurrency(
+    rows,
+    OPENAI_CONTACT_PAGE_VERIFY_CONCURRENCY,
+    (row) => verifyOpenAiLeadDiscoveryEmail(row)
+  );
+  return verifiedRows.filter((row) => Boolean(
+    row.publicly_listed_business_email && emailDomainMatchesWebsite(row)
+  ));
 }
 
 function parseRowsJson(raw: string) {
@@ -511,6 +576,7 @@ function buildOpenAiLeadDiscoveryPrompt(input: {
   batch: OpenAiDiscoveryBatch;
 }) {
   const preset = input.batch.preset;
+  const targetMarkets = preset.targetMarkets?.length ? preset.targetMarkets : input.markets;
   const fallbackCampaigns = rotateOpenAiCampaignTargets(input.runDate)
     .slice(0, 5)
     .map((candidate) => ({
@@ -529,13 +595,15 @@ function buildOpenAiLeadDiscoveryPrompt(input: {
     message_angle: preset.messageAngle,
     search_terms: preset.defaultSearchTerms,
     pain_points: preset.painPoints,
+    target_markets: preset.targetMarkets,
+    company_size: preset.companySize,
   };
 
   return [
     'You are Exilence lead discovery research for a live outbound automation.',
     `Find at least ${input.candidateLimit} current candidate companies; the system will keep up to ${input.limit} rows after independent public email verification.`,
     `Run date: ${input.runDate}.`,
-    `Target markets: ${input.markets.join(', ')}.`,
+    `Target markets: ${targetMarkets.join(', ')}.`,
     `Primary campaign target: ${JSON.stringify(campaignBrief)}.`,
     `High-yield fallback campaign targets, if the primary campaign has weak public email coverage: ${JSON.stringify(fallbackCampaigns)}.`,
     '',
@@ -561,6 +629,9 @@ function buildOpenAiLeadDiscoveryPrompt(input: {
           website: 'https://example.com',
           country: 'United States',
           industry: preset.industry,
+          employee_range: preset.companySize || '10-100 employees',
+          contact_name: 'Contact name when publicly available',
+          job_title: 'Founder or Operations Manager',
           source_url: 'https://example.com/contact',
           public_contact_route: 'https://example.com/contact',
           publicly_listed_business_email: 'hello@example.com',
@@ -588,7 +659,10 @@ function buildOpenAiDiscoveryBatches(input: {
   runDate: string;
   targetLimit: number;
 }): OpenAiDiscoveryBatch[] {
-  const presets = rotateOpenAiCampaignTargets(input.runDate);
+  const requestedPresetId = text(process.env.LEAD_DISCOVERY_CAMPAIGN_PRESET_ID);
+  const allPresets = rotateOpenAiCampaignTargets(input.runDate);
+  const requestedPreset = requestedPresetId ? getOutboundCampaignPreset(requestedPresetId) : undefined;
+  const presets = requestedPreset ? [requestedPreset] : allPresets;
   const batchCount = Math.min(
     MAX_OPENAI_DISCOVERY_BATCHES,
     presets.length,
@@ -715,6 +789,8 @@ function mapOpenAiLeadDiscoveryRow(
 ): Partial<LeadDiscoveryRow> {
   const value = row && typeof row === 'object' ? row as Record<string, unknown> : {};
   const email = normalizeBusinessEmail(value.publicly_listed_business_email || value.business_email || value.email);
+  const contactName = text(value.contact_name || value.contactName || value.person_name || value.personName);
+  const jobTitle = text(value.job_title || value.jobTitle || value.position || value.title);
   const website = normalizeUrl(value.website);
   const sourceUrl = normalizeUrl(value.source_url || value.sourceUrl || value.public_contact_route || website);
   const contactRoute = normalizeUrl(value.public_contact_route || value.publicContactRoute || sourceUrl || website);
@@ -733,6 +809,8 @@ function mapOpenAiLeadDiscoveryRow(
     source_url: sourceUrl,
     public_contact_route: contactRoute,
     publicly_listed_business_email: email,
+    contact_name: contactName,
+    job_title: jobTitle,
     public_company_social_url: normalizeUrl(value.public_company_social_url || value.social_url || value.linkedin_url),
     fit_rationale: text(value.fit_rationale || value.fitRationale),
     suggested_exilence_offer_angle: text(value.suggested_exilence_offer_angle || value.offer_angle),
@@ -756,7 +834,7 @@ async function verifyOpenAiLeadDiscoveryEmail(row: Partial<LeadDiscoveryRow>): P
     };
   }
 
-  const verified = await findPublicGenericBusinessEmail(row);
+  const verified = await findPublicDecisionMakerEmail(row) || await findPublicGenericBusinessEmail(row);
   if (!verified) return row;
 
   return {
@@ -767,6 +845,19 @@ async function verifyOpenAiLeadDiscoveryEmail(row: Partial<LeadDiscoveryRow>): P
     confidence_score: Math.max(clampScoreValue(row.confidence_score), 78),
     risk_notes: '',
   };
+}
+
+async function findPublicDecisionMakerEmail(row: Partial<LeadDiscoveryRow>) {
+  const websiteDomain = domainFromUrl(row.website);
+  if (!websiteDomain) return null;
+  const urls = uniqueStrings([row.source_url, row.public_contact_route, row.website].map((value) => normalizeUrl(value)));
+  for (const url of urls) {
+    const body = await fetchPublicContactPageText(url);
+    if (!body) continue;
+    const email = extractNamedBusinessEmail(body, websiteDomain);
+    if (email) return { email, sourceUrl: url };
+  }
+  return null;
 }
 
 async function findPublicGenericBusinessEmail(row: Partial<LeadDiscoveryRow>) {
@@ -825,6 +916,17 @@ function extractBestGenericBusinessEmail(body: string, websiteDomain: string) {
       candidateDomain.endsWith(`.${websiteDomain}`) ||
       websiteDomain.endsWith(`.${candidateDomain}`)
     );
+  }) || '';
+}
+
+function extractNamedBusinessEmail(body: string, websiteDomain: string) {
+  const emails = uniqueStrings((body.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || []).map((email) => normalizeBusinessEmail(email)));
+  const roleEvidence = /founder|owner|director|head of recruitment|recruitment manager|operations manager|managing director/i.test(body);
+  if (!roleEvidence) return '';
+  return emails.find((email) => {
+    const local = email.split('@')[0]?.toLowerCase() || '';
+    return email && emailDomain(email).toLowerCase() === websiteDomain &&
+      !isGenericBusinessEmail(email) && !['careers', 'jobs', 'hr', 'press', 'privacy'].includes(local);
   }) || '';
 }
 

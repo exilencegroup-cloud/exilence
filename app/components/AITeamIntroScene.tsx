@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import gsap from "gsap";
 import * as THREE from "three";
 
-const ASSET_VERSION = "final-agents-v4";
+const ASSET_VERSION = "final-agents-v5";
 
 /*
  * "Solve a client problem live" intro.
@@ -59,7 +59,7 @@ const agents: AgentConfig[] = [
     accent: "#FFD984",
     ink: "#B8860B",
     asset: "/agents/final/aurora-final.webp",
-    aspect: 760 / 1500,
+    aspect: 880 / 1100,
   },
   {
     name: "Atom",
@@ -70,7 +70,7 @@ const agents: AgentConfig[] = [
     accent: "#59FFF1",
     ink: "#0E9F98",
     asset: "/agents/final/atom-final.webp",
-    aspect: 760 / 1500,
+    aspect: 880 / 1100,
   },
   {
     name: "Nexa",
@@ -81,7 +81,7 @@ const agents: AgentConfig[] = [
     accent: "#F06BFF",
     ink: "#B43BC6",
     asset: "/agents/final/nexa-final.webp",
-    aspect: 760 / 1500,
+    aspect: 880 / 1100,
   },
   {
     name: "Sage",
@@ -92,7 +92,7 @@ const agents: AgentConfig[] = [
     accent: "#B896FF",
     ink: "#7451D1",
     asset: "/agents/final/sage-final.webp",
-    aspect: 760 / 1500,
+    aspect: 880 / 1100,
   },
   {
     name: "Lumi",
@@ -103,7 +103,7 @@ const agents: AgentConfig[] = [
     accent: "#66D8FF",
     ink: "#1B8FC4",
     asset: "/agents/final/lumi-final.webp",
-    aspect: 760 / 1500,
+    aspect: 880 / 1100,
   },
 ];
 
