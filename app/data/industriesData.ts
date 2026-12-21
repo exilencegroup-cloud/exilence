@@ -282,7 +282,7 @@ export const industriesData = {
       },
       {
         question: "What ROI can my industry expect from AI?",
-        answer: "ROI varies by industry, but our clients typically see 30-50% average revenue growth, 60-80% reduction in manual work, and 2x-3x faster execution. Ecommerce brands often see 40-60% increase in conversion rates, while SaaS companies typically achieve 30-40% reduction in churn.",
+        answer: "ROI depends on how much repetitive work the system takes over. A simple test: multiply the hours a workflow takes each month by the hourly cost of the people doing it. Many single-workflow automations pay back within three to six months. We estimate your numbers in the free AI automation report and agree a measurable target before every pilot.",
       },
       {
         question: "Do you offer AI consulting for specific industries?",

@@ -8,6 +8,7 @@ import FinalCTA from "./sections/FinalCTA";
 import Footer from "./sections/Footer";
 import HomeResults from "./sections/HomeResults";
 import HomeSeoContent from "./sections/HomeSeoContent";
+import PricingSection from "./sections/PricingSection";
 import { LazyProjects, LazyHorizontalScroll, LazyStickyStory } from "./components/LazySection";
 
 export default function Home() {
@@ -21,6 +22,7 @@ export default function Home() {
       <LazyStickyStory />
       <LazyHorizontalScroll />
       <HomeSeoContent />
+      <PricingSection />
       <FinalCTA />
       <Footer />
       {/* First-visit intro ("Pick your bottleneck"); files in public/intro/ */}

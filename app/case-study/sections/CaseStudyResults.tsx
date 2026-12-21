@@ -33,25 +33,12 @@ export default function CaseStudyResults({ data }: CaseStudyResultsProps) {
           ))}
         </div>
 
-        <div className="bg-white/[0.03] backdrop-blur-sm border border-white/10 rounded-2xl p-8">
-          <div className="flex items-start gap-4">
-            <div className="flex-shrink-0 w-12 h-12 flex items-center justify-center bg-white/10 rounded-full">
-              <div className="w-6 h-6 text-white">💬</div>
-            </div>
-            <div>
-              <p className="text-xl text-white italic mb-6">
-                &ldquo;{data?.testimonial?.quote}&rdquo;
-              </p>
-              <div>
-                <p className="text-white font-medium">
-                  {data?.testimonial?.author}
-                </p>
-                <p className="text-[#D4D4D8] text-sm">
-                  {data?.testimonial?.company}
-                </p>
-              </div>
-            </div>
-          </div>
+        <div className="mx-auto max-w-3xl rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center">
+          <p className="text-sm leading-7 text-[#D4D4D8]">
+            These figures show the typical range for this kind of system, based on how it is designed and
+            published industry benchmarks. Your results depend on your data, volumes and tools. We agree a
+            measurable target with you before every pilot.
+          </p>
         </div>
       </div>
     </section>

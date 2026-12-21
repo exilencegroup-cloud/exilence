@@ -20,7 +20,7 @@ export const contactOptionsData = {
     label: "Email"
   },
   formSection: {
-    title: "Quick Project Inquiry",
+    title: "Tell us what to automate",
     fields: {
       name: { label: "Name", placeholder: "Your full name", type: "text" },
       email: { label: "Email", placeholder: "your@email.com", type: "email" },
@@ -40,7 +40,7 @@ export const contactOptionsData = {
           { value: "other", label: "Other" }
         ]
       },
-      website: { label: "Website (optional)", placeholder: "https://yourcompany.com", type: "url" },
+      website: { label: "Company website", placeholder: "yourcompany.com", type: "text" },
       projectType: {
         label: "What are you looking to build?",
         options: [
@@ -73,10 +73,10 @@ export const contactOptionsData = {
           { value: "6-plus-months", label: "6+ months" }
         ]
       },
-      message: { label: "Message", placeholder: "Tell us about your project, goals, and any specific requirements...", type: "textarea" }
+      message: { label: "What would you like to automate? (optional)", placeholder: "For example: replying to new leads, booking appointments, screening candidates...", type: "textarea" }
     },
     cta: "Submit Inquiry",
-    note: "We respond within 24 hours"
+    note: "We reply within one business day. Want an answer sooner? Get the free AI automation report and see your top automations in 2 minutes."
   }
 };
 

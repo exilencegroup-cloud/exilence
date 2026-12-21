@@ -7,6 +7,7 @@ import Link from "next/link";
 import { ArrowRight, Server, Users, Zap, Building2, Rocket } from "lucide-react";
 import { useIsDesktop } from "../hooks/useMediaQuery";
 import { useAIConsultant } from "../context/AIConsultantContext";
+import { PRIMARY_CTA, PILOT_OFFER } from "../data/offer";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -31,7 +32,7 @@ export default function Hero() {
   const contentRef = useRef<HTMLDivElement>(null);
   const cardsRef = useRef<(HTMLDivElement | null)[]>([]);
   const tlRef = useRef<gsap.core.Tween | null>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const buttonRef = useRef<HTMLAnchorElement>(null);
   const magneticPosition = useRef({ x: 0, y: 0 });
   const isDesktop = useIsDesktop();
   const isInitialMount = useRef(true);
@@ -257,14 +258,26 @@ export default function Hero() {
               <p className="animate-in mt-4 lg:mt-6 text-base sm:text-lg lg:text-xl text-[#D4D4D8] leading-relaxed">
                 Exilence designs and deploys custom AI agents, workflow automation, and intelligent business systems that help companies reduce manual work, improve decisions, and accelerate growth.
               </p>
-              <button
-                ref={buttonRef}
-                onClick={openChat}
-                className="mt-6 lg:mt-8 inline-flex items-center gap-2 px-6 py-3 md:px-8 md:py-4 rounded-lg bg-white text-[#0B0B0C] font-semibold hover:bg-[#A1A1AA] transition-all duration-500 hover:scale-105 pointer-events-auto relative z-30"
-              >
-                <span className="relative z-10">See How AI Fits Your Business</span>
-                <ArrowRight className="w-5 h-5 relative z-10 group-hover:translate-x-1 transition-transform" />
-              </button>
+              <div className="mt-6 lg:mt-8 flex flex-wrap items-center gap-3 pointer-events-auto relative z-30">
+                <Link
+                  ref={buttonRef}
+                  href={PRIMARY_CTA.href}
+                  className="inline-flex items-center gap-2 px-6 py-3 md:px-8 md:py-4 rounded-lg bg-white text-[#0B0B0C] font-semibold hover:bg-[#A1A1AA] transition-all duration-500 hover:scale-105"
+                >
+                  <span className="relative z-10">{PRIMARY_CTA.label}</span>
+                  <ArrowRight className="w-5 h-5 relative z-10" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={openChat}
+                  className="inline-flex items-center gap-2 px-5 py-3 md:py-4 rounded-lg border border-white/20 text-[#D4D4D8] font-medium hover:text-white hover:border-white/40 transition-colors"
+                >
+                  Ask our AI consultant
+                </button>
+              </div>
+              <p className="animate-in mt-4 text-sm text-white/55">
+                Free, takes 2 minutes. Pilots from {PILOT_OFFER.priceLabel}, live in {PILOT_OFFER.days} days.
+              </p>
             </div>
           </div>
           

@@ -73,38 +73,31 @@ export default function ContactOptions() {
     setIsSubmitting(true);
     
     try {
-      // Calculate estimated intent score based on budget and project type
-      const budgetValue = formData.budget;
-      let intentScore = 5; // Base score
-      
-      // Higher score for higher budgets
-      if (budgetValue.includes('1000000') || budgetValue.includes('5000000')) intentScore += 3;
-      else if (budgetValue.includes('500000')) intentScore += 2;
-      else if (budgetValue.includes('100000')) intentScore += 1;
-      
-      // Higher score for specific project types
-      if (formData.projectType && formData.projectType !== '') intentScore += 1;
-      
       // Prepare lead data for CRM
+      const websiteUrl = formData.website.trim();
+      let company = '';
+      try {
+        company = new URL(websiteUrl.startsWith('http') ? websiteUrl : `https://${websiteUrl}`).hostname.replace(/^www\./, '');
+      } catch {
+        company = websiteUrl;
+      }
+
       const leadData = {
         name: formData.name,
         email: formData.email,
-        phone_number: formData.phone,
-        company: formData.company,
-        industry: formData.industry,
+        company,
+        website: websiteUrl,
         country: '', // Will be determined later
-        revenue: formData.budget,
-        intentScore: Math.min(intentScore, 10),
+        intentScore: formData.message.trim() ? 7 : 6,
         messages: [
           {
             role: 'user',
-            content: `Project Type: ${formData.projectType}\nBudget: ${formData.budget}\nTimeline: ${formData.timeline}\nWebsite: ${formData.website || 'Not provided'}\nPhone: ${formData.phone || 'Not provided'}\n\nMessage:\n${formData.message}`,
+            content: `Website: ${websiteUrl || 'Not provided'}\n\nWhat they want to automate:\n${formData.message || 'Not provided'}`,
             timestamp: new Date().toISOString()
           }
         ],
         source: 'contact_form',
-        product_type: formData.projectType,
-        main_problem: formData.message.substring(0, 500), // First 500 chars
+        mainProblem: formData.message.substring(0, 500),
         turnstileToken,
       };
       
@@ -225,101 +218,16 @@ export default function ContactOptions() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                      <label className="block text-sm text-white/70 mb-2">{contactOptionsData.formSection.fields.phone.label}</label>
-                      <input
-                        type={contactOptionsData.formSection.fields.phone.type}
-                        placeholder={contactOptionsData.formSection.fields.phone.placeholder}
-                        value={formData.phone}
-                        onChange={(e) => setFormData({...formData, phone: e.target.value})}
-                        className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-white/30 focus:outline-none focus:border-white/30 transition-colors"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm text-white/70 mb-2">{contactOptionsData.formSection.fields.company.label}</label>
-                      <input
-                        type={contactOptionsData.formSection.fields.company.type}
-                        placeholder={contactOptionsData.formSection.fields.company.placeholder}
-                        value={formData.company}
-                        onChange={(e) => setFormData({...formData, company: e.target.value})}
-                        className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-white/30 focus:outline-none focus:border-white/30 transition-colors"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="relative">
-                      <label className="block text-sm text-white/70 mb-2">{contactOptionsData.formSection.fields.industry.label}</label>
-                      <select
-                        value={formData.industry}
-                        onChange={(e) => setFormData({...formData, industry: e.target.value})}
-                        className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white focus:outline-none focus:border-white/30 transition-colors appearance-none cursor-pointer"
-                        required
-                      >
-                        {contactOptionsData.formSection.fields.industry.options.map((opt) => (
-                          <option key={opt.value} value={opt.value} className="bg-[#1a1a1a]">{opt.label}</option>
-                        ))}
-                      </select>
-                      <ChevronDown className="absolute right-4 top-[42px] w-5 h-5 text-white/50 pointer-events-none" />
-                    </div>
-                    <div>
-                      <label className="block text-sm text-white/70 mb-2">{contactOptionsData.formSection.fields.website.label}</label>
-                      <input
-                        type={contactOptionsData.formSection.fields.website.type}
-                        placeholder={contactOptionsData.formSection.fields.website.placeholder}
-                        value={formData.website}
-                        onChange={(e) => setFormData({...formData, website: e.target.value})}
-                        className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-white/30 focus:outline-none focus:border-white/30 transition-colors"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="relative">
-                      <label className="block text-sm text-white/70 mb-2">{contactOptionsData.formSection.fields.projectType.label}</label>
-                      <select
-                        value={formData.projectType}
-                        onChange={(e) => setFormData({...formData, projectType: e.target.value})}
-                        className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white focus:outline-none focus:border-white/30 transition-colors appearance-none cursor-pointer"
-                        required
-                      >
-                        {contactOptionsData.formSection.fields.projectType.options.map((opt) => (
-                          <option key={opt.value} value={opt.value} className="bg-[#1a1a1a]">{opt.label}</option>
-                        ))}
-                      </select>
-                      <ChevronDown className="absolute right-4 top-[42px] w-5 h-5 text-white/50 pointer-events-none" />
-                    </div>
-                    <div className="relative">
-                      <label className="block text-sm text-white/70 mb-2">{contactOptionsData.formSection.fields.budget.label}</label>
-                      <select
-                        value={formData.budget}
-                        onChange={(e) => setFormData({...formData, budget: e.target.value})}
-                        className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white focus:outline-none focus:border-white/30 transition-colors appearance-none cursor-pointer"
-                        required
-                      >
-                        {contactOptionsData.formSection.fields.budget.options.map((opt) => (
-                          <option key={opt.value} value={opt.value} className="bg-[#1a1a1a]">{opt.label}</option>
-                        ))}
-                      </select>
-                      <ChevronDown className="absolute right-4 top-[42px] w-5 h-5 text-white/50 pointer-events-none" />
-                    </div>
-                  </div>
-
-                  <div className="relative">
-                    <label className="block text-sm text-white/70 mb-2">{contactOptionsData.formSection.fields.timeline.label}</label>
-                    <select
-                      value={formData.timeline}
-                      onChange={(e) => setFormData({...formData, timeline: e.target.value})}
-                      className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white focus:outline-none focus:border-white/30 transition-colors appearance-none cursor-pointer"
+                  <div>
+                    <label className="block text-sm text-white/70 mb-2">{contactOptionsData.formSection.fields.website.label}</label>
+                    <input
+                      type={contactOptionsData.formSection.fields.website.type}
+                      placeholder={contactOptionsData.formSection.fields.website.placeholder}
+                      value={formData.website}
+                      onChange={(e) => setFormData({...formData, website: e.target.value})}
+                      className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-white/30 focus:outline-none focus:border-white/30 transition-colors"
                       required
-                    >
-                      {contactOptionsData.formSection.fields.timeline.options.map((opt) => (
-                        <option key={opt.value} value={opt.value} className="bg-[#1a1a1a]">{opt.label}</option>
-                      ))}
-                    </select>
-                    <ChevronDown className="absolute right-4 top-[42px] w-5 h-5 text-white/50 pointer-events-none" />
+                    />
                   </div>
 
                   <div>
@@ -330,7 +238,6 @@ export default function ContactOptions() {
                       onChange={(e) => setFormData({...formData, message: e.target.value})}
                       rows={4}
                       className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-white/30 focus:outline-none focus:border-white/30 transition-colors resize-none"
-                      required
                     />
                   </div>
 

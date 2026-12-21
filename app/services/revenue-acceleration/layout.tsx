@@ -71,7 +71,7 @@ export default function RevenueServiceLayout({
                 "name": "How much can revenue systems increase revenue?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Our clients typically see 35-50% revenue increase through optimized pricing, improved conversion rates, reduced churn, and automated upselling and cross-selling."
+                  "text": "Gains come from optimized pricing, better conversion rates, lower churn, and automated upselling and cross-selling. We estimate the likely impact for your business in a free AI automation report and agree a measurable target before any build."
                 }
               },
               {

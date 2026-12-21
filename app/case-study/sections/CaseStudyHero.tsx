@@ -95,7 +95,7 @@ export default function CaseStudyHero({ data, designHints }: CaseStudyHeroProps)
             {/* Case Study Badge */}
             <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-full">
               <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-              <span className="text-sm text-white/70">Case Study</span>
+              <span className="text-sm text-white/70">Solution blueprint</span>
             </div>
 
             <h2
@@ -130,10 +130,10 @@ export default function CaseStudyHero({ data, designHints }: CaseStudyHeroProps)
 
             {/* CTA */}
             <a
-              href="https://exilence.tech/ai-automation-opportunity-finder"
+              href="/ai-automation-opportunity-finder"
               className="group mt-4 flex items-center gap-2 rounded-lg bg-white px-8 py-4 font-semibold text-[#0B0B0C] transition-all duration-500 hover:scale-105 hover:bg-[#A1A1AA]"
             >
-              Try Calculator
+              Get your free AI automation report
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </a>
           </div>

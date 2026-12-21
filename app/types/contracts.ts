@@ -81,7 +81,7 @@ export interface ResultsData {
   title: string;
   description: string;
   metrics: Metric[];
-  testimonial: Testimonial;
+  testimonial?: Testimonial;
   label: string;
 }
 
@@ -206,11 +206,6 @@ export const FALLBACK_CASE_STUDY: CaseStudyData = {
       { value: '30%', label: 'Time Savings' },
       { value: '99%', label: 'User Satisfaction' }
     ],
-    testimonial: {
-      quote: 'This AI solution has transformed our operations and delivered exceptional results.',
-      author: 'CEO',
-      company: 'Technology Company'
-    },
     label: 'Results'
   },
   techStackData: {
@@ -355,11 +350,6 @@ export function validateCaseStudyData(input: unknown): CaseStudyData {
           value: typeof (item as any).value === 'string' ? (item as any).value : FALLBACK_CASE_STUDY.resultsData.metrics[0].value,
           label: typeof (item as any).label === 'string' ? (item as any).label : FALLBACK_CASE_STUDY.resultsData.metrics[0].label
         })) : FALLBACK_CASE_STUDY.resultsData.metrics,
-        testimonial: {
-          quote: typeof resultsData?.testimonial?.quote === 'string' ? resultsData.testimonial.quote : FALLBACK_CASE_STUDY.resultsData.testimonial.quote,
-          author: typeof resultsData?.testimonial?.author === 'string' ? resultsData.testimonial.author : FALLBACK_CASE_STUDY.resultsData.testimonial.author,
-          company: typeof resultsData?.testimonial?.company === 'string' ? resultsData.testimonial.company : FALLBACK_CASE_STUDY.resultsData.testimonial.company
-        },
         label: typeof resultsData?.label === 'string' ? resultsData.label : FALLBACK_CASE_STUDY.resultsData.label
       },
       techStackData: {

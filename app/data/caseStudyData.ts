@@ -169,12 +169,7 @@ export const caseStudiesData: Record<number, {
         { value: "25%", label: "Average Order Value", description: "Increased basket size through recommendations" },
         { value: "40%", label: "Customer Retention", description: "Improved loyalty and repeat purchases" },
         { value: "24/7", label: "AI Optimization", description: "Continuous system optimization" }
-      ],
-      testimonial: {
-        quote: "The AI revenue system transformed our business. We saw immediate results in both conversion rates and customer satisfaction.",
-        author: "CEO",
-        company: "Ecommerce Client"
-      }
+      ]
     },
     techStackData: {
       label: "Technology Stack",
@@ -390,12 +385,7 @@ export const caseStudiesData: Record<number, {
         { value: "24/7", label: "System Execution", description: "Continuous automated operation without human dependency" },
         { value: "60%+", label: "Improved Response Time", description: "Customer queries answered instantly" },
         { value: "$", label: "Cost Reduction", description: "Significant operational cost savings achieved" }
-      ],
-      testimonial: {
-        quote: "The AI agents transformed how we operate. What used to take hours now happens automatically, and our team can focus on strategic work.",
-        author: "Operations Director",
-        company: "Client Company"
-      }
+      ]
     },
     techStackData: {
       label: "Technology Stack",
@@ -620,12 +610,7 @@ export const caseStudiesData: Record<number, {
         { value: "90%", label: "Prediction Accuracy", description: "High accuracy in identifying at-risk users" },
         { value: "40%", label: "Engagement Increase", description: "Improved user engagement metrics" },
         { value: "24/7", label: "Monitoring", description: "Continuous user behavior monitoring" }
-      ],
-      testimonial: {
-        quote: "The AI churn prediction system saved our business. We can now proactively retain users before they even think about leaving.",
-        author: "VP of Growth",
-        company: "SaaS Client"
-      }
+      ]
     },
     techStackData: {
       label: "Technology Stack",
@@ -841,12 +826,7 @@ export const caseStudiesData: Record<number, {
         { value: "90%", label: "Scoring Accuracy", description: "High accuracy in lead qualification" },
         { value: "40%", label: "CAC Reduction", description: "Lower customer acquisition costs" },
         { value: "24/7", label: "Lead Scoring", description: "Continuous lead intelligence" }
-      ],
-      testimonial: {
-        quote: "The AI lead system transformed our sales pipeline. We now get higher quality leads that actually convert.",
-        author: "Head of Sales",
-        company: "SaaS Client"
-      }
+      ]
     },
     techStackData: {
       label: "Technology Stack",
@@ -1062,12 +1042,7 @@ export const caseStudiesData: Record<number, {
         { value: "3x", label: "Faster Response", description: "Much quicker prospect response" },
         { value: "50%", label: "Manual Work Reduction", description: "Significant time savings for teams" },
         { value: "24/7", label: "AI Execution", description: "Continuous automated operation" }
-      ],
-      testimonial: {
-        quote: "AI automation transformed our sales and marketing. We're now operating at a completely different level of efficiency.",
-        author: "CMO",
-        company: "Client Company"
-      }
+      ]
     },
     techStackData: {
       label: "Technology Stack",
@@ -1284,12 +1259,7 @@ export const caseStudiesData: Record<number, {
         { value: "60%", label: "Faster Decisions", description: "Much quicker decision-making process" },
         { value: "24/7", label: "AI Insights", description: "Continuous intelligence and analytics" },
         { value: "Real-time", label: "Decision Support", description: "Immediate AI-powered recommendations" }
-      ],
-      testimonial: {
-        quote: "The AI decision system transformed how we make business decisions. We now have data-driven insights that guide every strategic move.",
-        author: "CEO",
-        company: "Client Company"
-      }
+      ]
     },
     techStackData: {
       label: "Technology Stack",
@@ -1498,12 +1468,7 @@ export const caseStudiesData: Record<number, {
         { value: "<1 min", label: "Average response time after automation" },
         { value: "24/7", label: "Customer Service AI availability" },
         { value: "Higher", label: "Agent productivity and management visibility" }
-      ],
-      testimonial: {
-        quote: "The AI support agent removed the repetitive work from our support queue and gave our team more time for complex customer conversations.",
-        author: "Operations Lead",
-        company: "Customer Support Client"
-      }
+      ]
     },
     techStackData: {
       title: "Technical Architecture",
@@ -1709,12 +1674,7 @@ export const caseStudiesData: Record<number, {
         { value: "<5 min", label: "Fast first-pass AI audit experience" },
         { value: "1", label: "Clear recommended first automation" },
         { value: "Structured", label: "Better context for strategy calls" }
-      ],
-      testimonial: {
-        quote: "We built the tool because too many businesses know they need AI but do not know where to start. This product makes the first conversation far more concrete.",
-        author: "Exilence Team",
-        company: "Exilence"
-      }
+      ]
     },
     techStackData: {
       title: "Technical Architecture",

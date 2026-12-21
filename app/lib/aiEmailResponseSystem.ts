@@ -612,7 +612,7 @@ export class AIEmailResponseSystem {
   // Get objection-specific responses
   private getObjectionResponse(concern: string): string {
     const responses: { [key: string]: string } = {
-      'too_expensive': 'I understand your concern about investment. Let me show you the ROI and financing options that make this accessible. Our clients typically see 200-300% ROI within 12-18 months.',
+      'too_expensive': 'I understand your concern about investment. Let me show you the ROI and financing options that make this accessible. We start with a fixed-price pilot from $1,500, so you can measure the return before committing to anything bigger.',
       'too_complex': 'Complexity is a valid concern. That\'s why we offer a phased implementation approach with full support and training. We handle the complexity so you don\'t have to.',
       'too_risky': 'Risk mitigation is our priority. We offer pilot programs, performance guarantees, and proven technology to minimize risk while maximizing value.',
       'not_sure': 'Uncertainty is normal when exploring new technology. Let me address your specific concerns and show you case studies from similar businesses.',

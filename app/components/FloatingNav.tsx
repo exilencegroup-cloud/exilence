@@ -9,6 +9,7 @@ const navLinks = [
   { label: "Work", href: "/work", isPage: true },
   { label: "Services", href: "/services", isPage: true },
   { label: "Industries", href: "/industries", isPage: true },
+  { label: "Pricing", href: "/pricing", isPage: true },
   { label: "Blog", href: "/blog", isPage: true },
   { label: "About", href: "/about", isPage: true },
 ];
@@ -170,12 +171,12 @@ export default function FloatingNav() {
           <a
             href="/ai-automation-opportunity-finder"
             onClick={(e) => {
-              trackButtonClick('AI Opportunity Finder', 'navigation');
+              trackButtonClick('Free AI report', 'navigation');
               handleNavClick(e, "/ai-automation-opportunity-finder");
             }}
-            className="relative flex items-center gap-1.5 px-4 py-2 rounded-lg text-[12.5px] font-medium text-[#D4D4D8] border border-white/[0.2] bg-transparent transition-all duration-300 hover:text-white hover:border-white/40"
+            className="relative flex items-center gap-1.5 px-4 py-2 rounded-lg text-[12.5px] font-semibold text-[#0B0B0C] bg-white transition-all duration-300 hover:bg-[#D4D4D8]"
           >
-            <span className="relative z-10">AI Opportunity Finder</span>
+            <span className="relative z-10">Free AI report</span>
             <ArrowUpRight className="w-3.5 h-3.5 relative z-10" />
           </a>
           <a
@@ -206,14 +207,14 @@ export default function FloatingNav() {
             <Menu className="w-5 h-5" />
           </button>
           <a
-            href="/contact"
+            href="/ai-automation-opportunity-finder"
             onClick={(e) => {
-              trackButtonClick('Get in Touch (Mobile)', 'navigation').catch(() => {});
-              handleNavClick(e, "/contact");
+              trackButtonClick('Free AI report (Mobile)', 'navigation').catch(() => {});
+              handleNavClick(e, "/ai-automation-opportunity-finder");
             }}
-            className="flex items-center gap-1 px-3 py-2 min-h-[36px] rounded-full text-xs font-medium text-[#D4D4D8] border border-white/[0.2] bg-transparent"
+            className="flex items-center gap-1 px-3 py-2 min-h-[36px] rounded-full text-xs font-semibold text-[#0B0B0C] bg-white"
           >
-            Get in Touch
+            Free AI report
           </a>
         </div>
       </div>
@@ -255,6 +256,19 @@ export default function FloatingNav() {
               </a>
             ))}
 
+          <a
+            href="/ai-automation-opportunity-finder"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              trackButtonClick('Free AI report (Mobile Overlay)', 'mobile-menu').catch(() => {});
+              handleNavClick(e, "/ai-automation-opportunity-finder");
+            }}
+            className="mt-4 flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold text-[#0B0B0C] bg-white cursor-pointer"
+          >
+            Get your free AI report
+            <ArrowUpRight className="w-4 h-4" />
+          </a>
             <a
               href="/contact"
               onClick={(e) => {
@@ -263,22 +277,9 @@ export default function FloatingNav() {
                 trackButtonClick('Get in Touch (Mobile Overlay)', 'mobile-menu').catch(() => {});
                 handleNavClick(e, "/contact");
               }}
-            className="mt-4 flex items-center gap-2 px-6 py-3 rounded-full text-sm font-medium text-white bg-gradient-to-br from-[#7C3AED] via-[#4F46E5] to-[#2563EB] cursor-pointer"
-          >
-            Get in Touch
-            <ArrowUpRight className="w-4 h-4" />
-          </a>
-          <a
-            href="/ai-automation-opportunity-finder"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              trackButtonClick('AI Opportunity Finder (Mobile Overlay)', 'mobile-menu').catch(() => {});
-              handleNavClick(e, "/ai-automation-opportunity-finder");
-            }}
             className="flex items-center gap-2 px-6 py-3 rounded-full text-sm font-medium text-[#D4D4D8] border border-white/[0.2] bg-transparent cursor-pointer"
           >
-            AI Opportunity Finder
+            Get in Touch
             <ArrowUpRight className="w-4 h-4" />
           </a>
           </div>

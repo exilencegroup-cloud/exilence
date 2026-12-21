@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
-// Proof right after the hero. Figures come from the published case studies.
+// Typical outcomes right after the hero. Figures are design targets from the solution blueprints,
+// not results of one named client, and are labelled that way on the page.
 const results = [
   {
     value: "70%",
@@ -39,20 +40,20 @@ export default function HomeResults() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-sm font-medium uppercase tracking-[0.18em] text-white/45">
-              Results
+              Typical outcomes
             </p>
             <h2
               id="home-results-heading"
               className="mt-3 text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-tight text-white"
             >
-              What our AI systems deliver
+              What these AI systems are built to deliver
             </h2>
           </div>
           <Link
             href="/work"
             className="inline-flex items-center gap-2 text-sm font-medium text-[#D4D4D8] transition-colors hover:text-white"
           >
-            See all case studies
+            See our work
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -82,7 +83,7 @@ export default function HomeResults() {
             href="/ai-automation-opportunity-finder"
             className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-[#0B0B0C] transition-colors hover:bg-[#D4D4D8]"
           >
-            Get a free AI audit
+            Get your free AI automation report
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>

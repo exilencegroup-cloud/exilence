@@ -177,12 +177,7 @@ export function getSimplifiedFollowUpEmailTemplate(lead: any): { subject: string
           <h2 style="color: #FFFFFF; font-size: 24px; margin-bottom: 20px;">Following Up</h2>
           <p style="color: #A1A1AA; font-size: 16px; margin-bottom: 20px;">Hi ${lead.name},</p>
           <p style="color: #A1A1AA; font-size: 16px; margin-bottom: 20px;">Following up on your inquiry about our AI solutions.</p>
-          <p style="color: #A1A1AA; font-size: 16px; margin-bottom: 20px;">Our clients typically see:</p>
-          <ul style="color: #A1A1AA; font-size: 16px; line-height: 1.8;">
-            <li>35% revenue increase</li>
-            <li>60% operational cost reduction</li>
-            <li>3x faster decision making</li>
-          </ul>
+          <p style="color: #A1A1AA; font-size: 16px; margin-bottom: 20px;">The easiest way to start is a fixed-price pilot from $1,500: one workflow automated in 14 days, with a measurable target agreed up front.</p>
           <div style="text-align: center; margin: 30px 0;">
             <a href="https://calendly.com/exilence/30min" style="background-color: #FFFFFF; color: #0B0B0C; text-decoration: none; padding: 15px 30px; border-radius: 5px; font-weight: bold; display: inline-block;">Schedule Follow-up</a>
           </div>
@@ -199,10 +194,7 @@ export function getSimplifiedFollowUpEmailTemplate(lead: any): { subject: string
       
       Following up on your inquiry about our AI solutions.
       
-      Our clients typically see:
-      - 35% revenue increase
-      - 60% operational cost reduction
-      - 3x faster decision making
+      The easiest way to start is a fixed-price pilot from $1,500: one workflow automated in 14 days, with a measurable target agreed up front.
       
       Schedule follow-up: https://calendly.com/exilence/30min
       

@@ -4,7 +4,8 @@ import { z } from "zod";
 import { db } from "@/app/lib/database";
 import { sendEmail } from "@/app/lib/brevoService";
 import { addSecurityHeaders, checkRateLimit, createErrorResponse } from "@/app/lib/security";
-import { appBaseUrl, buildBrandedEmail, escapeHtml } from "@/app/lib/brandSystem";
+import { appBaseUrl, BRAND, buildBrandedEmail, escapeHtml } from "@/app/lib/brandSystem";
+import { PILOT_OFFER } from "@/app/data/offer";
 
 export const runtime = "nodejs";
 
@@ -155,6 +156,56 @@ async function sendOpportunityLeadEmail(input: z.infer<typeof opportunitySchema>
   });
 }
 
+// The visitor's own copy of the report, sent the moment they ask for it.
+async function sendReportToVisitor(input: z.infer<typeof opportunitySchema>) {
+  const base = appBaseUrl().replace(/\/$/, "");
+  const pilotUrl = `${base}/pilot?${new URLSearchParams({
+    website: input.website,
+    automation: input.report.recommendedFirstAutomation.name,
+  }).toString()}`;
+  const topOpportunities = input.report.opportunities.slice(0, 3);
+  const email = buildBrandedEmail({
+    subject: `Your AI automation report for ${input.company || input.website}`,
+    title: "Your AI automation report",
+    preheader: `Start with: ${input.report.recommendedFirstAutomation.name}`,
+    eyebrow: "AI Automation Opportunity Finder",
+    recipientName: input.name.split(" ")[0],
+    bodyHtml: `
+      <p>Here is the report for <strong>${escapeHtml(input.website)}</strong>.</p>
+      <div class="panel">
+        <p><strong>Automation readiness:</strong> ${escapeHtml(String(input.report.automationReadinessScore.score))}/100 (${escapeHtml(input.report.automationReadinessScore.label)})</p>
+        <p>${escapeHtml(input.report.automationReadinessScore.reason)}</p>
+      </div>
+      <div class="panel">
+        <p><strong>Recommended first automation: ${escapeHtml(input.report.recommendedFirstAutomation.name)}</strong></p>
+        <p>${escapeHtml(input.report.recommendedFirstAutomation.reason)}</p>
+      </div>
+      <div class="panel">
+        <p><strong>Your top opportunities</strong></p>
+        ${renderList(topOpportunities.map((item) => `${item.name}: ${item.businessValue}`))}
+      </div>
+      <div class="panel">
+        <p><strong>Why it pays back</strong></p>
+        <p>${escapeHtml(input.report.roiLogic.summary)}</p>
+      </div>
+      <p><strong>Get it live in ${PILOT_OFFER.days} days.</strong> ${escapeHtml(PILOT_OFFER.summary)} Fixed price ${escapeHtml(PILOT_OFFER.priceLabel)}. ${escapeHtml(PILOT_OFFER.guarantee)}</p>
+      <p>Questions? Just reply to this email.</p>
+    `,
+    cta: { label: `Start the ${PILOT_OFFER.priceLabel} pilot`, url: pilotUrl },
+    secondaryCta: { label: "Or book a free 30-minute call", url: BRAND.calendlyUrl },
+    footerNote: "You are receiving this because you requested an AI automation report on exilence.tech.",
+  });
+
+  return sendEmail({
+    to: input.email,
+    from: INQUIRY_NOTIFICATION_RECIPIENT,
+    subject: email.subject,
+    html: email.html,
+    text: email.text,
+    replyTo: INQUIRY_NOTIFICATION_RECIPIENT,
+  });
+}
+
 export async function POST(request: NextRequest) {
   try {
     const ip = getClientIp(request);
@@ -226,6 +277,18 @@ export async function POST(request: NextRequest) {
       console.error("Failed to log Opportunity Finder lead activity:", error);
     });
 
+    const reportEmailResult = await sendReportToVisitor(input).catch((error) => {
+      console.error("Opportunity Finder report email failed:", error);
+      return { success: false as const, error: String(error) };
+    });
+    if (!reportEmailResult.success) {
+      console.error("Opportunity Finder report email failed:", reportEmailResult.error || "Unknown email error");
+    } else {
+      await db.activityLog.logLeadEvent(lead.id, "opportunity_finder_report_emailed", {
+        website: input.website,
+      }).catch(() => {});
+    }
+
     const emailResult = await sendOpportunityLeadEmail(input, lead.id);
     if (!emailResult.success) {
       console.error("Opportunity Finder notification email failed:", emailResult.error || "Unknown email error");
@@ -235,6 +298,7 @@ export async function POST(request: NextRequest) {
       success: true,
       leadId: lead.id,
       emailSent: emailResult.success,
+      reportEmailSent: reportEmailResult.success,
     }));
   } catch (error) {
     console.error("Opportunity Finder lead capture error:", error);

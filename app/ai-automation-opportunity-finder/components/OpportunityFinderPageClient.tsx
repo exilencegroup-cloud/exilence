@@ -6,6 +6,7 @@ import Link from "next/link";
 
 import Footer from "@/app/sections/Footer";
 import { trackButtonClick, trackEvent } from "@/app/lib/analytics";
+import { PILOT_OFFER } from "@/app/data/offer";
 
 import OpportunityFinderAnalysisStrip from "./OpportunityFinderAnalysisStrip";
 import OpportunityFinderHero from "./OpportunityFinderHero";
@@ -93,6 +94,17 @@ export default function OpportunityFinderPageClient() {
     } catch {
       return report.normalizedUrl;
     }
+  }, [report]);
+
+  const pilotHref = useMemo(() => {
+    if (!report) {
+      return "/pilot";
+    }
+    const params = new URLSearchParams({
+      website: report.normalizedUrl,
+      automation: report.report.recommendedFirstAutomation.name,
+    });
+    return `/pilot?${params.toString()}`;
   }, [report]);
 
   const showViewportIntro = !report;
@@ -218,12 +230,12 @@ export default function OpportunityFinderPageClient() {
     };
 
     if (!trimmedForm.name || !trimmedForm.email) {
-      setLeadCaptureError("Please enter your name and email so we can send the plan.");
+      setLeadCaptureError("Please enter your name and email so we can send the report.");
       return;
     }
 
     setIsSavingLead(true);
-    await trackButtonClick("Send my implementation plan", "opportunity_finder_report_lead_capture");
+    await trackButtonClick("Email me my report", "opportunity_finder_report_lead_capture");
 
     try {
       const response = await fetch("/api/ai-automation-opportunity-finder/lead", {
@@ -250,7 +262,11 @@ export default function OpportunityFinderPageClient() {
         return;
       }
 
-      setLeadCaptureMessage("Saved. The Exilence team received your scan details.");
+      setLeadCaptureMessage(
+        payload?.reportEmailSent
+          ? "Sent. Check your inbox for your AI automation report."
+          : "Saved. Your report is on this page, and we will email it to you shortly.",
+      );
       await trackEvent("form_submit", {
         form: "opportunity_finder_lead_capture",
         success: true,
@@ -321,18 +337,28 @@ export default function OpportunityFinderPageClient() {
                     Next step with Exilence
                   </p>
                   <h2 className="mt-3 text-2xl font-semibold text-white sm:text-3xl">
-                    Turn the top recommendation into a production automation
+                    Get {report.report.recommendedFirstAutomation.name} live in {PILOT_OFFER.days} days
                   </h2>
                   <p className="mt-3 text-sm leading-7 text-zinc-300 sm:text-base">
-                    Exilence can scope, design, and build{" "}
+                    Start with a fixed-price {PILOT_OFFER.priceLabel} pilot. We build{" "}
                     <span className="font-medium text-white">
                       {report.report.recommendedFirstAutomation.name}
                     </span>{" "}
-                    around your real workflow, handoff points, and internal constraints.
+                    around your real workflow and tools, with one measurable target agreed up front.
+                    If the pilot misses it, you get a full refund.
                   </p>
                 </div>
 
                 <div className="flex flex-col gap-3 sm:flex-row">
+                  <Link
+                    href={pilotHref}
+                    onClick={() => {
+                      trackButtonClick("Start a pilot", "opportunity_finder_report_cta").catch(() => {});
+                    }}
+                    className="inline-flex min-h-[52px] items-center justify-center rounded-lg bg-white px-6 py-3 text-sm font-semibold text-[#0B0B0C] transition-colors hover:bg-zinc-200"
+                  >
+                    Start a {PILOT_OFFER.priceLabel} pilot
+                  </Link>
                   <Link
                     href="https://calendly.com/exilence/30min"
                     target="_blank"
@@ -343,25 +369,16 @@ export default function OpportunityFinderPageClient() {
                         "opportunity_finder_report_cta",
                       ).catch(() => {});
                     }}
-                    className="inline-flex min-h-[52px] items-center justify-center rounded-lg bg-white px-6 py-3 text-sm font-semibold text-[#0B0B0C] transition-colors hover:bg-zinc-200"
-                  >
-                    Book an AI Strategy Call
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      handleCopyPageLink().catch(() => {});
-                    }}
                     className="inline-flex min-h-[52px] items-center justify-center rounded-lg border border-white/15 bg-transparent px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10"
                   >
-                    Copy Page Link
-                  </button>
+                    Book a free call
+                  </Link>
                 </div>
               </div>
 
               <p className="mt-4 text-sm leading-6 text-zinc-400">
-                We use this report as the starting point for architecture, implementation priorities,
-                and the fastest path to shipping the highest-leverage automation first.
+                Pilot includes the workflow review, the build connected to up to 2 of your tools, testing,
+                go-live and 30 days of monitoring.
               </p>
               <form
                 onSubmit={handleLeadCaptureSubmit}
@@ -369,11 +386,11 @@ export default function OpportunityFinderPageClient() {
               >
                 <div className="lg:col-span-2">
                   <h3 className="text-xl font-semibold text-white">
-                    Send the full scan details to Exilence
+                    Email me this report
                   </h3>
                   <p className="mt-2 text-sm leading-6 text-zinc-400">
-                    Add your contact details and we will save this report as a lead with the scanned website,
-                    recommendation, score, and opportunity notes.
+                    Get the full report in your inbox in under a minute, with the recommended first automation,
+                    what it would cost and how to get it live.
                   </p>
                 </div>
                 <label className="block">
@@ -398,54 +415,13 @@ export default function OpportunityFinderPageClient() {
                     placeholder="you@company.com"
                   />
                 </label>
-                <label className="block">
-                  <span className="mb-2 block text-sm font-medium text-zinc-200">
-                    Phone / WhatsApp
-                  </span>
-                  <input
-                    type="tel"
-                    value={leadForm.phone_number}
-                    onChange={(event) => updateLeadForm("phone_number", event.target.value)}
-                    disabled={isSavingLead}
-                    className="min-h-12 w-full rounded-xl border border-white/10 bg-black/30 px-4 text-sm text-white outline-none transition focus:border-cyan-300/70"
-                    placeholder="+1 555 000 0000"
-                  />
-                </label>
-                <label className="block">
-                  <span className="mb-2 block text-sm font-medium text-zinc-200">Company</span>
-                  <input
-                    type="text"
-                    value={leadForm.company}
-                    onChange={(event) => updateLeadForm("company", event.target.value)}
-                    disabled={isSavingLead}
-                    className="min-h-12 w-full rounded-xl border border-white/10 bg-black/30 px-4 text-sm text-white outline-none transition focus:border-cyan-300/70"
-                    placeholder="Company name"
-                  />
-                </label>
-                <label className="block lg:col-span-2">
-                  <span className="mb-2 block text-sm font-medium text-zinc-200">
-                    Timeline
-                  </span>
-                  <select
-                    value={leadForm.timeline}
-                    onChange={(event) => updateLeadForm("timeline", event.target.value)}
-                    disabled={isSavingLead}
-                    className="min-h-12 w-full rounded-xl border border-white/10 bg-black/30 px-4 text-sm text-white outline-none transition focus:border-cyan-300/70"
-                  >
-                    <option value="" className="bg-[#111111]">Select timeline</option>
-                    <option value="Immediately" className="bg-[#111111]">Immediately</option>
-                    <option value="This month" className="bg-[#111111]">This month</option>
-                    <option value="1-3 months" className="bg-[#111111]">1-3 months</option>
-                    <option value="Researching options" className="bg-[#111111]">Researching options</option>
-                  </select>
-                </label>
                 <div className="flex flex-col gap-3 lg:col-span-2 sm:flex-row sm:items-center">
                   <button
                     type="submit"
                     disabled={isSavingLead}
                     className="inline-flex min-h-[52px] items-center justify-center rounded-lg bg-cyan-300 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-200 disabled:cursor-not-allowed disabled:opacity-70"
                   >
-                    {isSavingLead ? "Sending..." : "Send My Implementation Plan"}
+                    {isSavingLead ? "Sending..." : "Email me my report"}
                   </button>
                   {leadCaptureMessage ? (
                     <p className="text-sm text-cyan-200" role="status" aria-live="polite">

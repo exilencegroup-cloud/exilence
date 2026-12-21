@@ -227,27 +227,27 @@ export const workSystemBreakdownData = {
 };
 
 export const workResultsData = {
-  title: "Aggregate Results Across Projects",
+  title: "How every engagement is measured",
   results: [
     {
-      value: "30–50%",
-      label: "Average Revenue Growth",
+      value: "1",
+      label: "Measurable target agreed before we build",
       icon: "chart",
     },
     {
-      value: "60–80%",
-      label: "Reduction in Manual Work",
-      icon: "zap",
-    },
-    {
-      value: "2x–3x",
-      label: "Faster Execution",
+      value: "14 days",
+      label: "To a live pilot workflow",
       icon: "clock",
     },
     {
-      value: "ROI",
-      label: "Improved Across Campaigns",
+      value: "$1,500",
+      label: "Fixed-price pilot to start",
       icon: "dollar",
+    },
+    {
+      value: "Weekly",
+      label: "Progress and results reporting",
+      icon: "zap",
     },
   ],
 };
@@ -317,12 +317,12 @@ export const workFaqData = {
     {
       question: "What ROI can I expect from AI?",
       answer:
-        "Our clients typically see 30-50% average revenue growth, 60-80% reduction in manual work, and 2x-3x faster execution. Actual results vary based on your specific implementation and industry.",
+        "ROI depends on how much repetitive work the system takes over. A simple test: multiply the hours a workflow takes each month by the hourly cost of the people doing it. Many single-workflow automations pay back within three to six months. We estimate your numbers in the free AI automation report and agree a measurable target before every pilot.",
     },
     {
       question: "Are these real client results?",
       answer:
-        "Yes, our case studies represent real or system-based implementations demonstrating measurable outcomes. We focus on actual results and transparent reporting of our AI system performance.",
+        "Our portfolio projects (RapidRoute, Brandentify, Q and Skillshot) are real products we designed and built. The solution blueprints show how each type of AI system works and the typical range of outcomes it is designed for, based on industry benchmarks rather than one named client. We agree a measurable target with you before every pilot and report against it.",
     },
     {
       question: "What industries do you work with?",

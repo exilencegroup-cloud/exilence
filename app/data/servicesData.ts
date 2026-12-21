@@ -313,7 +313,7 @@ export const servicesFaqData = {
     {
       question: "What ROI can I expect from AI services?",
       answer:
-        "Our clients typically see 30-50% average revenue growth, 60-80% reduction in manual work, and 2x-3x faster execution. Actual results vary based on your specific implementation, industry, and how quickly you adopt the system.",
+        "ROI depends on how much repetitive work the system takes over. A simple test: multiply the hours a workflow takes each month by the hourly cost of the people doing it. Many single-workflow automations pay back within three to six months. We estimate your numbers in the free AI automation report and agree a measurable target before every pilot.",
     },
     {
       question: "What industries do you serve?",

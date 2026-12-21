@@ -7,7 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://exilence.tech'
   // Fixed date so Google trusts lastmod. Bump it when page content actually changes.
   // (new Date() made every URL look updated on every crawl, so Google ignored it.)
-  const lastModified = new Date('2026-12-19')
+  const lastModified = new Date('2026-12-21')
 
   const portfolioPages = [
     'ai-quick-commerce',
@@ -47,6 +47,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/about`,
+      lastModified,
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/pricing`,
+      lastModified,
+      changeFrequency: 'monthly',
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/pilot`,
       lastModified,
       changeFrequency: 'monthly',
       priority: 0.8,
